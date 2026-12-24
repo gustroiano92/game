@@ -196,7 +196,7 @@ function cliente(c,d){
     }
   }
   if(c.estado==='serve')return;
-  if(modo==='pao'){c.pac-=d/J_.calma;if(c.pac<=0)embora(c,true);return}
+  if(modo==='pao'){c.pac-=d/(J_.calma*(c.pedidao?1.35:1));if(c.pac<=0)embora(c,true);return}
   c.pac-=d/(21*(1+.14*nv('ar'))*Math.max(.55,1-J_.n*.035));
   if(c.pac<=0)embora(c,true);
 }
