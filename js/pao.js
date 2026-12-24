@@ -17,7 +17,7 @@ const SACOS={P:{min:1,max:4,x:3.74,l:.8},M:{min:5,max:8,x:4.62,l:.86},G:{min:9,m
 const sacoCerto=n=>Object.keys(SACOS).find(k=>n<=SACOS[k].max);
 const ENCHE=k=>Math.max(.15,.25-k*.01),CORRE=.05; // segundos por pão em cada leva; corre quando ainda faltam muitos
 // onde a Rachel para, atrás do balcão
-const PX={P:SACOS.P.x,M:SACOS.M.x,G:SACOS.G.x,carro:2.75,cliente:6.3};
+const PX={P:SACOS.P.x,M:SACOS.M.x,G:SACOS.G.x,carro:2.75,cliente:6.3,volta:SACOS.M.x};
 // ---------- elementos por cima da loja ----------
 const novoEl=(id,cl,h)=>{const e=document.createElement('div');if(id)e.id=id;e.className=cl;e.innerHTML=h;$('baloes').append(e);return e};
 const elSaco=novoEl('saco','','<svg viewBox="0 0 58 64"><path d="M6 62V12l6-6h34l6 6v50Z" fill="#edc083" stroke="#2b1408" stroke-width="3"/><path d="M9 24h40v24H9Z" fill="#fff6dc"/><path d="M6 12l6 6 6-6 6 6 6-6 6 6 6-6 5 6 5-6" fill="none" stroke="#a86a2c" stroke-width="3"/></svg><b></b>');
@@ -129,9 +129,16 @@ function rachel(d){
     }
     j.mao={n:0,t};
     j.enche=.3;j.fazer.shift();SOM.pronto();
+  }else if(t==='volta'){
+    j.fazer.shift();if(j.mao&&j.mao.n)mudaPaes(j.mao.n);j.mao=null;
   }else if(t==='carro'){
     if(!j.mao){j.fazer.shift();return}
     const c=frente(),m=j.mao;if(j.carro!=='aqui'||!c)return; // espera o carrinho ou o cliente
+    // saquinho errado: nem começa a encher, ela volta ao balcão para pegar outro
+    if(!j.enchendo&&sacoCerto(c.quer_n)!==m.t){
+      SOM.erra();j.combo=0;m.ruim=true;j.fazer=['volta'];
+      const pq=c.quer_n>SACOS[m.t].max;voa(pq?'Pequeno demais!':'Grande demais!',p.x+.6,3.4,14.6,'mau');aviso('Escolha outro saquinho para '+c.quer_n+' pães',2.2);return;
+    }
     p.cl='pegaC';j.enchendo=true;
     if((j.enche-=d)<=0){
       j.enche=c.quer_n-m.n>7?CORRE:ENCHE(j.k);
@@ -262,7 +269,7 @@ function telaPao(){
   Object.assign(GUS,{x:1.15,z:15.6,oculto:true});elSaco.className=elSeta.className=elAnel.className=elSegure.className='';painelAntes='';
   elPao.hidden=false;elPao.className=elForno.className='etq';elPao.textContent=CARGA+' pães';elForno.textContent='Forno';poeEl(elPao,carX,-.2,carZ,1);poeEl(elForno,1.15,2.3,16,1);
   $('metaTexto').textContent=G.recPao?'Recorde: '+G.recPao+' pães':'0 pães vendidos';$('metaBarra').style.transform='scaleX(0)';
-  abre(`<h2>Balcão do pão</h2><div class="novo">${IC.pad}<div>Escolha o <b>saquinho</b> que serve: P, M ou G. Ele enche sozinho: <b>toque para parar</b> na quantidade certa e depois toque no <b>cliente</b>. Errou? Ele não aceita. E às vezes vem um <b>pedidão</b>!</div></div>
+  abre(`<h2>Balcão do pão</h2><div class="novo">${IC.pad}<div>Escolha o <b>saquinho</b> que serve: P, M ou G. Ele enche sozinho: <b>toque para parar</b> na quantidade certa e depois toque no <b>cliente</b>. Saquinho errado não enche: ela volta para trocar. E às vezes vem um <b>pedidão</b>!</div></div>
 <div class="novo">${IC.carro}<div>São <b>5 esteiras de 30 pães</b>. Quando a loja ficar vazia, toque no <b>forno</b> para buscar mais.</div></div>
 <div class="novo">${IC.bravo}<div>Se o pão <b>acabar</b> ou se <b>3 clientes</b> desistirem, o jogo termina.</div></div>
 <button type="button" class="grande" data-a="comecaPao">Abrir a padaria</button><button type="button" class="leve" data-a="menu">Menu</button>`);
