@@ -20,7 +20,7 @@ const IC={
 
 // ---------- progresso salvo no aparelho ----------
 const CHAVE='correria-no-mix';
-const NOVO=()=>({dia:1,caixa:0,up:{},estrelas:{},som:true,vistos:{},recPao:0,cam:1});
+const NOVO=()=>({dia:1,caixa:0,up:{},estrelas:{},som:true,vistos:{},recPao:0});
 // um modo por vez: A loja inteira volta ao menu quando isto for true
 const LOJA_INTEIRA=false;
 let G=NOVO();
@@ -457,7 +457,6 @@ cartao.addEventListener('click',e=>{
   if(a==='jogar')jogar();
   else if(a==='comeca'){comeca();J_.t0=Date.now();aviso('Loja aberta!',1.4)}
   else if(a==='menu')capa();
-  else if(a==='cam'){G.cam=(G.cam+1)%3;salva();b.textContent='Câmera: '+CAMERAS[G.cam];encaixa();desenhaCarro()}
   else if(a==='pao')telaPao();
   else if(a==='comecaPao')comecaPao();
   else if(a==='volta'){fecha();rodando=true}
@@ -474,7 +473,7 @@ function encaixa(){
   dpr=Math.min(devicePixelRatio||1,2,3200/W);cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
   const emPe=H>W;giraCamera(emPe?.2:.3,emPe?.98:.66);
   const h=[$('topo'),$('barra')].map(e=>{const o=e.hidden;e.hidden=false;const a=e.offsetHeight;e.hidden=o;return a}),t=h[0]+(emPe?34:6),b=H-h[1]-(emPe?30:0);
-  const P=(modo==='pao'?pontosPao(emPe):[[0,2.3,0],[0,2.2,16],[9,2.2,16],[9,0,16],[0,0,-1],[9,0,-1.6],[9.1,1.3,5.7]]).map(p=>cam(...p)),X=P.map(p=>p[0]),Y=P.map(p=>p[1]);
+  const P=(modo==='pao'?pontosPao():[[0,2.3,0],[0,2.2,16],[9,2.2,16],[9,0,16],[0,0,-1],[9,0,-1.6],[9.1,1.3,5.7]]).map(p=>cam(...p)),X=P.map(p=>p[0]),Y=P.map(p=>p[1]);
   const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
   F=Math.min(W*.985/(x1-x0),(b-t)/(y1-y0));OX=W/2-F*(x0+x1)/2;OY=modo==='pao'?t+(emPe?H*.13:0)-F*y0:(t+b)/2-F*(y0+y1)/2;
   cenario();pilha(0);

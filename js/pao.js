@@ -12,7 +12,7 @@ const PAO={
   forno:k=>Math.min(9,5+k*.35)             // tempo do carrinho no forno
 };
 // saquinhos: só servem para pedidos entre min e max; x é o lugar no balcão e l a largura em metros
-const SACOS={P:{min:1,max:4,x:3.95,l:.62},M:{min:5,max:8,x:4.75,l:.78},G:{min:9,max:12,x:5.65,l:.95}};
+const SACOS={P:{min:1,max:4,x:3.8,l:.8},M:{min:5,max:8,x:4.72,l:.98},G:{min:9,max:12,x:5.75,l:1.18}};
 const sacoCerto=n=>Object.keys(SACOS).find(k=>n<=SACOS[k].max);
 const ENCHE=.17;                           // segundos por pão ao segurar o carrinho
 // onde a Rachel para, atrás do balcão
@@ -34,7 +34,7 @@ for(const k in SACOS)SACOS[k].el=novoEl('','etq num',SACOS[k].min+'–'+SACOS[k]
 const poeEl=(e,X,Y,Z,centro)=>{const q=pr(X,Y,Z);e.style.transform=`translate(${q[0]}px,${q[1]}px)`+(centro?' translate(-50%,-50%)':'')};
 
 // as faixas encolhem junto com a câmera para não encavalar
-function poeNums(){const e=Math.min(1,ppm(4.75,1,14.2)*.8/46);for(const k in SACOS){poeEl(SACOS[k].el,SACOS[k].x,.98,14.15,1);SACOS[k].el.style.transform+=` scale(${e})`}}
+function poeNums(){const e=Math.min(1,ppm(4.75,1,14.2)*.95/46);for(const k in SACOS){poeEl(SACOS[k].el,SACOS[k].x,.98,14.15,1);SACOS[k].el.style.transform+=` scale(${e})`}}
 function comecaPao(){
   J_={n:1,t:0,vendidos:0,atendidos:0,perdidos:0,fornadas:0,combo:0,melhor:0,paes:CARGA,vidas:3,carro:'aqui',k:0,faltam:0,prox:0,folga:0,calma:25,men:[],lad:[],estoque:{},pede:[],t0:0,mao:null,fazer:[],quer:0,enche:0};
   arruma();
@@ -212,14 +212,8 @@ function dicaPao(){
   aviso(!m||m.t!==sacoCerto(c.quer_n)||m.ruim?`1. São ${c.quer_n} pães: pegue o saquinho ${sacoCerto(c.quer_n)} (${s.min} a ${s.max})`:m.n<c.quer_n?'2. Segure o dedo no carrinho até dar '+c.quer_n:'3. Toque no cliente para entregar',.6);
 }
 // ---------- telas ----------
-// distância da câmera: dá para trocar na pausa e comparar
-const CAMERAS=['perto','média','aberta'];
-const botaoCam=()=>`<button type="button" class="leve" data-a="cam">Câmera: ${CAMERAS[G.cam]}</button>`;
-function pontosPao(emPe){
-  return[[[.6,2.4,16],[7.4,2.4,16],[7.4,0,15],[.9,0,11.5],[7.2,0,11.5],[4,0,emPe?11:9.5]],
-    [[.3,2.4,16],[8.2,2.4,16],[8.2,0,15],[.6,0,10.5],[8,0,10.5],[4,0,emPe?10:8.5]],
-    [[0,2.4,16],[9,2.4,16],[9,0,15],[0,0,8],[9,0,8],[4,0,7]]][G.cam];
-}
+// o que a câmera precisa mostrar neste modo
+const pontosPao=()=>[[0,2.4,16],[9,2.4,16],[9,0,15],[0,0,8],[9,0,8],[4,0,7]];
 function telaPao(){
   mudaModo('pao');$('topo').hidden=$('barra').hidden=false;$('dia').textContent='Pão';J_=null;arruma();
   Object.assign(GUS,{x:1.15,z:15.6,oculto:true});elSaco.className=elSeta.className=elAnel.className=elSegure.className='';painelAntes='';
@@ -228,9 +222,9 @@ function telaPao(){
   abre(`<h2>Balcão do pão</h2><div class="novo">${IC.pad}<div>Pegue o <b>saquinho</b> que serve para o pedido, segure o <b>carrinho</b> até dar a quantidade e toque no <b>cliente</b>. Errou? Ele não aceita.</div></div>
 <div class="novo">${IC.carro}<div>São <b>5 esteiras de 30 pães</b>. Quando a loja ficar vazia, toque no <b>forno</b> para buscar mais.</div></div>
 <div class="novo">${IC.bravo}<div>Se o pão <b>acabar</b> ou se <b>3 clientes</b> desistirem, o jogo termina.</div></div>
-<button type="button" class="grande" data-a="comecaPao">Abrir a padaria</button>${botaoCam()}<button type="button" class="leve" data-a="menu">Menu</button>`);
+<button type="button" class="grande" data-a="comecaPao">Abrir a padaria</button><button type="button" class="leve" data-a="menu">Menu</button>`);
 }
-function pausaPao(){abre(`<h2>Pausa</h2><p>${J_.vendidos} pães vendidos</p><button type="button" class="grande" data-a="volta">Voltar ao jogo</button><button type="button" class="leve" data-a="comecaPao">Recomeçar</button>${botaoCam()}<button type="button" class="leve" data-a="menu">Menu</button><br>${som()}`)}
+function pausaPao(){abre(`<h2>Pausa</h2><p>${J_.vendidos} pães vendidos</p><button type="button" class="grande" data-a="volta">Voltar ao jogo</button><button type="button" class="leve" data-a="comecaPao">Recomeçar</button><button type="button" class="leve" data-a="menu">Menu</button><br>${som()}`)}
 function fimPao(motivo){
   const j=J_,novo=j.vendidos>G.recPao;if(novo){G.recPao=j.vendidos;salva()}
   if(novo){SOM.festa();for(let i=0;i<4;i++)setTimeout(()=>fogo(r(.2,.8)*W,r(.12,.4)*H),i*350)}else SOM.fim();
