@@ -4,9 +4,9 @@ Jogo para celular inspirado no mercadinho Mix da Vila. Você toca a loja: atende
 
 ## Balcão do pão
 
-Tudo é feito tocando nos objetos da loja: escolha o saquinho que serve para o pedido (P até 4 pães, M de 5 a 8, G de 9 em diante; o jogo não conta isso, a pessoa descobre). A Rachel vai ao carrinho e enche sozinha: toque para parar na quantidade certa e depois toque no cliente. Se o saquinho não serve, ela avisa no carrinho antes de encher e volta ao balcão. Se passar da quantidade, o cliente não aceita: escolha o saquinho de novo, e o pão volta para o carrinho. De vez em quando chega um pedidão, de 20 a 60 pães. Quem recebe o pão passa no caixa antes de sair; essa parte é só cena. Com a loja vazia, toque na porta do forno.
+Tudo é feito tocando nos objetos da loja: escolha o saquinho que serve para o pedido (P até 4 pães, M de 5 a 8, G de 9 em diante; o jogo não conta isso, a pessoa descobre). A Rachel vai ao carrinho e enche sozinha: toque para parar na quantidade certa e depois toque no cliente. Se o saquinho não serve, ela avisa no carrinho antes de encher e volta ao balcão. Se passar da quantidade, o cliente não aceita e ela volta ao carrinho para contar de novo, com o mesmo saquinho. Se faltar pão, o cliente leva, mas cada pão que faltou tira um ponto. De vez em quando chega um pedidão, de 20 a 60 pães. Quem recebe o pão passa no caixa antes de sair; essa parte é só cena. Com a loja vazia, toque na porta do forno.
 
-O objetivo é não deixar faltar pão. O carrinho tem 5 esteiras de 30 pães. A fila vem em levas cada vez maiores; quando a loja fica vazia, dá para mandar o carrinho ao forno e ele volta cheio. O jogo acaba se o pão acabar ou se 3 clientes desistirem. Uma ida ao forno sem nenhuma desistência devolve uma vida. A pontuação é o total de pães vendidos. A dificuldade está em `PAO`, no começo de `js/pao.js`.
+O objetivo é não deixar faltar pão. O carrinho tem 5 esteiras de 30 pães. A fila vem em levas cada vez maiores; quando a loja fica vazia, dá para mandar o carrinho ao forno e ele volta cheio. O jogo acaba se o pão acabar ou se 3 clientes desistirem. Uma ida ao forno sem nenhuma desistência devolve uma vida. Cada pão vendido vale um ponto. A dificuldade está em `PAO`, no começo de `js/pao.js`.
 
 ## Caixa
 

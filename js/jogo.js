@@ -430,7 +430,7 @@ function fecha(){tela.className='';document.body.classList.remove('pausado')}
 const som=()=>`<button type="button" class="leve" data-a="som">Som: ${comSom?'ligado':'desligado'}</button>`;
 function capa(){
   mudaModo('loja');arruma();J_=null;$('topo').hidden=$('barra').hidden=true;
-  abre(`<h1 class="letreiro">Correria<br>no Mix</h1><button type="button" class="grande" data-a="pao">Balcão do pão<small>${G.recPao?'Recorde: '+G.recPao+' pães':'Não deixe faltar pão'}</small></button><button type="button" class="grande outro" data-a="caixa">Caixa<small>Dia ${G.diaCx}: troco certo e meta batida</small></button>${LOJA_INTEIRA?`<button type="button" class="grande outro" data-a="jogar">A loja inteira<small>Dia ${G.dia}</small></button>`:''}${som()}`,true);
+  abre(`<h1 class="letreiro">Correria<br>no Mix</h1><button type="button" class="grande" data-a="pao">Balcão do pão<small>${G.recPao?'Recorde: '+G.recPao+' pontos':'Não deixe faltar pão'}</small></button><button type="button" class="grande outro" data-a="caixa">Caixa<small>Dia ${G.diaCx}: troco certo e meta batida</small></button>${LOJA_INTEIRA?`<button type="button" class="grande outro" data-a="jogar">A loja inteira<small>Dia ${G.dia}</small></button>`:''}${som()}`,true);
 }
 function jogar(){
   mudaModo('loja');
