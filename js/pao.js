@@ -9,7 +9,7 @@ const PAO={
   pedido:k=>2+(Math.random()*Math.min(11,6+k)|0), // pães por cliente
   pedidao:k=>k<2?0:.1,                     // chance de vir um pedido absurdo (no máximo um por leva)
   folga:k=>Math.max(1.5,7-k*.5),           // loja vazia antes da próxima leva
-  calma:k=>Math.max(9,28-k*1.6),          // quanto o cliente aguenta esperar
+  calma:k=>Math.max(7.5,17-k*.8),         // quanto o cliente aguenta esperar
   forno:k=>Math.min(9,5+k*.35)             // tempo do carrinho no forno
 };
 // saquinhos: só servem para pedidos entre min e max; x é o lugar no balcão e l a largura em metros
