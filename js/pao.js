@@ -1,5 +1,5 @@
 // Modo Balcão do pão: vender sem deixar faltar. Tudo é feito tocando nos objetos da loja:
-// saquinho do tamanho certo > carrinho (segurar enche) > cliente. Com a loja vazia, a porta do forno.
+// escolhe o saquinho (P, M ou G) > ela enche sozinha no carrinho > toque para parar > cliente. Com a loja vazia, a porta do forno.
 // Perde quem deixa o pão acabar ou quem vê 3 clientes desistirem.
 const ESTEIRA=30,CARGA=ESTEIRA*5;
 // k é a leva de clientes, de 1 em diante: é aqui que se ajusta a dificuldade
@@ -15,7 +15,7 @@ const PAO={
 // saquinhos: só servem para pedidos entre min e max; x é o lugar no balcão e l a largura em metros
 const SACOS={P:{min:1,max:4,x:3.74,l:.8},M:{min:5,max:8,x:4.62,l:.86},G:{min:9,max:60,x:5.58,l:.96}};
 const sacoCerto=n=>Object.keys(SACOS).find(k=>n<=SACOS[k].max);
-const ENCHE=.17,CORRE=.05;                 // segundos por pão ao segurar; corre quando ainda faltam muitos
+const ENCHE=k=>Math.max(.15,.25-k*.01),CORRE=.05; // segundos por pão em cada leva; corre quando ainda faltam muitos
 // onde a Rachel para, atrás do balcão
 const PX={P:SACOS.P.x,M:SACOS.M.x,G:SACOS.G.x,carro:2.75,cliente:6.3};
 // ---------- elementos por cima da loja ----------
@@ -23,7 +23,7 @@ const novoEl=(id,cl,h)=>{const e=document.createElement('div');if(id)e.id=id;e.c
 const elSaco=novoEl('saco','','<svg viewBox="0 0 58 64"><path d="M6 62V12l6-6h34l6 6v50Z" fill="#edc083" stroke="#2b1408" stroke-width="3"/><path d="M9 24h40v24H9Z" fill="#fff6dc"/><path d="M6 12l6 6 6-6 6 6 6-6 6 6 6-6 5 6 5-6" fill="none" stroke="#a86a2c" stroke-width="3"/></svg><b></b>');
 const elSeta=novoEl('seta','','<svg viewBox="0 0 44 44"><path d="M15 4h14v18h10L22 41 5 22h10Z" fill="#e8112d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>');
 const elPao=novoEl('','etq',''),elForno=novoEl('','etq','Forno');
-// segurar o carrinho: anel que enche, mãozinha apertando e o aviso em cima
+// enchendo: anel que completa, mãozinha tocando e o aviso em cima
 const elAnel=novoEl('anel','','<div></div><svg viewBox="0 0 60 70"><path d="M22 34V10a6 6 0 0 1 12 0v20l3-1a5 5 0 0 1 7 3 5 5 0 0 1 7 4 5 5 0 0 1 5 5v10c0 11-7 17-18 17h-4c-7 0-11-3-15-9L8 44c-3-5 3-10 8-6Z" fill="#fff" stroke="#2b1408" stroke-width="4" stroke-linejoin="round"/></svg>');
 const elSegure=novoEl('segure','','');
 function paoVoa(){
@@ -46,15 +46,15 @@ function desenhaSacos(){
     }
     const Y=1.23+(n-1)*.035,zc=(z0+z1)/2,xc=s.x+.02,c=pr(xc,Y,zc),u=pr(xc+.5,Y,zc),w=pr(xc,Y,zc-.31),d=(p,m)=>[(p[0]-c[0])/m,(p[1]-c[1])/m].map(v=>v.toFixed(4)).join(' ');
     h+=`<polyline points="${P(b-.1,Y,z0)} ${P(b-.1,Y,z1)}" fill="none" stroke="#c98a4a" stroke-width="1.5"/>`;
-    h+=`<text transform="matrix(${d(u,50)} ${d(w,27)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})" text-anchor="middle" y="16" font-size="46" font-weight="800" fill="#a80a1f">${k==='G'?s.min+'+':s.min+'–'+s.max}</text>`;
+    h+=`<text transform="matrix(${d(u,50)} ${d(w,27)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})" text-anchor="middle" y="16" font-size="46" font-weight="800" fill="#a80a1f">${k}</text>`;
   }
   const e=$('sacos');e.style.zIndex=ZF(14.5)+1;e.firstChild.innerHTML=h;
 }
 function comecaPao(){
-  J_={n:1,t:0,vendidos:0,atendidos:0,perdidos:0,fornadas:0,combo:0,melhor:0,paes:CARGA,vidas:3,carro:'aqui',k:0,faltam:0,prox:0,folga:0,calma:25,men:[],lad:[],estoque:{},pede:[],t0:0,mao:null,fazer:[],quer:0,enche:0};
+  J_={n:1,t:0,vendidos:0,atendidos:0,perdidos:0,fornadas:0,combo:0,melhor:0,paes:CARGA,vidas:3,carro:'aqui',k:0,faltam:0,prox:0,folga:0,calma:25,men:[],lad:[],estoque:{},pede:[],t0:0,mao:null,fazer:[],enche:0,enchendo:false,parou:-9};
   arruma();
   for(const k of PK)POSTOS[k].aberto=k==='pad';
-  tati.oculto=vit.oculto=kat.oculto=false;segura=false;
+  tati.oculto=vit.oculto=kat.oculto=false;
   Object.assign(GUS,{x:1.15,z:15.6,modo:'livre',oculto:true});
   document.body.classList.toggle('calmo',calmo.matches);
   fecha();rodando=true;novaLeva();aviso('Loja aberta!',1.4);
@@ -83,12 +83,16 @@ function perdeVida(c){
   if(J_.vidas<=0)fimPao('Três clientes desistiram!');
 }
 // ---------- toques ----------
-let segura=false,seguraT=0;
 const frente=()=>{const c=POSTOS.pad.fila[0];return c&&c.fase!=='anda'?c:null};
 function manda(t){const f=J_.fazer;if(f[f.length-1]!==t&&f.length<4)f.push(t)}
 const vaiTerSaco=()=>J_.mao||J_.fazer.some(t=>SACOS[t]);
 const alegriaPerto=e=>alegriaPronta()&&[LIV,CEC].some(p=>{const q=pr(p.x,.9,p.z);return Math.hypot(q[0]-e.clientX,q[1]-e.clientY)<50});
 function toquePao(e){
+  // enchendo, qualquer toque para; se for no cliente, já entrega
+  if(J_.enchendo){
+    const c=frente(),no=c&&[1.1,2.4].some(Y=>{const q=pr(c.x,Y,c.z);return Math.hypot(q[0]-e.clientX,q[1]-e.clientY)<44});
+    para();if(no)manda('cliente');return;
+  }
   const A=[],pt=(X,Y,Z,f,R)=>{const q=pr(X,Y,Z),D=Math.hypot(q[0]-e.clientX,q[1]-e.clientY);if(D<R)A.push([D,f])};
   for(const k in SACOS)pt(SACOS[k].x,1.35,14.55,()=>tocaSaco(k),50);
   if(J_.carro==='aqui'){pt(carX,.6,carZ,tocaCarro,58);pt(carX,1.6,carZ,tocaCarro,58)}
@@ -96,18 +100,18 @@ function toquePao(e){
   for(const c of POSTOS.pad.fila){pt(c.x,1.1,c.z,tocaCliente,48);pt(c.x,2.4,c.z,tocaCliente,44)}
   A.sort((a,b)=>a[0]-b[0]);if(A[0])A[0][1]();
 }
-for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>{
-  // toque rápido demais: mostra que é para manter o dedo
-  if(segura&&rodando&&J_&&J_.mao&&performance.now()-seguraT<260){const c=frente();if(c&&J_.mao.n+J_.quer<c.quer_n)elSegure.animate([{rotate:'0deg'},{rotate:'-7deg'},{rotate:'7deg'},{rotate:'-7deg'},{rotate:'0deg'}],{duration:350})}
-  segura=false;
-});
-function tocaSaco(k){SOM.toca();manda(k)}
+function para(){J_.enchendo=false;J_.parou=J_.t;J_.fazer=J_.fazer.filter(t=>t!=='carro');SOM.toca()}
+// escolher o saquinho já manda encher
+function tocaSaco(k){SOM.toca();J_.enchendo=false;J_.fazer=[k,'carro']}
+// parou antes da hora: tocar no carrinho continua (com folga para não religar num toque duplo)
 function tocaCarro(){
-  if(!vaiTerSaco()){if(podeLevar())return levaCarro();aviso('Pegue um saquinho primeiro');SOM.erra();return}
-  segura=true;seguraT=performance.now();J_.quer++;manda('carro');
+  const m=J_.mao,c=frente();
+  if(!vaiTerSaco()){if(podeLevar())return levaCarro();aviso('Escolha um saquinho primeiro');SOM.erra();return}
+  if(!m||m.ruim||m.cheio||J_.t-J_.parou<.4||c&&m.n>=c.quer_n)return;
+  SOM.toca();manda('carro');
 }
 function tocaCliente(){
-  if(!vaiTerSaco()){aviso('Pegue um saquinho primeiro');SOM.erra();return}
+  if(!vaiTerSaco()){aviso('Escolha um saquinho primeiro');SOM.erra();return}
   SOM.toca();manda('cliente');
 }
 // ---------- Rachel: vai até o objeto e faz ----------
@@ -124,23 +128,22 @@ function rachel(d){
       mudaPaes(j.mao.n);voa('Devolveu '+j.mao.n,p.x,2.7,14.6);
     }
     j.mao={n:0,t};
-    j.quer=j.fazer.includes('carro')?j.quer:0;j.fazer.shift();SOM.pronto();
+    j.enche=.3;j.fazer.shift();SOM.pronto();
   }else if(t==='carro'){
-    if(j.carro!=='aqui'||!j.mao){j.quer=0;j.fazer.shift();return}
-    p.cl='pegaC';
-    j.enche-=d;
-    if(j.enche<=0&&(j.quer>0||segura)){
-      const c=frente();j.enche=segura&&c&&c.quer_n-j.mao.n>7?CORRE:ENCHE;j.quer=Math.max(0,j.quer-1);
-      if(j.mao.n>=SACOS[j.mao.t].max){j.quer=0;if(!j.mao.cheio){j.mao.cheio=true;SOM.erra()}}
-      else if(j.paes>0){j.mao.n++;mudaPaes(-1);if(j.enche===ENCHE||j.mao.n%4===0)paoVoa();if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}nota(420+Math.min(j.mao.n,40)*22,0,.07)}
+    if(!j.mao){j.fazer.shift();return}
+    const c=frente(),m=j.mao;if(j.carro!=='aqui'||!c)return; // espera o carrinho ou o cliente
+    p.cl='pegaC';j.enchendo=true;
+    if((j.enche-=d)<=0){
+      j.enche=c.quer_n-m.n>7?CORRE:ENCHE(j.k);
+      if(m.n>=SACOS[m.t].max){m.cheio=true;para();SOM.erra();voa('Não cabe mais!',p.x,3.4,14.6,'mau');return}
+      if(j.paes>0){m.n++;mudaPaes(-1);if(j.enche!==CORRE||m.n%4===0)paoVoa();if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}nota(420+Math.min(m.n,40)*22,0,.07)}
     }
-    if(!segura&&j.quer<=0&&j.fazer.length>1)j.fazer.shift();
   }else{
     j.fazer.shift();const c=frente();if(!c||!j.mao)return;
     const n=c.quer_n,m=j.mao.n;
     if(m<n){SOM.erra();voa(m?'Faltam '+(n-m)+'!':'Cadê o pão?',c.x,2.8,c.z,'mau');return}
     // passou da conta ou saquinho do tamanho errado: não aceita, tem que voltar e trocar
-    if(m>n||n<SACOS[j.mao.t].min){SOM.erra();j.combo=0;voa(m>n?'Pedi só '+n+'!':'Grande demais!',c.x,3.5,c.z,'mau');aviso('Toque nos saquinhos para trocar',1.8);j.mao.ruim=true;return}
+    if(m>n||n<SACOS[j.mao.t].min){SOM.erra();j.combo=0;voa(m>n?'Pedi só '+n+'!':'Grande demais!',c.x,3.5,c.z,'mau');aviso('Escolha outro saquinho',1.8);j.mao.ruim=true;return}
     j.mao=null;vende(c,n);
   }
   if(j.carro==='aqui'&&j.paes<=0){const c=frente();if(!j.mao||j.mao.n<(c?c.quer_n:1))fimPao('Acabou o pão!')}
@@ -178,7 +181,7 @@ function levaCarro(){
   if(!rodando||J_.carro!=='aqui')return;
   if(contam().length){aviso('Só dá para ir ao forno com a loja vazia');SOM.erra();return}
   if(J_.paes===CARGA){aviso('O carrinho já está cheio');return}
-  SOM.toca();J_.carro='pega';J_.falhou=false;J_.quer=0;J_.fazer=J_.fazer.filter(t=>t!=='carro');GUS.vel=4;GUS.fase='anda';GUS.rota=[[1.15,13.9],[2.7,13.62]];voa('Deixa comigo!',1.4,2.7,15);
+  SOM.toca();J_.carro='pega';J_.falhou=false;J_.enchendo=false;J_.fazer=J_.fazer.filter(t=>t!=='carro');GUS.vel=4;GUS.fase='anda';GUS.rota=[[1.15,13.9],[2.7,13.62]];voa('Deixa comigo!',1.4,2.7,15);
 }
 function carrinho(d){
   const j=J_,p=GUS;
@@ -221,17 +224,18 @@ function painelPao(){
   // seta: mostra onde tocar agora
   let a=null;
   if(pode)a=[1.15,2.75,16];
-  else if(c&&!j.fazer.length||c&&j.fazer[0]==='carro'&&!segura&&!j.quer)a=!m||m.ruim||m.cheio&&m.n<c.quer_n?((G.vistos.pao||0)<4||m?[SACOS[sacoCerto(c.quer_n)].x,1.75,14.6]:null):m.n<c.quer_n?(fora?null:[2.7,2.6,14.25]):[c.x,3.1,c.z];
-  // no carrinho a seta dá lugar ao anel de segurar
-  const enc=m&&c&&!fora&&!m.ruim&&(!m.cheio||segura||m.n>=c.quer_n)&&(m.n<c.quer_n&&(segura||!j.fazer.length||j.fazer[0]==='carro')||segura&&j.fazer[0]==='carro');
-  if(enc){
-    a=null;const f=Math.min(1,m.n/c.quer_n),ok=m.n>=c.quer_n,nao=m.cheio&&!ok,cl='v'+(segura?' ap':'')+(m.n>c.quer_n||nao?' passou':ok?' ok':'');
+  else if(c&&m&&!j.fazer.length&&!m.ruim&&m.n>=c.quer_n)a=[c.x,3.1,c.z];
+  // anel em volta do carrinho: enchendo (toque para parar) ou parado antes da hora (toque para continuar)
+  const enche=j.enchendo,falta=c&&m&&!enche&&!j.fazer.length&&!fora&&!m.ruim&&!m.cheio&&m.n<c.quer_n;
+  if(c&&m&&(enche||falta)){
+    const f=Math.min(1,m.n/c.quer_n),ok=m.n===c.quer_n,mais=m.n>c.quer_n,cl='v'+(enche&&((G.vistos.pao||0)>=4||f<.5)?' ap':'')+(mais?' passou':ok?' ok':'');
     if(elAnel.className!==cl)elAnel.className=cl;
     elAnel.style.setProperty('--g',f*360+'deg');poeEl(elAnel,carX,1.05,carZ);
-    const t=m.n>c.quer_n?'Passou!':nao?'Não cabe mais!':ok?'Solte!':segura?'Continue segurando':'Segure o carrinho';if(elSegure.textContent!==t)elSegure.textContent=t;
-    elSegure.className='v'+(m.n>c.quer_n||nao?' passou':ok?' ok':'');
+    const t=mais?'Passou!':ok?'Pare!':enche?'Toque para parar':'Toque para continuar';if(elSegure.textContent!==t)elSegure.textContent=t;
+    elSegure.className='v'+(mais?' passou':ok?' ok':'');
     const q=pr(carX,2.95,carZ),l=elSegure.offsetWidth/2+8;elSegure.style.transform=`translate(${Math.max(l,q[0])}px,${q[1]}px) translate(-50%,-100%)`;
   }else elAnel.className=elSegure.className='';
+  const enc=enche||falta;
   elForno.style.visibility=enc?'hidden':'';
   elSeta.className=a?'v':'';if(a)poeEl(elSeta,...a);
   poeEl(elPao,carX,-.2,carZ,1);poeEl(elForno,1.15,2.3,16,1);
@@ -248,8 +252,7 @@ function painelPao(){
 function dicaPao(){
   if((G.vistos.pao||0)>=3||avisoT>.3)return;
   const c=frente(),m=J_.mao;if(!c)return;
-  const s=SACOS[sacoCerto(c.quer_n)];
-  aviso(!m||m.t!==sacoCerto(c.quer_n)||m.ruim?`1. São ${c.quer_n} pães: pegue o saquinho de ${s===SACOS.G?s.min+' ou mais':s.min+' a '+s.max}`:m.n<c.quer_n?'2. Segure o dedo no carrinho até dar '+c.quer_n:'3. Toque no cliente para entregar',.6);
+  aviso(!m||m.ruim||m.cheio?`1. São ${c.quer_n} pães: qual saquinho serve?`:m.n<c.quer_n?`2. Toque na tela quando chegar em ${c.quer_n}`:m.n>c.quer_n?'Passou! Escolha o saquinho de novo':'3. Toque no cliente para entregar',.6);
 }
 // ---------- telas ----------
 // o que a câmera precisa mostrar neste modo
@@ -259,7 +262,7 @@ function telaPao(){
   Object.assign(GUS,{x:1.15,z:15.6,oculto:true});elSaco.className=elSeta.className=elAnel.className=elSegure.className='';painelAntes='';
   elPao.hidden=false;elPao.className=elForno.className='etq';elPao.textContent=CARGA+' pães';elForno.textContent='Forno';poeEl(elPao,carX,-.2,carZ,1);poeEl(elForno,1.15,2.3,16,1);
   $('metaTexto').textContent=G.recPao?'Recorde: '+G.recPao+' pães':'0 pães vendidos';$('metaBarra').style.transform='scaleX(0)';
-  abre(`<h2>Balcão do pão</h2><div class="novo">${IC.pad}<div>Pegue o <b>saquinho</b> que serve para o pedido, segure o <b>carrinho</b> até dar a quantidade e toque no <b>cliente</b>. Errou? Ele não aceita. E às vezes vem um <b>pedidão</b>!</div></div>
+  abre(`<h2>Balcão do pão</h2><div class="novo">${IC.pad}<div>Escolha o <b>saquinho</b> que serve: P, M ou G. Ele enche sozinho: <b>toque para parar</b> na quantidade certa e depois toque no <b>cliente</b>. Errou? Ele não aceita. E às vezes vem um <b>pedidão</b>!</div></div>
 <div class="novo">${IC.carro}<div>São <b>5 esteiras de 30 pães</b>. Quando a loja ficar vazia, toque no <b>forno</b> para buscar mais.</div></div>
 <div class="novo">${IC.bravo}<div>Se o pão <b>acabar</b> ou se <b>3 clientes</b> desistirem, o jogo termina.</div></div>
 <button type="button" class="grande" data-a="comecaPao">Abrir a padaria</button><button type="button" class="leve" data-a="menu">Menu</button>`);
