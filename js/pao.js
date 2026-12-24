@@ -18,6 +18,14 @@ const novoEl=(id,cl,h)=>{const e=document.createElement('div');if(id)e.id=id;e.c
 const elSaco=novoEl('saco','','<svg viewBox="0 0 58 64"><path d="M6 62V12l6-6h34l6 6v50Z" fill="#edc083" stroke="#2b1408" stroke-width="3"/><path d="M9 24h40v24H9Z" fill="#fff6dc"/><path d="M6 12l6 6 6-6 6 6 6-6 6 6 6-6 5 6 5-6" fill="none" stroke="#a86a2c" stroke-width="3"/></svg><b></b>');
 const elSeta=novoEl('seta','','<svg viewBox="0 0 44 44"><path d="M15 4h14v18h10L22 41 5 22h10Z" fill="#e8112d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>');
 const elPao=novoEl('','etq',''),elForno=novoEl('','etq','Forno');
+// segurar o carrinho: anel que enche, mãozinha apertando e o aviso em cima
+const elAnel=novoEl('anel','','<div></div><svg viewBox="0 0 60 70"><path d="M22 34V10a6 6 0 0 1 12 0v20l3-1a5 5 0 0 1 7 3 5 5 0 0 1 7 4 5 5 0 0 1 5 5v10c0 11-7 17-18 17h-4c-7 0-11-3-15-9L8 44c-3-5 3-10 8-6Z" fill="#fff" stroke="#2b1408" stroke-width="4" stroke-linejoin="round"/></svg>');
+const elSegure=novoEl('segure','','');
+function paoVoa(){
+  if(calmo.matches)return;
+  const a=pr(carX,r(.7,1.6),carZ),b=pr(raq.x,raq.y+1.2,raq.z),e=novoEl('','paozinho',IC.pad);
+  e.animate([{transform:`translate(${a[0]+r(-14,14)}px,${a[1]}px) scale(1)`},{transform:`translate(${(a[0]+b[0])/2+r(-30,30)}px,${b[1]-34}px) scale(1.15)`,offset:.6},{transform:`translate(${b[0]}px,${b[1]}px) scale(.5)`}],{duration:300,easing:'ease-out'}).onfinish=()=>e.remove();
+}
 const poeEl=(e,X,Y,Z,centro)=>{const q=pr(X,Y,Z);e.style.transform=`translate(${q[0]}px,${q[1]}px)`+(centro?' translate(-50%,-50%)':'')};
 
 function comecaPao(){
@@ -45,7 +53,7 @@ function perdeVida(c){
   if(J_.vidas<=0)fimPao('Três clientes desistiram!');
 }
 // ---------- toques ----------
-let segura=false;
+let segura=false,seguraT=0;
 const frente=()=>{const c=POSTOS.pad.fila[0];return c&&c.fase!=='anda'?c:null};
 function manda(t){const f=J_.fazer;if(f[f.length-1]!==t&&f.length<4)f.push(t)}
 const vaiTerSaco=()=>J_.mao||J_.fazer.includes('saco');
@@ -58,11 +66,15 @@ function toquePao(e){
   for(const c of POSTOS.pad.fila){pt(c.x,1.1,c.z,tocaCliente,48);pt(c.x,2.4,c.z,tocaCliente,44)}
   A.sort((a,b)=>a[0]-b[0]);if(A[0])A[0][1]();
 }
-for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>segura=false);
+for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>{
+  // toque rápido demais: mostra que é para manter o dedo
+  if(segura&&rodando&&J_&&J_.mao&&performance.now()-seguraT<260){const c=frente();if(c&&J_.mao.n+J_.quer<c.quer_n)elSegure.animate([{rotate:'0deg'},{rotate:'-7deg'},{rotate:'7deg'},{rotate:'-7deg'},{rotate:'0deg'}],{duration:350})}
+  segura=false;
+});
 function tocaSaco(){SOM.toca();manda('saco')}
 function tocaCarro(){
   if(!vaiTerSaco()){if(podeLevar())return levaCarro();aviso('Pegue um saquinho primeiro');SOM.erra();return}
-  segura=true;J_.quer++;manda('carro');
+  segura=true;seguraT=performance.now();J_.quer++;manda('carro');
 }
 function tocaCliente(){
   if(!vaiTerSaco()){aviso('Pegue um saquinho primeiro');SOM.erra();return}
@@ -86,7 +98,7 @@ function rachel(d){
     j.enche-=d;
     if(j.enche<=0&&(j.quer>0||segura)){
       j.enche=ENCHE;j.quer=Math.max(0,j.quer-1);
-      if(j.mao.n<30&&j.paes>0){j.mao.n++;mudaPaes(-1);nota(420+j.mao.n*22,0,.07)}
+      if(j.mao.n<30&&j.paes>0){j.mao.n++;mudaPaes(-1);paoVoa();if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}nota(420+j.mao.n*22,0,.07)}
     }
     if(!segura&&j.quer<=0&&j.fazer.length>1)j.fazer.shift();
   }else{
@@ -157,6 +169,17 @@ function painelPao(){
   let a=null;
   if(pode)a=[1.15,2.75,16];
   else if(c&&!j.fazer.length||c&&j.fazer[0]==='carro'&&!segura&&!j.quer)a=!m?[4.75,2.1,14.6]:m.n<c.quer_n?(fora?null:[2.7,2.6,14.25]):[c.x,3.1,c.z];
+  // no carrinho a seta dá lugar ao anel de segurar
+  const enc=m&&c&&!fora&&(m.n<c.quer_n&&(segura||!j.fazer.length||j.fazer[0]==='carro')||segura&&j.fazer[0]==='carro');
+  if(enc){
+    a=null;const f=Math.min(1,m.n/c.quer_n),ok=m.n>=c.quer_n,cl='v'+(segura?' ap':'')+(m.n>c.quer_n?' passou':ok?' ok':'');
+    if(elAnel.className!==cl)elAnel.className=cl;
+    elAnel.style.setProperty('--g',f*360+'deg');poeEl(elAnel,carX,1.05,carZ);
+    const t=m.n>c.quer_n?'Passou!':ok?'Solte!':segura?'Continue segurando':'Segure o carrinho';if(elSegure.textContent!==t)elSegure.textContent=t;
+    elSegure.className='v'+(m.n>c.quer_n?' passou':ok?' ok':'');
+    const q=pr(carX,2.95,carZ),l=elSegure.offsetWidth/2+8;elSegure.style.transform=`translate(${Math.max(l,q[0])}px,${q[1]}px) translate(-50%,-100%)`;
+  }else elAnel.className=elSegure.className='';
+  elForno.style.visibility=enc?'hidden':'';
   elSeta.className=a?'v':'';if(a)poeEl(elSeta,...a);
   poeEl(elPao,carX,.55,carZ,1);poeEl(elForno,1.15,2.3,16,1);
   const forno=j.carro==='forno'?'Assando '+Math.ceil(j.assa)+' s':'Forno';
@@ -172,12 +195,12 @@ function painelPao(){
 function dicaPao(){
   if((G.vistos.pao||0)>=3||avisoT>.3)return;
   const c=frente(),m=J_.mao;if(!c)return;
-  aviso(!m?'1. Toque nos saquinhos':m.n<c.quer_n?'2. Segure o carrinho até dar '+c.quer_n:'3. Toque no cliente para entregar',.6);
+  aviso(!m?'1. Toque nos saquinhos':m.n<c.quer_n?'2. Segure o dedo no carrinho até dar '+c.quer_n:'3. Toque no cliente para entregar',.6);
 }
 // ---------- telas ----------
 function telaPao(){
   mudaModo('pao');$('topo').hidden=$('barra').hidden=false;$('dia').textContent='Pão';J_=null;arruma();
-  Object.assign(GUS,{x:1.25,z:12.8});elSaco.className=elSeta.className='';painelAntes='';
+  Object.assign(GUS,{x:1.25,z:12.8});elSaco.className=elSeta.className=elAnel.className=elSegure.className='';painelAntes='';
   elPao.hidden=false;elPao.className=elForno.className='etq';elPao.textContent=CARGA+' pães';elForno.textContent='Forno';poeEl(elPao,carX,.55,carZ,1);poeEl(elForno,1.15,2.3,16,1);
   $('metaTexto').textContent=G.recPao?'Recorde: '+G.recPao+' pães':'0 pães vendidos';$('metaBarra').style.transform='scaleX(0)';
   abre(`<h2>Balcão do pão</h2><div class="novo">${IC.pad}<div>Toque nos <b>saquinhos</b>, segure o <b>carrinho</b> até dar a quantidade e toque no <b>cliente</b>.</div></div>
