@@ -40,3 +40,7 @@ O progresso fica salvo no próprio aparelho.
 Não precisa instalar nem compilar nada: é só abrir o `index.html`. Para calibrar a dificuldade, veja `duracao`, `intervalo`, `meta`, `POSTOS` e `MELHORIAS` em `js/jogo.js`.
 
 A fonte Baloo 2 usa a licença SIL OFL (`fontes/LICENCA-Baloo2.txt`).
+
+## Publicar uma versão nova
+
+Aumente o número do `?v=` nos arquivos do `index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial.

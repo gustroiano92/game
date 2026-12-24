@@ -466,7 +466,7 @@ cartao.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;acordaSom();const a=b.dataset.a;
   if(a==='jogar')jogar();
   else if(a==='comeca'){comeca();J_.t0=Date.now();aviso('Loja aberta!',1.4)}
-  else if(a==='menu')capa();
+  else if(a==='menu'){capa();confereVersao()}
   else if(a==='pao')telaPao();
   else if(a==='comecaPao')comecaPao();
   else if(a==='caixa')telaCx();
@@ -507,4 +507,20 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.
 for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 let LW=0,LH=0,espera=0;
 addEventListener('resize',()=>{clearTimeout(espera);espera=setTimeout(()=>{if(Math.abs(innerWidth-LW)>4||Math.abs(innerHeight-LH)>4){LW=innerWidth;LH=innerHeight;encaixa()}},180)});
+// ---------- versão nova: versao.txt tem o mesmo número do ?v= do index.html ----------
+// só recarrega na tela inicial, nunca no meio de uma partida, e uma vez por versão
+const VERSAO=new URL(document.currentScript.src).searchParams.get('v');
+let nova='',conferiu=-1e9;
+function atualiza(){
+  if(!nova||nova===VERSAO||!tela.classList.contains('capa'))return;
+  try{if(sessionStorage.getItem('foi')===nova)return;sessionStorage.setItem('foi',nova)}catch(e){return}
+  location.replace(location.pathname+'?n='+nova);
+}
+async function confereVersao(){
+  if(!location.protocol.startsWith('http')||performance.now()-conferiu<3e4)return atualiza();
+  conferiu=performance.now();
+  try{const q=await fetch('versao.txt?'+Date.now(),{cache:'no-store'}),v=(await q.text()).trim();if(q.ok&&/^\d+$/.test(v)){nova=v;atualiza()}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)confereVersao()});
 LW=innerWidth;LH=innerHeight;encaixa();capa();requestAnimationFrame(quadro);
+confereVersao();
