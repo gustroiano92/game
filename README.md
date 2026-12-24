@@ -4,7 +4,7 @@ Jogo para celular inspirado no mercadinho Mix da Vila. Você toca a loja: atende
 
 ## Balcão do pão
 
-Tudo é feito tocando nos objetos da loja: pegue um saquinho, segure o carrinho até dar a quantidade pedida e toque no cliente. Tocar de novo nos saquinhos devolve o pão. Com a loja vazia, toque na porta do forno.
+Tudo é feito tocando nos objetos da loja: pegue o saquinho do tamanho certo (P de 1 a 4, M de 5 a 8, G de 9 a 12 pães), segure o carrinho até dar a quantidade pedida e toque no cliente. Se a conta ou o tamanho estiver errado, o cliente não aceita: toque em outro saquinho, e o pão volta para o carrinho. Com a loja vazia, toque na porta do forno.
 
 O objetivo é não deixar faltar pão. O carrinho tem 5 esteiras de 30 pães. A fila vem em levas cada vez maiores; quando a loja fica vazia, dá para mandar o carrinho ao forno e ele volta cheio. O jogo acaba se o pão acabar ou se 3 clientes desistirem. Uma ida ao forno sem nenhuma desistência devolve uma vida. A pontuação é o total de pães vendidos. A dificuldade está em `PAO`, no começo de `js/pao.js`.
 

@@ -83,8 +83,8 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.05;font-weight:800}
 #carrinho{display:none}
 .so-pao #relogio,.so-pao .est{display:none}
 .so-pao #vidas{display:flex}
-#sacos,#saco,#seta,.etq{display:none}
-.so-pao #sacos{display:block}
+#saco,.sacos,#seta,.etq{display:none}
+.so-pao .sacos{display:block}
 .so-pao .etq{display:block}
 .etq{position:absolute;left:0;top:0;padding:1px 10px;border-radius:12px;background:#fff;border:2px solid var(--tinta);font-weight:800;font-size:16px;white-space:nowrap;z-index:4}
 .etq.pouco{background:var(--amar)}.etq.vazio{background:var(--verm);color:#fff}.etq.pode{background:var(--verde);color:#fff}.etq.fogo{background:#ff7a1a;color:#fff}
@@ -112,3 +112,5 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.05;font-weight:800}
 @keyframes chama{from{transform:scale(.9)}to{transform:scale(1.06)}}
 @keyframes aperta{0%,100%{transform:translateY(12px) scale(1.12)}30%,80%{transform:translateY(0) scale(.92)}}
 .calmo #anel div,.calmo #anel svg{animation:none}
+.etq.num{font-size:14px;padding:0 6px;line-height:20px;border-radius:9px}.etq.num.cor{background:var(--amar)}
+.voa{z-index:10}
