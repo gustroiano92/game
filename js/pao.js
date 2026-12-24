@@ -1,0 +1,197 @@
+// Modo Balcão do pão: vender sem deixar faltar. Tudo é feito tocando nos objetos da loja:
+// saquinho > carrinho (segurar enche) > cliente. Com a loja vazia, a porta do forno.
+// Perde quem deixa o pão acabar ou quem vê 3 clientes desistirem.
+const ESTEIRA=30,CARGA=ESTEIRA*5;
+// k é a leva de clientes, de 1 em diante: é aqui que se ajusta a dificuldade
+const PAO={
+  clientes:k=>Math.min(14,3+k),            // quantos entram em cada leva
+  espaco:k=>Math.max(1.9,4.4-k*.3),       // segundos entre um e outro
+  pedido:k=>2+(Math.random()*Math.min(9,3+k)|0), // pães por cliente
+  folga:k=>Math.max(1.5,7-k*.5),           // loja vazia antes da próxima leva
+  calma:k=>Math.max(9,25-k*1.5),          // quanto o cliente aguenta esperar
+  forno:k=>Math.min(9,5+k*.35)             // tempo do carrinho no forno
+};
+const ENCHE=.17;                           // segundos por pão ao segurar o carrinho
+const PX={saco:4.75,carro:2.75,cliente:6.3}; // onde a Rachel para, atrás do balcão
+// ---------- elementos por cima da loja ----------
+const novoEl=(id,cl,h)=>{const e=document.createElement('div');if(id)e.id=id;e.className=cl;e.innerHTML=h;$('baloes').append(e);return e};
+const elSaco=novoEl('saco','','<svg viewBox="0 0 58 64"><path d="M6 62V12l6-6h34l6 6v50Z" fill="#edc083" stroke="#2b1408" stroke-width="3"/><path d="M9 24h40v24H9Z" fill="#fff6dc"/><path d="M6 12l6 6 6-6 6 6 6-6 6 6 6-6 5 6 5-6" fill="none" stroke="#a86a2c" stroke-width="3"/></svg><b></b>');
+const elSeta=novoEl('seta','','<svg viewBox="0 0 44 44"><path d="M15 4h14v18h10L22 41 5 22h10Z" fill="#e8112d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>');
+const elPao=novoEl('','etq',''),elForno=novoEl('','etq','Forno');
+const poeEl=(e,X,Y,Z,centro)=>{const q=pr(X,Y,Z);e.style.transform=`translate(${q[0]}px,${q[1]}px)`+(centro?' translate(-50%,-50%)':'')};
+
+function comecaPao(){
+  J_={n:1,t:0,vendidos:0,atendidos:0,perdidos:0,fornadas:0,combo:0,melhor:0,paes:CARGA,vidas:3,carro:'aqui',k:0,faltam:0,prox:0,folga:0,calma:25,men:[],lad:[],estoque:{},pede:[],t0:0,mao:null,fazer:[],quer:0,enche:0};
+  arruma();
+  for(const k of PK)POSTOS[k].aberto=k==='pad';
+  tati.oculto=vit.oculto=kat.oculto=false;segura=false;
+  Object.assign(GUS,{x:1.25,z:12.8,modo:'livre'});
+  document.body.classList.toggle('calmo',calmo.matches);
+  fecha();rodando=true;novaLeva();aviso('Loja aberta!',1.4);
+}
+function novaLeva(){
+  const j=J_;j.k++;j.faltam=PAO.clientes(j.k);j.prox=.3;j.calma=PAO.calma(j.k);j.avisou=false;
+  if(j.k>1)aviso('Vem gente aí!',1.6);
+  if(j.k%4===0){j.men=[0];LIV.usou=null}
+}
+function entraPao(){
+  const c=CLI.filter(c=>c.estado==='fora');if(!c.length)return false;
+  const p=c[Math.random()*c.length|0];
+  Object.assign(p,{x:7.5,z:-1.7,vel:r(3,3.4),lista:['pad'],i:0,pac:1,conta:0,gor:0,temp:false,temq:false,bravo:false,quer_n:PAO.pedido(J_.k)});
+  proximo(p);return true;
+}
+function perdeVida(c){
+  J_.perdidos++;J_.vidas--;J_.combo=0;J_.falhou=true;SOM.bravo();voa('Desisti!',c.x,2.6,c.z,'mau');
+  if(J_.vidas<=0)fimPao('Três clientes desistiram!');
+}
+// ---------- toques ----------
+let segura=false;
+const frente=()=>{const c=POSTOS.pad.fila[0];return c&&c.fase!=='anda'?c:null};
+function manda(t){const f=J_.fazer;if(f[f.length-1]!==t&&f.length<4)f.push(t)}
+const vaiTerSaco=()=>J_.mao||J_.fazer.includes('saco');
+const alegriaPerto=e=>alegriaPronta()&&[LIV,CEC].some(p=>{const q=pr(p.x,.9,p.z);return Math.hypot(q[0]-e.clientX,q[1]-e.clientY)<50});
+function toquePao(e){
+  const A=[],pt=(X,Y,Z,f,R)=>{const q=pr(X,Y,Z),D=Math.hypot(q[0]-e.clientX,q[1]-e.clientY);if(D<R)A.push([D,f])};
+  pt(4.75,1.55,14.6,tocaSaco,54);
+  if(J_.carro==='aqui'){pt(carX,.6,carZ,tocaCarro,58);pt(carX,1.6,carZ,tocaCarro,58)}
+  pt(1.15,.7,16,levaCarro,58);pt(1.15,1.8,16,levaCarro,58);
+  for(const c of POSTOS.pad.fila){pt(c.x,1.1,c.z,tocaCliente,48);pt(c.x,2.4,c.z,tocaCliente,44)}
+  A.sort((a,b)=>a[0]-b[0]);if(A[0])A[0][1]();
+}
+for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>segura=false);
+function tocaSaco(){SOM.toca();manda('saco')}
+function tocaCarro(){
+  if(!vaiTerSaco()){if(podeLevar())return levaCarro();aviso('Pegue um saquinho primeiro');SOM.erra();return}
+  segura=true;J_.quer++;manda('carro');
+}
+function tocaCliente(){
+  if(!vaiTerSaco()){aviso('Pegue um saquinho primeiro');SOM.erra();return}
+  SOM.toca();manda('cliente');
+}
+// ---------- Rachel: vai até o objeto e faz ----------
+function rachel(d){
+  const j=J_,p=raq,t=j.fazer[0];
+  p.cl=j.mao?'leva':'';p.fase='';p.pulo=0;p.dir=0;
+  if(!t){p.passo+=d*5;p.pulo=Math.abs(Math.sin(p.passo))*.06;return}
+  const X=PX[t],dx=X-p.x,v=6*d;
+  if(Math.abs(dx)>v){p.x+=Math.sign(dx)*v;p.fase='anda';p.dir=Math.sign(dx)*.6;p.passo+=d*9;return}
+  p.x=X;
+  if(t==='saco'){
+    if(j.mao&&j.mao.n&&j.carro==='aqui'){mudaPaes(j.mao.n);voa('Devolveu '+j.mao.n,p.x,2.5,14.6)}
+    if(!j.mao||j.carro==='aqui')j.mao={n:0};
+    j.quer=j.fazer.includes('carro')?j.quer:0;j.fazer.shift();SOM.pronto();
+  }else if(t==='carro'){
+    if(j.carro!=='aqui'||!j.mao){j.quer=0;j.fazer.shift();return}
+    p.cl='pegaC';
+    j.enche-=d;
+    if(j.enche<=0&&(j.quer>0||segura)){
+      j.enche=ENCHE;j.quer=Math.max(0,j.quer-1);
+      if(j.mao.n<30&&j.paes>0){j.mao.n++;mudaPaes(-1);nota(420+j.mao.n*22,0,.07)}
+    }
+    if(!segura&&j.quer<=0&&j.fazer.length>1)j.fazer.shift();
+  }else{
+    j.fazer.shift();const c=frente();if(!c||!j.mao)return;
+    const n=c.quer_n,m=j.mao.n;
+    if(m<n){SOM.erra();voa(m?'Faltam '+(n-m)+'!':'Cadê o pão?',c.x,2.8,c.z,'mau');return}
+    j.mao=null;vende(c,n,m-n);
+  }
+  if(j.carro==='aqui'&&j.paes<=0){const c=frente();if(!j.mao||j.mao.n<(c?c.quer_n:1))fimPao('Acabou o pão!')}
+}
+function mudaPaes(n){
+  J_.paes=Math.max(0,Math.min(CARGA,J_.paes+n));
+  const e=Math.ceil(J_.paes/ESTEIRA);if(e!==esteiras){if(e===1&&n<0)aviso('Última esteira de pão!',2);esteiras=e;desenhaCarro()}
+}
+function vende(c,n,sobra){
+  const j=J_,s=POSTOS.pad;
+  j.vendidos+=n;j.atendidos++;c.temp=true;G.vistos.pao=(G.vistos.pao||0)+1;SOM.caixa();
+  if(sobra){j.combo=0;voa('+'+n+', sobrou '+sobra,c.x,2.4,c.z)}
+  else{j.combo++;j.melhor=Math.max(j.melhor,j.combo);voa(j.combo>1?'Certinho x'+j.combo+'! +'+n:'Certinho! +'+n,c.x,2.4,c.z,'bom');brilho(c,1.3,12);SOM.perfeito(j.combo)}
+  s.fila.shift();c.estado='sai';c.costas=false;c.vel=3;rota(c,7.4,.4);c.rota.push([7.4,-1.8]);reorganiza(s);
+}
+// ---------- carrinho: aqui > pega > leva > forno > traz > aqui ----------
+const podeLevar=()=>J_.carro==='aqui'&&J_.paes<CARGA&&!contam().length;
+function levaCarro(){
+  if(!rodando||J_.carro!=='aqui')return;
+  if(contam().length){aviso('Só dá para ir ao forno com a loja vazia');SOM.erra();return}
+  if(J_.paes===CARGA){aviso('O carrinho já está cheio');return}
+  SOM.toca();J_.carro='pega';J_.falhou=false;J_.quer=0;J_.fazer=J_.fazer.filter(t=>t!=='carro');GUS.vel=3;GUS.fase='anda';GUS.rota=[[2.7,13.62]];
+}
+function carrinho(d){
+  const j=J_,p=GUS;
+  if(j.carro==='aqui'){if(p.fase==='anda'&&anda(p,d))p.fase='';return}
+  if(j.carro==='forno'){
+    j.assa-=d;
+    if(j.assa<=0){j.carro='traz';j.paes=CARGA;esteiras=5;desenhaCarro();p.cl='empurra';p.fase='anda';p.vel=2.4;p.rota=[[1.15,13.9],[2.7,13.62]];SOM.pronto()}
+    return;
+  }
+  const fim=anda(p,d);
+  if(j.carro!=='pega'){carro(p.x,p.z+.63);p.oculto=p.z>15.2}
+  if(!fim)return;
+  if(j.carro==='pega'){j.carro='leva';p.cl='empurra';p.vel=2.4;p.rota=[[1.15,13.9],[1.15,15.6]]}
+  else if(j.carro==='leva'){j.carro='forno';j.assa=j.assaT=PAO.forno(j.k);p.fase='';p.oculto=true}
+  else{
+    carro(2.7,14.25);j.carro='aqui';j.fornadas++;p.cl='';p.rota=[[1.25,12.8]];brilho({x:2.7,z:14.2},1.2,16);SOM.festa();
+    if(!j.falhou&&j.vidas<3){j.vidas++;voa('Fornada perfeita! +1 vida',2.9,2.6,14,'bom')}else voa('Pão quentinho!',2.9,2.6,14,'bom');
+  }
+}
+function simulaPao(d){
+  const j=J_;j.t+=d;j.dur=1;
+  if(j.faltam>0){if((j.prox-=d)<=0&&entraPao()){j.faltam--;j.prox=PAO.espaco(j.k)*r(.7,1.3);if(!j.faltam)j.folga=PAO.folga(j.k)}}
+  else if(!contam().length){
+    if(!j.avisou){j.avisou=true;if(j.paes<CARGA&&j.carro==='aqui')aviso('Loja vazia: hora de ir ao forno!',2)}
+    if((j.folga-=d)<=0)novaLeva();
+  }
+  for(const c of CLI){cliente(c,d);if(!rodando)return}
+  rachel(d);if(!rodando)return;
+  tati.passo+=d*4;tati.pulo=Math.abs(Math.sin(tati.passo))*.05;
+  carrinho(d);meninas(d);
+}
+// ---------- topo, etiquetas e seta do próximo passo ----------
+let painelAntes='';
+function painelPao(){
+  const j=J_;painel();
+  const c=frente(),m=j.mao,pode=podeLevar(),fora=j.carro!=='aqui';
+  elSaco.className=m?'v'+(c&&m.n===c.quer_n?' certo':c&&m.n>c.quer_n?' passou':''):'';
+  if(m){const t=c?m.n+'/'+c.quer_n:String(m.n);if(elSaco.t!==t){elSaco.t=t;elSaco.lastChild.textContent=t}poeEl(elSaco,raq.x,raq.y+1.05,raq.z)}
+  // seta: mostra onde tocar agora
+  let a=null;
+  if(pode)a=[1.15,2.75,16];
+  else if(c&&!j.fazer.length||c&&j.fazer[0]==='carro'&&!segura&&!j.quer)a=!m?[4.75,2.1,14.6]:m.n<c.quer_n?(fora?null:[2.7,2.6,14.25]):[c.x,3.1,c.z];
+  elSeta.className=a?'v':'';if(a)poeEl(elSeta,...a);
+  poeEl(elPao,carX,.55,carZ,1);poeEl(elForno,1.15,2.3,16,1);
+  const forno=j.carro==='forno'?'Assando '+Math.ceil(j.assa)+' s':'Forno';
+  const chave=[forno,j.paes,pode,fora,j.vidas,j.vendidos].join();
+  if(chave===painelAntes)return;painelAntes=chave;
+  elPao.textContent=j.paes+' pães';elPao.hidden=j.carro==='forno';elPao.className='etq'+(j.paes<=15?' vazio':j.paes<=45?' pouco':'');
+  elForno.textContent=forno;elForno.className='etq'+(j.carro==='forno'?' fogo':pode?' pode':'');
+  $('vidas').innerHTML=[1,2,3].map(i=>IC.cor.replace('<svg',`<svg class="${i>j.vidas?'foi':''}"`)).join('');$('vidas').setAttribute('aria-label',j.vidas+' vidas');
+  $('metaTexto').textContent=j.vendidos+(j.vendidos===1?' pão vendido':' pães vendidos');
+  $('metaBarra').style.transform=`scaleX(${G.recPao?Math.min(1,j.vendidos/G.recPao):0})`;
+}
+// dicas só nas primeiras vendas
+function dicaPao(){
+  if((G.vistos.pao||0)>=3||avisoT>.3)return;
+  const c=frente(),m=J_.mao;if(!c)return;
+  aviso(!m?'1. Toque nos saquinhos':m.n<c.quer_n?'2. Segure o carrinho até dar '+c.quer_n:'3. Toque no cliente para entregar',.6);
+}
+// ---------- telas ----------
+function telaPao(){
+  mudaModo('pao');$('topo').hidden=$('barra').hidden=false;$('dia').textContent='Pão';J_=null;arruma();
+  Object.assign(GUS,{x:1.25,z:12.8});elSaco.className=elSeta.className='';painelAntes='';
+  elPao.hidden=false;elPao.className=elForno.className='etq';elPao.textContent=CARGA+' pães';elForno.textContent='Forno';poeEl(elPao,carX,.55,carZ,1);poeEl(elForno,1.15,2.3,16,1);
+  $('metaTexto').textContent=G.recPao?'Recorde: '+G.recPao+' pães':'0 pães vendidos';$('metaBarra').style.transform='scaleX(0)';
+  abre(`<h2>Balcão do pão</h2><div class="novo">${IC.pad}<div>Toque nos <b>saquinhos</b>, segure o <b>carrinho</b> até dar a quantidade e toque no <b>cliente</b>.</div></div>
+<div class="novo">${IC.carro}<div>São <b>5 esteiras de 30 pães</b>. Quando a loja ficar vazia, toque no <b>forno</b> para buscar mais.</div></div>
+<div class="novo">${IC.bravo}<div>Se o pão <b>acabar</b> ou se <b>3 clientes</b> desistirem, o jogo termina.</div></div>
+<button type="button" class="grande" data-a="comecaPao">Abrir a padaria</button><button type="button" class="leve" data-a="menu">Menu</button>`);
+}
+function pausaPao(){abre(`<h2>Pausa</h2><p>${J_.vendidos} pães vendidos</p><button type="button" class="grande" data-a="volta">Voltar ao jogo</button><button type="button" class="leve" data-a="comecaPao">Recomeçar</button><button type="button" class="leve" data-a="menu">Menu</button><br>${som()}`)}
+function fimPao(motivo){
+  const j=J_,novo=j.vendidos>G.recPao;if(novo){G.recPao=j.vendidos;salva()}
+  if(novo){SOM.festa();for(let i=0;i<4;i++)setTimeout(()=>fogo(r(.2,.8)*W,r(.12,.4)*H),i*350)}else SOM.fim();
+  painelPao();
+  abre(`<h2>${motivo}</h2><div class="placar"><b>${j.vendidos}</b>pães vendidos</div>
+<p>${novo?'<b>Novo recorde!</b>':'Seu recorde é '+G.recPao+' pães.'}</p>
+<div class="conta"><div><b>${j.atendidos}</b>clientes</div><div><b>${j.fornadas}</b>${j.fornadas===1?'fornada':'fornadas'}</div><div><b>x${j.melhor}</b>melhor sequência</div></div>
+<button type="button" class="grande" data-a="comecaPao">Jogar de novo</button><button type="button" class="leve" data-a="menu">Menu</button>`);
+}

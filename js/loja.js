@@ -57,7 +57,7 @@ movel(290,[GC[0],GC[1],ALT+.6,Z0-.2,Z1],()=>{gondola(GC[0],GC[1],Z0,Z1,ALT,['#1f
 // prateleira da parede direita, recortada para dar para ver o corredor
 movel(320,[8.55,9,1.7,5.7,12.4],()=>{sombra(8.55,9,5.7,12.4);cheia(face('z',5.7,8.55,0),.45,1.1,4,['#ff9fb0','#ffc400','#ff2e4d']);q3([8.55,1.1,5.7],[9,1.1,5.7],[9,1.1,12.4],[8.55,1.1,12.4],'#4d525c');q3([9,0,5.7],[9,0,12.4],[9,1.1,12.4],[9,1.1,5.7],'#1d1e24');for(let z=6;z<12.2;z+=.36)caixote(8.6,8.9,z,z+.24,1.1,.24,esc(VIV),esc(VIV),esc(VIV))});
 // ---- fundo: carrinho de pães, frios, vitrine iluminada, ilha de congelados, mesa ----
-CAR=movel(ZF(14.3)-1,[2.35,3.1,1.95,14,14.6],()=>{sombra(2.35,3.05,14,14.5);for(const[X,Z]of[[2.35,14.5],[3.05,14.5]])lin([X,0,Z],[X,1.9,Z],'#dfe5e8',.05);for(let y=.2;y<1.9;y+=.24){q3([2.35,y,14],[3.05,y,14],[3.05,y,14.5],[2.35,y,14.5],'#aab4ba');if(y>.6){const f=face('z',14.05,2.35,y);for(let u=.08;u<.68;u+=.13)bola(f,u,.06,.07,rn()<.5?'#e8963a':'#f0ad55')}}for(const X of[2.35,3.05])lin([X,0,14],[X,1.9,14],'#f4f7f8',.05);lin([2.35,1.9,14],[3.05,1.9,14],'#f4f7f8',.05)});
+desenhaCarro();
 movel(ZF(14.5),[3.2,9.1,2.6,14.2,15],()=>{sombra(3.3,8.95,14.2,14.9);
 // frios
 let f=face('z',14.2,7.15,0);ret(f,0,0,1.85,1,'#9aa4aa');ret(f,.08,.3,1.7,.55,'#e4eaed');ret(f,.12,.34,1.62,.47,'#ffe9a8');for(let i=0;i<6;i++){const u=.16+i*.265;if(i%3==2){bola(f,u+.12,.46,.11,'#ff8fa6');bola(f,u+.12,.46,.05,'#ffd0d9')}else{ret(f,u,.36,.23,.17,i%2?'#ffd21f':'#ffb800');ret(f,u,.55,.23,.13,i%2?'#ff8fa6':'#ffe680')}}q3([7.15,1,14.2],[9,1,14.2],[9,1,14.9],[7.15,1,14.9],'#cdd5da');
@@ -102,3 +102,25 @@ if(b=='m')R.push([cb+l,alvo=='f'?FR:TR],[X,Z]);else R.push([X,b=='f'?FR+l*.6:TR+
 function anda(p,d){let n=p.vel*d;while(n>0&&p.rota.length){const[X,Z]=p.rota[0],dx=X-p.x,dz=Z-p.z,q=Math.hypot(dx,dz),t=dx*cy+dz*sy;p.dir=Math.abs(t)>.05*q&&q>.02?Math.sign(t)*Math.min(1,Math.abs(t)/q*1.4):0;p.sobe=dz>Math.abs(dx)*.5;if(q<=n){p.x=X;p.z=Z;n-=q;p.rota.shift()}else{p.x+=dx/q*n;p.z+=dz/q*n;n=0}}p.passo+=d*6.28;if(!p.rota.length)p.dir=0;return!p.rota.length}
 function camada(p){const z=p.z,k=zona(z);if(k=='f'){const X=p.x,n=Math.round((5.4-z)*5);if(z>4.86)return 402+n;if(z<.8)return 506+n;if(X<.72)return 398+n;if(X<2.95)return 430+n;if(X<4.6)return 470+n;return 510+n}if(k=='t')return ZF(z);const i=COR.indexOf(perto(p.x));return[210,240,270,300][i]+Math.round((12-z)*1.4)}
 function em(id,X,Y,Z,w,rz,z){const q=pr(X,Y,Z),s=ppm(X,Y,Z)*w;$(id).style.cssText=`left:${q[0]-s/2}px;top:${q[1]-s*rz}px;width:${s}px;height:${s*rz}px;z-index:${z}`}
+// carrinho de pães: 5 esteiras, desenhadas cheias ou vazias, e rodinhas para ir até o forno
+let esteiras=5,carX=2.7,carZ=14.25;
+function desenhaCarro(){
+  if(CAR)CAR.remove();
+  CAR=movel(ZF(14.3)-1,[2.35,3.1,1.95,14,14.6],()=>{
+    sombra(2.35,3.05,14,14.5);
+    for(const[X,Z]of[[2.35,14.5],[3.05,14.5]])lin([X,0,Z],[X,1.9,Z],'#dfe5e8',.05);
+    for(let i=0;i<5;i++){
+      const y=.28+i*.32;q3([2.35,y,14],[3.05,y,14],[3.05,y,14.5],[2.35,y,14.5],'#aab4ba');
+      if(i<esteiras)for(const z of[14.36,14.05]){const f=face('z',z,2.35,y);for(let j=0;j<5;j++)bola(f,.09+j*.13,.08,.085,(i+j)%2?'#e8963a':'#f0ad55')}
+    }
+    for(const X of[2.35,3.05])lin([X,0,14],[X,1.9,14],'#f4f7f8',.05);lin([2.35,1.9,14],[3.05,1.9,14],'#f4f7f8',.05);
+  });
+  carro(carX,carZ);
+}
+function carro(X,Z){
+  carX=X;carZ=Z;
+  const a=pr(2.7,0,14.25),b=pr(X,0,Z),k=ppm(X,0,Z)/ppm(2.7,0,14.25),l=parseFloat(CAR.style.left),t=parseFloat(CAR.style.top);
+  CAR.style.transformOrigin=(a[0]-l)+'px '+(a[1]-t)+'px';
+  CAR.style.transform=`translate(${b[0]-a[0]}px,${b[1]-a[1]}px) scale(${k})`;
+  CAR.style.zIndex=ZF(Z)-1;CAR.style.opacity=Math.max(0,Math.min(1,(15.9-Z)/.5));
+}

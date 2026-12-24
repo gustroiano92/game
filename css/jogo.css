@@ -2,9 +2,11 @@
 :root{--verm:#e8112d;--vinho:#a80a1f;--amar:#ffc928;--tinta:#2b1408;--verde:#00a85c;--creme:#fff6dc;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+/* nada de zoom com toque duplo; só os cartões rolam */
+*{touch-action:none}#tela,#tela *{touch-action:pan-y}
 html,body{height:100%;margin:0;overscroll-behavior:none}
-body{overflow:hidden;background:var(--amar);color:var(--tinta);font:600 16px/1.35 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+body{overflow:hidden;background:var(--amar);color:var(--tinta);font:600 16px/1.35 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:4px solid #1f7bff;outline-offset:2px}
 #loja{background:radial-gradient(circle at 50% 42%,#ffe27a,var(--amar) 60%)}
 canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9000}
@@ -22,26 +24,14 @@ canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 #aviso{position:fixed;z-index:9150;left:50%;top:calc(68px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 16px;border-radius:14px;background:var(--tinta);color:#fff;font-size:16px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 #aviso.on{opacity:1}
 
-/* postos de atendimento */
-#barra{position:fixed;z-index:9200;left:0;right:0;bottom:0;padding:10px max(8px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:var(--verm);border-top:4px solid var(--vinho)}
-#postos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:640px;margin:auto}
-.posto{position:relative;height:104px;padding:7px 4px 6px;border-radius:14px;background:#fff;box-shadow:0 5px 0 var(--vinho);display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden}
-.posto:active{transform:translateY(4px);box-shadow:0 1px 0 var(--vinho)}
-.posto svg{width:38px;height:34px;display:block}
-.posto b{font-weight:800;font-size:15px;line-height:1}
-.posto .fila{display:flex;gap:3px;height:12px}
-.posto .fila i{width:12px;height:12px;border-radius:50%;background:var(--verde)}
-.posto .fila i.m{background:#ff9a00}.posto .fila i.r{background:var(--verm)}
-.trilho{position:relative;width:calc(100% - 8px);height:14px;border-radius:7px;background:#eadfca;overflow:hidden;visibility:hidden}
-.trilho u{position:absolute;top:0;bottom:0;background:var(--verde)}
-.trilho s{position:absolute;top:0;bottom:0;left:0;width:5px;margin-left:-2px;background:var(--tinta)}
-.serve .trilho{visibility:visible}
-.chama{background:var(--amar)}
-.ja{background:var(--verde);color:#fff}.ja .trilho u{background:#b6ffd9}
-.errou .trilho u{background:#c9bda6}
-.fechado{background:#d98a92;color:#6a0815}.fechado svg{opacity:.45}
-.treme{animation:treme .25s}@keyframes treme{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-#tarefas{position:absolute;left:8px;right:8px;bottom:calc(100% + 10px);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:none}
+/* barrinha do atendimento */
+#barra{position:fixed;z-index:9200;left:0;right:0;bottom:env(safe-area-inset-bottom);height:0}
+.tri{position:absolute;left:0;top:0;width:88px;height:24px;margin:-32px 0 0 -44px;border-radius:12px;background:#eadfca;border:4px solid #fff;box-shadow:0 0 0 3px var(--tinta);overflow:hidden;display:none;z-index:6}
+.tri.v{display:block}.tri u{position:absolute;top:0;bottom:0;background:var(--verde)}
+.tri s{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--tinta)}
+.tri.ja{border-color:#7dffb4;background:#7dffb4}.tri.errou u{background:#c9bda6}
+@keyframes treme{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#tarefas{position:absolute;left:8px;right:8px;bottom:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:none}
 .tarefa{pointer-events:auto;min-height:44px;padding:4px 14px;border-radius:22px;background:#fff;font-weight:800;font-size:15px;box-shadow:0 4px 0 #0003;display:flex;align-items:center;gap:7px}
 .tarefa svg{width:26px;height:24px}
 .tarefa.feita{opacity:.65}.tarefa.ladrao{background:var(--tinta);color:#fff}
@@ -51,7 +41,7 @@ canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .bl.v{display:block}
 .bl div{position:absolute;inset:4px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
 .bl svg{width:22px;height:20px;display:block}
-.bl.r{animation:treme .3s infinite}.bl.r div{background:#ffd9dd}
+.bl.r div{background:#ffd9dd;animation:treme .3s infinite}
 .est{position:absolute;left:0;top:0;height:30px;margin:-15px 0 0 -26px;width:52px;border-radius:15px;background:#fff;border:2px solid var(--tinta);display:flex;align-items:center;justify-content:center;gap:3px;font-weight:800;font-size:14px}
 .est svg{width:20px!important;height:18px!important}.est.pouco{background:var(--amar)}.est.vazio{background:var(--verm);color:#fff;border-color:#fff}
 .voa{position:absolute;left:0;top:0;font-weight:800;font-size:19px;white-space:nowrap;color:#fff;-webkit-text-stroke:4px var(--tinta);paint-order:stroke fill}
@@ -80,8 +70,32 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.05;font-weight:800}
 .compra:disabled{opacity:.55;cursor:default}.compra:disabled em{background:#e4d8bd}
 .novo{display:flex;align-items:center;gap:14px;text-align:left;margin:12px 0}.novo svg{flex:none;width:66px;height:60px}
 #saldo{font-weight:800;font-size:18px;margin-top:4px}
-.calmo .p *,.calmo .obj *,.calmo .bl{animation:none!important}
+.calmo .p *,.calmo .obj *,.calmo .bl div{animation:none!important}
 .pausado .p *,.pausado .obj *{animation-play-state:paused!important}
-@media(min-width:700px) and (min-height:600px){.posto{height:112px}.posto b{font-size:18px}}
-@media(max-height:480px){.posto{height:70px;padding:4px}.posto svg{width:28px;height:22px}.posto b{font-size:14px}.trilho{height:9px}#topo{padding-block:4px}#barra{padding-block:6px}#cartao{max-width:560px}}
+@media(max-height:480px){#topo{padding-block:4px}#cartao{max-width:560px}}
 @media(max-height:480px) and (orientation:landscape){.est{--e:.68}.bl{--e:.8}#aviso{left:12px;transform:none;max-width:32vw;text-align:left}#tarefas{flex-direction:column;align-items:flex-start;justify-content:flex-start;right:auto}}
+
+/* modo Balcão do pão */
+.grande small{display:block;font-size:14px;font-weight:600;line-height:1.1}
+.capa .outro{background:#fff;box-shadow:0 5px 0 #0003}
+.bl b{font-weight:800;font-size:18px;line-height:1}
+#vidas{display:none;gap:3px}#vidas svg{width:24px;height:22px}#vidas .foi{opacity:.28;filter:grayscale(1) brightness(2)}
+#carrinho{display:none}
+.so-pao #relogio,.so-pao .est{display:none}
+.so-pao #vidas{display:flex}
+#sacos,#saco,#seta,.etq{display:none}
+.so-pao #sacos{display:block}
+.so-pao .etq{display:block}
+.etq{position:absolute;left:0;top:0;padding:1px 10px;border-radius:12px;background:#fff;border:2px solid var(--tinta);font-weight:800;font-size:16px;white-space:nowrap;z-index:4}
+.etq.pouco{background:var(--amar)}.etq.vazio{background:var(--verm);color:#fff}.etq.pode{background:var(--verde);color:#fff}.etq.fogo{background:#ff7a1a;color:#fff}
+#saco.v{display:block;position:absolute;left:0;top:0;width:58px;height:64px;margin:-32px 0 0 -29px;z-index:7}
+#saco svg{width:100%;height:100%;display:block}
+#saco b{position:absolute;left:0;right:0;top:27px;text-align:center;font-weight:800;font-size:19px;line-height:1;color:var(--tinta)}
+#saco.certo b{color:#fff}#saco.certo path:nth-child(2){fill:var(--verde)}#saco.passou b{color:#fff}#saco.passou path:nth-child(2){fill:var(--verm)}
+#seta.v{display:block;position:absolute;left:0;top:0;width:44px;height:44px;margin:-44px 0 0 -22px;z-index:8}
+#seta svg{width:100%;height:100%;display:block;animation:pula .5s ease-in-out infinite alternate}
+@keyframes pula{to{transform:translateY(-10px)}}
+.calmo #seta svg{animation:none}
+.placar{font-size:18px;font-weight:700}.placar b{display:block;font-size:72px;line-height:.95;font-weight:800;color:var(--verm)}
+.bl.frente{z-index:5;width:44px;height:44px;margin:-44px 0 0 -22px}.bl.frente b{font-size:22px}
+#posto-pad.sem{background:#f2c4c9;color:#6a0815}#posto-pad.sem svg{opacity:.4}

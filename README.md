@@ -2,9 +2,17 @@
 
 Jogo para celular inspirado no mercadinho Mix da Vila. Você toca a loja: atende a padaria, os frios e os caixas, manda o Gustavo repor as prateleiras e não deixa o ladrão levar o café.
 
-## Como jogar
+## Balcão do pão
 
-- Toque no posto amarelo para atender o cliente. Toque de novo com o marcador no verde: termina na hora e rende gorjeta.
+Tudo é feito tocando nos objetos da loja: pegue um saquinho, segure o carrinho até dar a quantidade pedida e toque no cliente. Tocar de novo nos saquinhos devolve o pão. Com a loja vazia, toque na porta do forno.
+
+O objetivo é não deixar faltar pão. O carrinho tem 5 esteiras de 30 pães. A fila vem em levas cada vez maiores; quando a loja fica vazia, dá para mandar o carrinho ao forno e ele volta cheio. O jogo acaba se o pão acabar ou se 3 clientes desistirem. Uma ida ao forno sem nenhuma desistência devolve uma vida. A pontuação é o total de pães vendidos. A dificuldade está em `PAO`, no começo de `js/pao.js`.
+
+## A loja inteira (fora do menu por enquanto)
+
+Para voltar ao menu, mude `LOJA_INTEIRA` para `true` em `js/jogo.js`.
+
+- Toque no cliente da frente para atender. Toque de novo com a barrinha no verde: termina na hora e rende gorjeta.
 - Prateleira vazia: toque nela (ou no aviso) para o Gustavo repor.
 - Ladrão de café: toque nele para o Gustavo correr atrás.
 - Lívia e Cecilia: toque nelas e todos os clientes recuperam a paciência.
@@ -17,6 +25,7 @@ O progresso fica salvo no próprio aparelho.
 - `index.html`: página e desenho dos personagens
 - `js/loja.js`: desenho da loja em perspectiva e caminhos
 - `js/jogo.js`: regras, dias, melhorias e telas
+- `js/pao.js`: modo Balcão do pão
 - `js/som.js`: sons
 - `css/`: estilos
 
