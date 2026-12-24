@@ -77,7 +77,7 @@ const PRAT={
 };
 const RK=Object.keys(PRAT),CHEIO=5;
 // no modo do pão a fila é comprida e dobra na frente dos congelados
-const lugar=(s,i)=>modo==='pao'?(i<3?[s.x+(i%2?.2:0),13.75-.88*i]:[s.x-.68*(Math.min(i,7)-2),11.95]):[s.x+(i%2?.14:0),s.z[0]+s.z[1]*Math.min(i,4)];
+const lugar=(s,i)=>modo==='pao'&&s===POSTOS.pad?(i<3?[s.x+(i%2?.2:0),13.75-.88*i]:[s.x-.68*(Math.min(i,7)-2),11.95]):[s.x+(i%2?.14:0),s.z[0]+s.z[1]*Math.min(i,4)];
 
 // ---------- brilhos e fogos ----------
 const cv=document.querySelector('canvas.fx'),x=cv.getContext('2d');
@@ -146,7 +146,7 @@ function arruma(){
   for(const c of CLI)Object.assign(c,{fase:'fora',rota:[],estado:'fora',temp:false,temq:false,costas:false});
 }
 const presentes=()=>CLI.filter(c=>c.estado!=='fora');
-const contam=()=>CLI.filter(c=>c.estado!=='fora'&&c.estado!=='sai');
+const contam=()=>CLI.filter(c=>c.estado!=='fora'&&c.estado!=='sai'&&c.estado!=='paga');
 
 // ---------- clientes ----------
 function entra(){
@@ -173,7 +173,7 @@ function reorganiza(s){s.fila.forEach((c,i)=>{const[X,Z]=lugar(s,i);if(c.x!==X||
 function embora(c,bravo){
   const s=POSTOS[c.quer];if(s&&s.fila.includes(c)){s.fila.splice(s.fila.indexOf(c),1);reorganiza(s)}
   c.estado='sai';c.bravo=bravo;c.costas=false;c.vel=bravo?3:2.4;
-  if(modo==='pao'){if(bravo)perdeVida(c);rota(c,7.4,.4);c.rota.push([7.4,-1.8]);return}
+  if(modo==='pao'&&bravo){perdeVida(c);rota(c,7.4,.4);c.rota.push([7.4,-1.8]);return}
   if(bravo){J_.perdidos++;J_.combo=0;SOM.bravo();voa('Desisti!',c.x,2.6,c.z,'mau');rota(c,7.4,.4);c.rota.push([7.4,-1.8])}
   else{c.rota=[...(c.quer==='cx1'?[[4.15,.6]]:[[1.98,.62],[4.15,.62]]),[7.2,.35],[7.4,-1.8]];c.fase='anda'}
 }
@@ -182,6 +182,7 @@ function cliente(c,d){
   const chegou=c.fase!=='anda'||anda(c,d);
   if(chegou)c.fase='';
   if(c.estado==='sai'){if(chegou){c.estado='fora';c.fase='fora'}return}
+  if(c.estado==='paga')return paga(c,d,chegou);
   if(c.estado==='vai'){
     if(!chegou)return;
     if(PRAT[c.quer]){c.estado='prat';c.t=1.3}
@@ -477,7 +478,7 @@ function encaixa(){
   const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
   F=Math.min(W*.985/(x1-x0),(b-t)/(y1-y0));OX=W/2-F*(x0+x1)/2;OY=modo==='pao'?t+(emPe?H*.13:0)-F*y0:(t+b)/2-F*(y0+y1)/2;
   cenario();pilha(0);
-  for(const k in SACOS)em('saco'+k,SACOS[k].x,1.2,14.6,SACOS[k].l,1.17,ZF(14.5)+1);em('fat',8.55,.98,14.45,.85,.75,ZF(14.5)+1);em('bal',7.48,.98,14.45,.5,.846,ZF(14.5)+1);em('i_cx1',3.28,.88,1.35,.6,.42,461);em('i_cx2',1.28,.88,1.35,.6,.42,421);
+  desenhaSacos();em('fat',8.55,.98,14.45,.85,.75,ZF(14.5)+1);em('bal',7.48,.98,14.45,.5,.846,ZF(14.5)+1);em('i_cx1',3.28,.88,1.35,.6,.42,461);em('i_cx2',1.28,.88,1.35,.6,.42,421);
   for(const k of RK){const q=pr(...PRAT[k].badge);PRAT[k].el.style.transform=`translate(${Math.max(34,Math.min(W-34,q[0]))}px,${q[1]}px) scale(var(--e,1))`}
 }
 function mudaModo(m){

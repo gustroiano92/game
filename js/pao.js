@@ -13,7 +13,7 @@ const PAO={
   forno:k=>Math.min(9,5+k*.35)             // tempo do carrinho no forno
 };
 // saquinhos: só servem para pedidos entre min e max; x é o lugar no balcão e l a largura em metros
-const SACOS={P:{min:1,max:4,x:3.8,l:.8},M:{min:5,max:8,x:4.72,l:.98},G:{min:9,max:60,x:5.75,l:1.18}};
+const SACOS={P:{min:1,max:4,x:3.74,l:.8},M:{min:5,max:8,x:4.62,l:.86},G:{min:9,max:60,x:5.58,l:.96}};
 const sacoCerto=n=>Object.keys(SACOS).find(k=>n<=SACOS[k].max);
 const ENCHE=.17,CORRE=.05;                 // segundos por pão ao segurar; corre quando ainda faltam muitos
 // onde a Rachel para, atrás do balcão
@@ -31,11 +31,25 @@ function paoVoa(){
   const a=pr(carX,r(.7,1.6),carZ),b=pr(raq.x,raq.y+1.2,raq.z),e=novoEl('','paozinho',IC.pad);
   e.animate([{transform:`translate(${a[0]+r(-14,14)}px,${a[1]}px) scale(1)`},{transform:`translate(${(a[0]+b[0])/2+r(-30,30)}px,${b[1]-34}px) scale(1.15)`,offset:.6},{transform:`translate(${b[0]}px,${b[1]}px) scale(.5)`}],{duration:300,easing:'ease-out'}).onfinish=()=>e.remove();
 }
-for(const k in SACOS)SACOS[k].el=novoEl('','etq num',k==='G'?SACOS.G.min+' ou +':SACOS[k].min+'–'+SACOS[k].max);
 const poeEl=(e,X,Y,Z,centro)=>{const q=pr(X,Y,Z);e.style.transform=`translate(${q[0]}px,${q[1]}px)`+(centro?' translate(-50%,-50%)':'')};
 
-// as faixas encolhem junto com a câmera para não encavalar
-function poeNums(){const e=Math.min(1,ppm(4.75,1,14.2)*.95/46);for(const k in SACOS){poeEl(SACOS[k].el,SACOS[k].x,.98,14.15,1);SACOS[k].el.style.transform+=` scale(${e})`}}
+// pilhas de saquinhos deitadas no tampo do balcão, com a quantidade escrita no de cima
+function desenhaSacos(){
+  let h='';
+  for(const k in SACOS){
+    const s=SACOS[k],a=s.x-s.l/2,b=s.x+s.l/2,z0=14.24,z1=14.86,n=4,P=(X,Y,Z)=>pr(X,Y,Z).map(v=>v.toFixed(1)).join();
+    for(let i=0;i<n;i++){
+      const Y=1.23+i*.035,o=i===n-1?0:[.03,-.025,.02][i],q=[];
+      for(let j=0;j<=6;j++)q.push(P(a+o+(j%2?.07:0),Y,z0+(z1-z0)*j/6)); // boca recortada
+      q.push(P(b+o,Y,z1),P(b+o,Y,z0));
+      h+=`<polygon points="${q.join(' ')}" fill="${i===n-1?'#f0c78c':i%2?'#dba463':'#c98a4a'}" stroke="#8a5524" stroke-width="1" stroke-linejoin="round"/>`;
+    }
+    const Y=1.23+(n-1)*.035,zc=(z0+z1)/2,xc=s.x+.02,c=pr(xc,Y,zc),u=pr(xc+.5,Y,zc),w=pr(xc,Y,zc-.31),d=(p,m)=>[(p[0]-c[0])/m,(p[1]-c[1])/m].map(v=>v.toFixed(4)).join(' ');
+    h+=`<polyline points="${P(b-.1,Y,z0)} ${P(b-.1,Y,z1)}" fill="none" stroke="#c98a4a" stroke-width="1.5"/>`;
+    h+=`<text transform="matrix(${d(u,50)} ${d(w,27)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})" text-anchor="middle" y="16" font-size="46" font-weight="800" fill="#a80a1f">${k==='G'?s.min+'+':s.min+'–'+s.max}</text>`;
+  }
+  const e=$('sacos');e.style.zIndex=ZF(14.5)+1;e.firstChild.innerHTML=h;
+}
 function comecaPao(){
   J_={n:1,t:0,vendidos:0,atendidos:0,perdidos:0,fornadas:0,combo:0,melhor:0,paes:CARGA,vidas:3,carro:'aqui',k:0,faltam:0,prox:0,folga:0,calma:25,men:[],lad:[],estoque:{},pede:[],t0:0,mao:null,fazer:[],quer:0,enche:0};
   arruma();
@@ -76,7 +90,7 @@ const vaiTerSaco=()=>J_.mao||J_.fazer.some(t=>SACOS[t]);
 const alegriaPerto=e=>alegriaPronta()&&[LIV,CEC].some(p=>{const q=pr(p.x,.9,p.z);return Math.hypot(q[0]-e.clientX,q[1]-e.clientY)<50});
 function toquePao(e){
   const A=[],pt=(X,Y,Z,f,R)=>{const q=pr(X,Y,Z),D=Math.hypot(q[0]-e.clientX,q[1]-e.clientY);if(D<R)A.push([D,f])};
-  for(const k in SACOS)pt(SACOS[k].x,1.5,14.6,()=>tocaSaco(k),50);
+  for(const k in SACOS)pt(SACOS[k].x,1.35,14.55,()=>tocaSaco(k),50);
   if(J_.carro==='aqui'){pt(carX,.6,carZ,tocaCarro,58);pt(carX,1.6,carZ,tocaCarro,58)}
   pt(1.15,.7,16,levaCarro,58);pt(1.15,1.8,16,levaCarro,58);
   for(const c of POSTOS.pad.fila){pt(c.x,1.1,c.z,tocaCliente,48);pt(c.x,2.4,c.z,tocaCliente,44)}
@@ -137,10 +151,26 @@ function mudaPaes(n){
 }
 function vende(c,n){
   const j=J_,s=POSTOS.pad;
-  j.vendidos+=n;j.atendidos++;c.temp=true;G.vistos.pao=(G.vistos.pao||0)+1;SOM.caixa();
+  j.vendidos+=n;j.atendidos++;c.temp=true;G.vistos.pao=(G.vistos.pao||0)+1;
   j.combo++;j.melhor=Math.max(j.melhor,j.combo);voa(c.pedidao?'Pedidão entregue! +'+n:j.combo>1?'Certinho x'+j.combo+'! +'+n:'Certinho! +'+n,c.x,2.4,c.z,'bom');brilho(c,1.3,12);SOM.perfeito(j.combo);
   if(c.pedidao){SOM.festa();brilho(c,1.6,24);c.bl.classList.remove('pedidao')}
-  s.fila.shift();c.estado='sai';c.costas=false;c.vel=3;rota(c,7.4,.4);c.rota.push([7.4,-1.8]);reorganiza(s);
+  s.fila.shift();c.estado='sai';c.costas=false;c.vel=3;reorganiza(s);vaiPagar(c);
+}
+// ---------- caixa: ninguém sai sem pagar. É só cena, o jogador não mexe ----------
+// quem está pagando não conta como cliente na loja, para o forno não ficar preso
+function vaiPagar(c){
+  const carga=k=>CLI.filter(o=>o!==c&&o.estado==='paga'&&o.quer===k).length;
+  c.estado='paga';c.nafila=false;c.quer=carga('cx1')<=carga('cx2')?'cx1':'cx2';
+  const s=POSTOS[c.quer];rota(c,...lugar(s,s.fila.length));
+}
+function paga(c,d,chegou){
+  if(!chegou)return;
+  const s=POSTOS[c.quer];
+  if(!c.nafila){c.nafila=true;c.t=c.pedidao?2.2:1.4;s.fila.push(c);reorganiza(s);return}
+  if(s.fila[0]===c&&(c.t-=d)<=0){SOM.caixa();brilho(c,1.2,6);embora(c,false)}
+}
+function caixas(){
+  for(const k of['cx1','cx2']){const s=POSTOS[k],c=s.fila[0],on=!!c&&c.fase!=='anda';s.q.cl=on?'passa':'';$('i_'+k).className='compras'+(on?' on':'')}
 }
 // ---------- carrinho: aqui > pega > leva > forno > traz > aqui ----------
 const podeLevar=()=>J_.carro==='aqui'&&J_.paes<CARGA&&!contam().length;
@@ -179,7 +209,7 @@ function simulaPao(d){
   for(const c of CLI){cliente(c,d);if(!rodando)return}
   rachel(d);if(!rodando)return;
   tati.passo+=d*4;tati.pulo=Math.abs(Math.sin(tati.passo))*.05;
-  carrinho(d);meninas(d);
+  carrinho(d);meninas(d);caixas();
 }
 // ---------- topo, etiquetas e seta do próximo passo ----------
 let painelAntes='';
@@ -191,7 +221,7 @@ function painelPao(){
   // seta: mostra onde tocar agora
   let a=null;
   if(pode)a=[1.15,2.75,16];
-  else if(c&&!j.fazer.length||c&&j.fazer[0]==='carro'&&!segura&&!j.quer)a=!m||m.ruim||m.cheio&&m.n<c.quer_n?((G.vistos.pao||0)<4||m?[SACOS[sacoCerto(c.quer_n)].x,2.35,14.6]:null):m.n<c.quer_n?(fora?null:[2.7,2.6,14.25]):[c.x,3.1,c.z];
+  else if(c&&!j.fazer.length||c&&j.fazer[0]==='carro'&&!segura&&!j.quer)a=!m||m.ruim||m.cheio&&m.n<c.quer_n?((G.vistos.pao||0)<4||m?[SACOS[sacoCerto(c.quer_n)].x,1.75,14.6]:null):m.n<c.quer_n?(fora?null:[2.7,2.6,14.25]):[c.x,3.1,c.z];
   // no carrinho a seta dá lugar ao anel de segurar
   const enc=m&&c&&!fora&&!m.ruim&&(!m.cheio||segura||m.n>=c.quer_n)&&(m.n<c.quer_n&&(segura||!j.fazer.length||j.fazer[0]==='carro')||segura&&j.fazer[0]==='carro');
   if(enc){
@@ -204,7 +234,7 @@ function painelPao(){
   }else elAnel.className=elSegure.className='';
   elForno.style.visibility=enc?'hidden':'';
   elSeta.className=a?'v':'';if(a)poeEl(elSeta,...a);
-  poeEl(elPao,carX,-.2,carZ,1);poeEl(elForno,1.15,2.3,16,1);poeNums();
+  poeEl(elPao,carX,-.2,carZ,1);poeEl(elForno,1.15,2.3,16,1);
   const forno=j.carro==='forno'?'Assando '+Math.ceil(j.assa)+' s':'Forno';
   const chave=[forno,j.paes,pode,fora,j.vidas,j.vendidos].join();
   if(chave===painelAntes)return;painelAntes=chave;
@@ -219,7 +249,7 @@ function dicaPao(){
   if((G.vistos.pao||0)>=3||avisoT>.3)return;
   const c=frente(),m=J_.mao;if(!c)return;
   const s=SACOS[sacoCerto(c.quer_n)];
-  aviso(!m||m.t!==sacoCerto(c.quer_n)||m.ruim?`1. São ${c.quer_n} pães: pegue o saquinho ${sacoCerto(c.quer_n)} (${s===SACOS.G?s.min+' ou mais':s.min+' a '+s.max})`:m.n<c.quer_n?'2. Segure o dedo no carrinho até dar '+c.quer_n:'3. Toque no cliente para entregar',.6);
+  aviso(!m||m.t!==sacoCerto(c.quer_n)||m.ruim?`1. São ${c.quer_n} pães: pegue o saquinho de ${s===SACOS.G?s.min+' ou mais':s.min+' a '+s.max}`:m.n<c.quer_n?'2. Segure o dedo no carrinho até dar '+c.quer_n:'3. Toque no cliente para entregar',.6);
 }
 // ---------- telas ----------
 // o que a câmera precisa mostrar neste modo
@@ -227,7 +257,7 @@ const pontosPao=()=>[[0,2.4,16],[9,2.4,16],[9,0,15],[0,0,8],[9,0,8],[4,0,7]];
 function telaPao(){
   mudaModo('pao');$('topo').hidden=$('barra').hidden=false;$('dia').textContent='Pão';J_=null;arruma();
   Object.assign(GUS,{x:1.15,z:15.6,oculto:true});elSaco.className=elSeta.className=elAnel.className=elSegure.className='';painelAntes='';
-  elPao.hidden=false;elPao.className=elForno.className='etq';elPao.textContent=CARGA+' pães';elForno.textContent='Forno';poeEl(elPao,carX,-.2,carZ,1);poeEl(elForno,1.15,2.3,16,1);poeNums();
+  elPao.hidden=false;elPao.className=elForno.className='etq';elPao.textContent=CARGA+' pães';elForno.textContent='Forno';poeEl(elPao,carX,-.2,carZ,1);poeEl(elForno,1.15,2.3,16,1);
   $('metaTexto').textContent=G.recPao?'Recorde: '+G.recPao+' pães':'0 pães vendidos';$('metaBarra').style.transform='scaleX(0)';
   abre(`<h2>Balcão do pão</h2><div class="novo">${IC.pad}<div>Pegue o <b>saquinho</b> que serve para o pedido, segure o <b>carrinho</b> até dar a quantidade e toque no <b>cliente</b>. Errou? Ele não aceita. E às vezes vem um <b>pedidão</b>!</div></div>
 <div class="novo">${IC.carro}<div>São <b>5 esteiras de 30 pães</b>. Quando a loja ficar vazia, toque no <b>forno</b> para buscar mais.</div></div>
