@@ -26,9 +26,9 @@ comSom=G.som;
 const salva=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(G))}catch(e){}};
 const nv=k=>G.up[k]||0;
 const MELHORIAS=[
-  {k:'caixa2',n:'Abrir o caixa 2',t:'A Kathleen começa a atender',c:60,max:1},
-  {k:'forno',n:'Forno mais rápido',t:'A Raquel serve o pão mais depressa',c:70,max:3},
-  {k:'fatiador',n:'Fatiador novo',t:'A Tati corta os frios mais depressa',c:80,max:3,dia:2},
+  {k:'caixa2',n:'Abrir o caixa 2',t:'A Kethelyn começa a atender',c:60,max:1},
+  {k:'forno',n:'Forno mais rápido',t:'A Rachel serve o pão mais depressa',c:70,max:3},
+  {k:'fatiador',n:'Fatiador novo',t:'A Tatiane corta os frios mais depressa',c:80,max:3,dia:2},
   {k:'leitor',n:'Leitor de código',t:'Os caixas passam as compras mais depressa',c:80,max:3},
   {k:'treino',n:'Treino da equipe',t:'A faixa verde fica maior',c:90,max:3},
   {k:'ar',n:'Ar-condicionado',t:'Os clientes esperam com mais calma',c:100,max:3},
@@ -37,10 +37,10 @@ const MELHORIAS=[
 const preco=m=>Math.round(m.c*[1,2.2,4][nv(m.k)]/5)*5;
 const NOVIDADES={
   1:['pad','Bem-vindo ao Mix!','Quando um cliente chegar, toque no posto para atender. Toque de novo com o marcador no verde: sai na hora e rende gorjeta.'],
-  2:['fri','Abriram os frios','Agora tem queijo e presunto com a Tati. Quem espera demais vai embora sem pagar.'],
+  2:['fri','Abriram os frios','Agora tem queijo e presunto com a Tatiane. Quem espera demais vai embora sem pagar.'],
   3:['caixa','Prateleiras no jogo','Os produtos acabam. Toque na prateleira ou no aviso para o Gustavo ir repor.'],
   4:['lad','Tem ladrão de café!','Ele entra de máscara e sai de fininho. Toque nele para o Gustavo correr atrás.'],
-  5:['cor','Lívia e Ceci chegaram','Quando as meninas passarem correndo, toque nelas: a loja inteira fica mais feliz.']
+  5:['cor','Lívia e Cecilia chegaram','Quando as meninas passarem correndo, toque nelas: a loja inteira fica mais feliz.']
 };
 
 // ---------- personagens ----------
@@ -298,7 +298,7 @@ function ladrao(d){
     if(p.t<=0){p.pegou=true;p.modo='sai';p.vel=1.05;p.cl='espia fininho tem2';rota(p,7.4,.4);p.rota.push([7.4,-1.8]);aviso('Ladrão de café! Toque nele!');SOM.alerta()}
   }
 }
-// ---------- Lívia e Ceci ----------
+// ---------- Lívia e Cecilia ----------
 function meninas(d){
   const u=J_.t/J_.dur;
   if(LIV.modo==='fora'){if(J_.men.length&&u>J_.men[0]){J_.men.shift();[LIV,CEC].forEach((p,i)=>{Object.assign(p,{x:1.2,z:15.3+i*.3,vel:1.9,cl:'corre',modo:'corre',pulo:0});p.rota=[[1.6,TR],[5.88,TR],[5.88,FR],[3.68,FR],[3.68,TR],[1.6,TR],[1.2,15.4]];p.fase='anda';p.espera=i*.5})}return}
@@ -339,7 +339,7 @@ let tarefaAntes='';
 function painel(){
   const T=[];
   if(LAD.modo!=='fora'&&LAD.modo!=='solto')T.push(['lad',GUS.modo==='persegue'?'Gustavo na cola!':'Pega ladrão!',GUS.modo==='persegue']);
-  if(alegriaPronta())T.push(['cor','Lívia e Ceci!',false]);
+  if(alegriaPronta())T.push(['cor','Lívia e Cecilia!',false]);
   if(J_.n>=3)for(const k of RK)if(J_.estoque[k]<=1||GUS.alvo===k||J_.pede.includes(k)){const vai=GUS.alvo===k||J_.pede.includes(k);T.push([k,(vai?'Repondo ':'Repor ')+PRAT[k].n,vai])}
   const s=JSON.stringify(T);
   if(s!==tarefaAntes){
