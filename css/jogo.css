@@ -142,3 +142,32 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.05;font-weight:800}
 .gaveta.vazia .din{opacity:.15}
 @media(orientation:landscape){.so-caixa #pdv{left:auto;top:calc(48px + env(safe-area-inset-top));height:auto;width:46vw;border-top:0;border-left:6px solid #aab2b8;padding-right:max(10px,env(safe-area-inset-right))}}
 .gaveta .d1,.gaveta .d050{max-height:64px}
+
+/* modo criança */
+
+.dois{display:flex;gap:14px}.dois button{flex:1;padding:14px 8px 8px;border-radius:24px;background:#fff;color:var(--tinta);box-shadow:0 6px 0 #0003}.dois svg{width:min(110px,60%);height:auto;display:block;margin:auto}.dois b{font-size:26px;font-weight:800}
+.dois.um{justify-content:center;margin-top:14px}.dois.um button{flex:0 0 130px}.dois.um svg{width:64px}
+.meninas{display:flex;justify-content:center;gap:4px;height:150px}.meninas svg{height:150px;width:auto}
+.crianca #vidas,.crianca #dia,.crianca #segure{display:none!important}
+#metaTexto svg{width:22px;height:20px;margin-right:6px}
+#pedido{display:none;position:fixed;z-index:9140;left:50%;top:calc(112px + env(safe-area-inset-top));transform:translateX(-50%);align-items:center;gap:10px;padding:2px 16px;border-radius:22px;background:#fff;border:4px solid var(--tinta)}
+.so-pao.crianca #pedido.v{display:flex}.pausado #pedido{visibility:hidden}
+#pedido b{font-size:54px;line-height:1.1;font-weight:800;color:var(--verm)}#pedido div{display:flex;gap:3px}
+#pedido i{opacity:.25}#pedido i.tem{opacity:1}#pedido svg{width:36px;height:33px;display:block}
+.crianca .bl.frente{width:60px;height:60px;margin:-60px 0 0 -30px}.crianca .bl.frente b{font-size:32px}
+.crianca .esteira{gap:12px}.prod.so{display:flex;align-items:center;justify-content:center;width:calc(33% - 8px);max-width:150px;height:auto;aspect-ratio:1;max-height:150px;border-radius:22px}.prod.so svg{width:76%;height:auto}
+.crianca .maquina svg{width:150px;height:130px}
+.mao.alvo{height:38%;gap:12px;background:#fff6dc}.mao.alvo>div{height:88%;width:28%;max-width:110px;opacity:.55;border-radius:10px;outline:4px dashed var(--tinta)}.mao.alvo>div.tem{opacity:1;outline:5px solid var(--verde)}.mao.alvo .din{font-size:30px}
+.gaveta.kid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.gaveta.kid .din{font-size:32px}.crianca .din i{display:none}
+@media(orientation:landscape){#pedido{left:12px;transform:none;top:92px}#pedido b{font-size:38px}#pedido svg{width:24px;height:22px}}
+.interruptor{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;margin-top:14px;padding:6px 16px;border-radius:18px;background:#fff3;color:#fff;border:3px solid #fff;text-align:left;font-weight:800;font-size:20px;line-height:1.1}
+.interruptor small{display:block;font-size:14px;font-weight:600}.interruptor i{flex:none;width:62px;height:36px;border-radius:18px;background:#0004;position:relative;transition:background .2s}
+.interruptor i::after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}.interruptor.on{background:#ff4fa8}.interruptor.on i{background:var(--verde)}.interruptor.on i::after{left:30px}
+.capa .meninas{height:130px;margin-bottom:-6px}.capa .meninas svg{height:140px}
+.crianca .etq:not(.pode):not(.fogo){display:none}
+.crianca #seta svg{display:none}
+.crianca #seta.v{width:64px;height:76px;margin:-6px 0 0 -26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 0 63 70'%3E%3Cpath d='M22 34V10a6 6 0 0 1 12 0v20l3-1a5 5 0 0 1 7 3 5 5 0 0 1 7 4 5 5 0 0 1 5 5v10c0 11-7 17-18 17h-4c-7 0-11-3-15-9L8 44c-3-5 3-10 8-6Z' fill='%23fff' stroke='%232b1408' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:toca .9s ease-in-out infinite}
+@keyframes toca{0%,100%{scale:1.15;translate:0 16px}40%,65%{scale:.95;translate:0 0}}
+.voa.amor{color:#ff4fa8;font-size:34px}.voa.ouro{color:#ffc928;font-size:34px}
+.crianca .prod.so:not(.ok),.gaveta .ajuda{animation:chama .6s ease-in-out infinite alternate}.gaveta .ajuda .din{outline:5px solid #7dff9a}
+.calmo #seta.v,.calmo .prod.so,.calmo .gaveta .ajuda{animation:none!important}

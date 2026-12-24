@@ -35,7 +35,7 @@ function sorteiaCompra(n){
 }
 const valor=L=>L.reduce((s,i)=>s+(i.certo||i.v),0);
 function comecaCx(){
-  const n=G.diaCx,L=[];for(let i=0;i<CXA.clientes(n);i++)L.push(sorteiaCompra(n));
+  const n=crianca?1:G.diaCx,L=[];for(let i=0;i<(crianca?KID.caixa:CXA.clientes(n));i++)L.push(crianca?compraKid():sorteiaCompra(n));
   const tudo=L.reduce((s,c)=>s+valor(c),0);
   J_={n,t:0,compras:L,total:L.length,prox:CXA.espaco(n),din:0,quebra:0,atendidos:0,perdidos:0,vidas:3,meta:Math.max(5,Math.floor(tudo*CXA.meta(n)/5)*5),
     at:null,etapa:'livre',sobra:null,mao:[],pago:0,falta:false,ida:null,combo:0,men:[],lad:[],estoque:{},pede:[],t0:0};
@@ -62,6 +62,7 @@ function clienteCx(c,d,chegou){
     return;
   }
   // quem está na fila perde a paciência mais devagar do que quem está sendo atendido
+  if(crianca)return;
   c.pac-=d/CXA.calma(J_.n)*(s.fila[0]===c?1:.55);
   if(c.pac<=0)desisteCx(c);
 }
@@ -81,9 +82,10 @@ function passaItem(i){
   const j=J_,it=j.at&&j.at.compra[i];if(!it||it.ok||j.ida||j.etapa!=='itens')return;
   if(it.reclama)return vaiVit('raq');
   if(it.erro){it.reclama=true;SOM.erra();voa('Pedi '+it.certo+(it.certo===1?' pão!':' pães!'),j.at.x,2.7,j.at.z,'mau');return}
-  it.ok=true;SOM.bip();if(!faltaPassar())cobra();
+  it.ok=true;j.parado=0;SOM.bip();fala(it.k==='pad'?'Pão':PROD[it.k][0]);if(!faltaPassar())cobra();
 }
 function cobra(){
+  if(crianca)return cobraKid();
   const j=J_,t=totalAt();j.mao=[];
   if(Math.random()<CXA.cartao){j.etapa='cartao';return}
   j.etapa='troco';
@@ -91,19 +93,19 @@ function cobra(){
   j.pago=Math.random()<.1?t:notas[Math.random()<.25&&notas[1]&&notas[1]<=100?1:0];
   if(j.pago>t&&Math.random()<CXA.semTroco(j.n)){j.falta=true;SOM.alerta()}
 }
-function poeNota(v){if(J_.etapa!=='troco'||J_.falta||J_.ida||J_.mao.length>=14)return;J_.mao.push(v);SOM.toca()}
+function poeNota(v){if(crianca)return poeKid(v);if(J_.etapa!=='troco'||J_.falta||J_.ida||J_.mao.length>=14)return;J_.mao.push(v);SOM.toca()}
 function tiraNota(i){if(J_.etapa!=='troco'||J_.ida)return;J_.mao.splice(i,1);SOM.toca()}
 function entregaTroco(){
-  const j=J_;if(j.etapa!=='troco'||j.ida||j.falta)return;
+  const j=J_;if(crianca||j.etapa!=='troco'||j.ida||j.falta)return;
   const d=soma()-trocoCerto();
   if(d<0){SOM.erra();j.combo=0;j.at.pac=Math.max(.02,j.at.pac-.12);voa('Faltou troco!',j.at.x,2.7,j.at.z,'mau');return}
   concluiCx(d);
 }
 function concluiCx(d){
   const j=J_,c=j.at,t=totalAt();
-  j.din+=t-d;j.atendidos++;SOM.caixa();
+  j.din+=t-d;j.atendidos++;SOM.caixa();if(crianca)festinha(c);
   if(d>0){j.quebra+=d;j.combo=0;SOM.erra();voa('Quebra de caixa: -'+rs(d),c.x,2.7,c.z,'mau')}
-  else{j.combo++;SOM.perfeito(j.combo);voa((j.combo>1?'Certinho x'+j.combo+'! +':'Certinho! +')+rs(t),c.x,2.4,c.z,'bom');brilho(c,1.3,12)}
+  else{j.combo++;SOM.perfeito(j.combo);voa(crianca?'Muito bem!':(j.combo>1?'Certinho x'+j.combo+'! +':'Certinho! +')+rs(t),c.x,2.4,c.z,'bom');brilho(c,1.3,12)}
   c.temp=true;j.at=null;j.mao=[];j.etapa='livre';embora(c,false);
 }
 // ---------- a Vitória sai do caixa: fundo (troco), Rachel (etiqueta) ou gôndola (devolução) ----------
@@ -133,13 +135,13 @@ function vitoria(d){
 // sai de trás da porta e segue o caminho normal até o caixa
 function rotaDepois(p,X,Z){const x=p.x,z=p.z;p.x=X;p.z=Z;rota(p,2.62,2.05);p.rota.unshift([X,Z]);p.x=x;p.z=z}
 function simulaCx(d){
-  const j=J_;j.t+=d;
+  const j=J_;j.t+=d;if(j.fecha&&(j.fecha-=d)<=0){j.fecha=0;concluiCx(0)}
   if(j.compras.length&&((j.prox-=d)<=0||!contam().length)){chegaCx();j.prox=CXA.espaco(j.n)*r(.75,1.25)}
   for(const c of CLI){cliente(c,d);if(!rodando)return}
   raq.passo+=d*5;raq.pulo=Math.abs(Math.sin(raq.passo))*.06;tati.passo+=d*4;tati.pulo=Math.abs(Math.sin(tati.passo))*.05;
   vitoria(d);
   if(!j.at&&!j.sobra&&!j.ida){const c=POSTOS.cx1.fila[0];if(c&&c.fase!=='anda'){j.at=c;j.etapa='itens';c.pac=Math.min(1,c.pac+.25)}}
-  if(!j.compras.length&&!contam().length&&!j.sobra&&!j.ida)fimCx();
+  if(!j.compras.length&&!contam().length&&!j.sobra&&!j.ida)crianca?fimKid():fimCx();
 }
 // ---------- toques na loja ----------
 function toqueCx(e){
@@ -166,6 +168,7 @@ const nota$=v=>`<span class="din d${v===.5?'050':v}">${v===.5?'50<i>centavos</i>
 function painelCx(){
   const j=J_;marcaFrente();
   const at=j.at,et=j.etapa,it=at&&at.compra,recl=it&&it.some(i=>i.reclama),t=totalAt();
+  if(crianca){estrelaKid(j.atendidos,j.total);return painelKidCx()}
   const din=`${rs(j.din)} de ${j.meta}`;if($('metaTexto').textContent!==din)$('metaTexto').textContent=din;
   $('metaBarra').style.transform=`scaleX(${Math.max(0,Math.min(1,j.din/j.meta))})`;
   // seta mostra para onde a Vitória precisa ir
@@ -207,7 +210,7 @@ function telaCx(){
 <p>${CXA.clientes(n)} clientes hoje. Quebra de caixa e cliente que desiste atrapalham a meta. Com 3 desistências, o dia acaba.</p>
 <button type="button" class="grande" data-a="comecaCx">Abrir o caixa</button><button type="button" class="leve" data-a="menu">Menu</button>`);
 }
-function pausaCx(){abre(`<h2>Pausa</h2><p>Dia ${J_.n}: ${rs(J_.din)} de ${rs(J_.meta)}</p><button type="button" class="grande" data-a="volta">Voltar ao jogo</button><button type="button" class="leve" data-a="caixa">Recomeçar o dia</button>${G.diaCx>1?'<button type="button" class="leve" data-a="zeraCx">Voltar ao dia 1</button>':''}<button type="button" class="leve" data-a="menu">Menu</button><br>${som()}`)}
+function pausaCx(){if(crianca)return pausaKid();abre(`<h2>Pausa</h2><p>Dia ${J_.n}: ${rs(J_.din)} de ${rs(J_.meta)}</p><button type="button" class="grande" data-a="volta">Voltar ao jogo</button><button type="button" class="leve" data-a="caixa">Recomeçar o dia</button>${G.diaCx>1?'<button type="button" class="leve" data-a="zeraCx">Voltar ao dia 1</button>':''}<button type="button" class="leve" data-a="menu">Menu</button><br>${som()}`)}
 function fimCx(motivo){
   const j=J_,ok=!motivo&&j.din>=j.meta;
   if(ok){G.recCx=Math.max(G.recCx,j.n);G.diaCx=j.n+1;salva();SOM.festa();for(let i=0;i<4;i++)setTimeout(()=>fogo(r(.2,.8)*W,r(.12,.4)*H),i*350)}else SOM.bravo();

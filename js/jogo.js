@@ -418,7 +418,7 @@ let antes=0;
 function quadro(t){
   requestAnimationFrame(quadro);
   const d=Math.max(0,Math.min((t-antes)/1000,.05));antes=t;
-  if(rodando){simula(d);if(rodando)modo==='pao'?dicaPao():modo==='loja'&&dica()}
+  if(rodando){simula(d);if(rodando&&crianca)dicaKid(d);if(rodando)modo==='pao'?dicaPao():modo==='loja'&&dica()}
   desenha();if(J_)modo==='pao'?painelPao():modo==='caixa'?painelCx():painel();pinta(d);
   if(avisoT>0&&(avisoT-=d)<=0)$('aviso').classList.remove('on');
 }
@@ -429,8 +429,11 @@ function abre(html,capa){rodando=false;document.body.classList.toggle('pausado',
 function fecha(){tela.className='';document.body.classList.remove('pausado')}
 const som=()=>`<button type="button" class="leve" data-a="som">Som: ${comSom?'ligado':'desligado'}</button>`;
 function capa(){
+  ligaKid(false);
   mudaModo('loja');arruma();J_=null;$('topo').hidden=$('barra').hidden=true;
-  abre(`<h1 class="letreiro">Correria<br>no Mix</h1><button type="button" class="grande" data-a="pao">Balcão do pão<small>${G.recPao?'Recorde: '+G.recPao+' pontos':'Não deixe faltar pão'}</small></button><button type="button" class="grande outro" data-a="caixa">Caixa<small>Dia ${G.diaCx}: troco certo e meta batida</small></button>${LOJA_INTEIRA?`<button type="button" class="grande outro" data-a="jogar">A loja inteira<small>Dia ${G.dia}</small></button>`:''}${som()}`,true);
+  const nome='<h1 class="letreiro">Correria<br>no Mix</h1>';
+  if(G.kid){ligaKid(true);return abre(nome+capaKid()+chaveKid()+som(),true)}
+  abre(`${nome}<button type="button" class="grande" data-a="pao">Balcão do pão<small>${G.recPao?'Recorde: '+G.recPao+' pontos':'Não deixe faltar pão'}</small></button><button type="button" class="grande outro" data-a="caixa">Caixa<small>Dia ${G.diaCx}: troco certo e meta batida</small></button>${LOJA_INTEIRA?`<button type="button" class="grande outro" data-a="jogar">A loja inteira<small>Dia ${G.dia}</small></button>`:''}${chaveKid()}${som()}`,true);
 }
 function jogar(){
   mudaModo('loja');
@@ -467,6 +470,9 @@ cartao.addEventListener('click',e=>{
   else if(a==='pao')telaPao();
   else if(a==='comecaPao')comecaPao();
   else if(a==='caixa')telaCx();
+  else if(a==='kid'){G.kid=!G.kid;salva();capa();if(G.kid)fala('Oi! Vamos brincar de mercadinho?')}
+  else if(a==='kidPao')jogaKid('pao');
+  else if(a==='kidCx')jogaKid('caixa');
   else if(a==='comecaCx')comecaCx();
   else if(a==='zeraCx'){if(b.dataset.certeza){G.diaCx=1;salva();telaCx()}else{b.dataset.certeza=1;b.textContent='Toque de novo para confirmar'}}
   else if(a==='volta'){fecha();rodando=true}

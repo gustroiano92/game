@@ -12,6 +12,10 @@ O objetivo é não deixar faltar pão. O carrinho tem 5 esteiras de 30 pães. A 
 
 A Vitória atende o caixa: toque nos produtos para passar, monte o troco com as notas e moedas e entregue. Cada dia tem uma meta de vendas, que sobe junto com a dificuldade. Troco a mais é quebra de caixa e sai do total; troco a menos faz o cliente reclamar. Às vezes acaba o troco (toque na porta do fundo) ou o pão vem com a etiqueta errada (toque na Rachel). Se quem está sendo atendido desiste, a compra é cancelada e precisa voltar para a gôndola. Com 3 desistências o dia acaba. A dificuldade está em `CXA`, no começo de `js/caixa.js`.
 
+## Modo criança
+
+Liga e desliga por uma chave na tela inicial. São os mesmos dois modos, para crianças de até uns 4 anos, em `js/crianca.js`. Ninguém desiste, não dá para perder e a voz do próprio aparelho diz o que fazer e conta os pães. No pão, os pedidos vão de 1 a 6, o carrinho enche devagar e para sozinho no número certo. No caixa, em vez de conta, a criança acha a nota ou moeda igual à que aparece.
+
 ## A loja inteira (fora do menu por enquanto)
 
 Para voltar ao menu, mude `LOJA_INTEIRA` para `true` em `js/jogo.js`.
