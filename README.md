@@ -8,6 +8,10 @@ Tudo é feito tocando nos objetos da loja: escolha o saquinho que serve para o p
 
 O objetivo é não deixar faltar pão. O carrinho tem 5 esteiras de 30 pães. A fila vem em levas cada vez maiores; quando a loja fica vazia, dá para mandar o carrinho ao forno e ele volta cheio. O jogo acaba se o pão acabar ou se 3 clientes desistirem. Uma ida ao forno sem nenhuma desistência devolve uma vida. A pontuação é o total de pães vendidos. A dificuldade está em `PAO`, no começo de `js/pao.js`.
 
+## Caixa
+
+A Vitória atende o caixa: toque nos produtos para passar, monte o troco com as notas e moedas e entregue. Cada dia tem uma meta de vendas, que sobe junto com a dificuldade. Troco a mais é quebra de caixa e sai do total; troco a menos faz o cliente reclamar. Às vezes acaba o troco (toque na porta do fundo) ou o pão vem com a etiqueta errada (toque na Rachel). Se quem está sendo atendido desiste, a compra é cancelada e precisa voltar para a gôndola. Com 3 desistências o dia acaba. A dificuldade está em `CXA`, no começo de `js/caixa.js`.
+
 ## A loja inteira (fora do menu por enquanto)
 
 Para voltar ao menu, mude `LOJA_INTEIRA` para `true` em `js/jogo.js`.

@@ -9,6 +9,7 @@ function nota(f,quando=0,dur=.12,tipo='triangle',vol=.16){
   o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur);
 }
 const SOM={
+  bip(){nota(1500,0,.08,'square',.06)},
   toca(){nota(520,0,.08)},
   perfeito(n=0){const b=660*2**(Math.min(n,8)/12);nota(b,0,.1);nota(b*1.26,.07,.1);nota(b*1.5,.14,.2)},
   erra(){nota(170,0,.2,'sawtooth',.08)},
