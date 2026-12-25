@@ -180,8 +180,8 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.05;font-weight:800}
 .so-furto [data-fu*="c1"] .it>:nth-child(1),.so-furto [data-fu*="c2"] .it>:nth-child(-n+2),.so-furto [data-fu*="c3"] .it>*{display:inline}
 .item{position:absolute;left:0;top:0;width:30px;height:27px;margin:-14px 0 0 -15px;z-index:3;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #2b1408)}.item svg{display:block;width:100%;height:100%}
 .bone{display:none}.so-furto [data-fu="entregador"] .bone{display:inline}.caixote{display:none;width:38px;height:34px;margin:-17px 0 0 -19px}
-/* pista de quem furtou: some quando a pessoa está de costas, menos na bolsa */
-.naroupa,.nabolsa{display:none}.so-furto [data-fu*="pista"] .naroupa,.so-furto [data-fu*="pista"] .nabolsa{display:inline}.so-furto .costas .naroupa{display:none}
+/* pista de quem furtou: produto preso na cintura */
+.nacintura{display:none}.so-furto [data-fu*="pista"] .nacintura{display:inline}
 .so-furto .p[data-ritmo].anda .pernae,.so-furto .p[data-ritmo].anda .pernad{animation-duration:var(--passo,.5s)}
 .item b{position:absolute;left:50%;top:-15px;translate:-50% 0;padding:0 5px;border-radius:6px;background:#ffd21f;color:#2b1408;font-size:12px;line-height:16px;white-space:nowrap}
 .umitem{display:none}.so-furto [data-fu*="umitem"] .umitem{display:inline}
@@ -190,9 +190,6 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.05;font-weight:800}
 @keyframes atende{from{transform:translate(-5px,0)}to{transform:translate(6px,-5px)}}
 .humor{display:none}#vit[data-humor=emburrada] .emburrada,#vit[data-humor=entediada] .entediada,#vit[data-humor=impaciente] .impaciente,#vit[data-humor=irritada] .irritada,#vit[data-humor=cansada] .cansada{display:inline}
 #vit[data-humor=impaciente] .olhos circle{transform:translateX(3px)}
-.bl.roubo{width:54px;height:54px;margin:-54px 0 0 -27px;background:#e8112d!important;z-index:6}.bl.roubo svg{width:34px;height:31px}.bl.roubo div{background:#fff;animation:none}
-.bl.roubo::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top-color:#e8112d;border-bottom:0}
-.item.roubo{z-index:6;filter:drop-shadow(0 0 2px #e8112d) drop-shadow(0 0 3px #e8112d) drop-shadow(0 0 1px #e8112d)}
 #kat .soltos,#kat .limpa,#kat .notas,#kat .seria,#kat .alegre,#kat .normal{display:none}
 #kat[data-cara=normal] .normal,#kat[data-cara=seria] .seria,#kat[data-cara=alegre] .alegre{display:inline}
 #kat:not([data-faz=celular]) .fone,#kat:not([data-faz=celular]) .msg{display:none}#kat:not([data-faz=celular]) .olhos circle{transform:translateY(-6px)}

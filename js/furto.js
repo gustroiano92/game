@@ -10,8 +10,10 @@ const OLHO={
   gesto:n=>Math.max(1.1,2.5-n*.14),       // tempo do gesto de pegar ou esconder
   furtos:n=>n<3?1:1+(Math.random()*Math.min(3,1+n*.2)|0),
   disfarce:n=>n<2?0:Math.min(.85,.4+n*.05), // chance de o ladrão também pôr algo na cestinha
-  denuncia:n=>n<2?99:Math.max(1.5,7-n*.8),  // segundos com o balão mostrando o que foi roubado
-  pista:n=>Math.max(.85,1.3-n*.05),       // tamanho do produto que fica aparecendo em quem furtou
+  pista:n=>Math.max(.7,1.32-n*.08),      // tamanho do produto preso na cintura de quem furtou
+  fuga:n=>Math.min(5.4,2.3+n*.3),         // velocidade máxima do ladrão indo embora
+  aperta:n=>Math.min(1.6,.2+n*.12),       // quanto ele acelera por segundo a caminho da porta
+  pelocaixa:n=>n<2?0:.25,                 // ladrão que disfarça e paga o resto antes de sair
   passeia:n=>n<3?0:.2,                    // cliente que só olha e sai sem comprar
   pao:n=>n<3?0:.3,                        // quem passa na fila da padaria
   compara:n=>n>=4,                        // quem pega, olha o preço e devolve
@@ -33,17 +35,18 @@ function sorteiaJeito(){let s=Math.random();for(const j in JEITO)if((s-=JEITO[j]
 // as pernas acompanham a velocidade
 function passoDe(c){c.el.dataset.ritmo='';c.el.style.setProperty('--passo',Math.min(.85,1.4/c.vel).toFixed(2)+'s')}
 const NOVO_FU={
-  1:['lad','Olho vivo!','Cliente de verdade põe o produto na <b>cestinha</b>. O ladrão <b>esconde na roupa</b>, e um <b>balão vermelho</b> mostra o que ele roubou. Toque nele antes que saia!'],
-  2:['cx','Ladrão disfarçado','Agora alguns escondem na <b>bolsa</b>, e outros até passam no <b>caixa</b>. O balão vermelho some depois de uns segundos: guarde quem foi!'],
+  1:['lad','Olho vivo!','Cliente de verdade põe o produto na <b>cestinha</b>. O ladrão prende <b>na cintura</b> e vai embora. Achou um produto na cintura de alguém? Toque antes que saia!'],
+  2:['cx','Ladrão disfarçado','Agora alguns enchem a cestinha e até passam no <b>caixa</b>. Olhe sempre a <b>cintura</b>!'],
   3:['pad','Fila na padaria','Tem gente na fila do pão e gente que só olha e vai embora. Sair sem comprar não é crime!'],
   4:['doc','Comparando preço','Tem cliente que pega, olha o preço e <b>devolve na prateleira</b>. Isso não é furto.'],
   5:['caixa','Dia de entrega','O entregador de boné azul vai passar com as caixas. Não perca o ladrão de vista!'],
   6:['cor','As meninas chegaram','A Lívia e a Cecilia vão correr pela loja. O ladrão adora uma confusão!'],
+  8:['lad','Ladrão ligeiro','Cada dia eles saem <b>mais rápido</b>. Fique de olho na porta!'],
   7:['cel','Era só o celular','Tem cliente que guarda o <b>celular</b> no bolso. Olhe bem o que é antes de acusar.']
 };
 const PRECO={beb:8,mer:6,doc:3,caf:14,pad:5};
 // cestinha e bolsa ficam no próprio desenho de cada cliente
-for(const c of CLI)c.el.firstChild.insertAdjacentHTML('beforeend','<g class="bone"><path d="M66 84C62 40 92 22 120 22s58 18 54 62Z" fill="#1f7bff"/><path d="M60 80h120q8 12-4 14H64q-12-2-4-14Z" fill="#0f55c0"/><path d="M104 44h32v22h-32Z" fill="#fff"/></g><g class="naroupa"></g><g class="bolsa"><path d="M92 164 60 214" stroke="#5a3418" stroke-width="6"/><g class="nabolsa"></g><path d="M36 208h48l6 46H30Z" fill="#8a5226" stroke="#5a3418" stroke-width="4"/><path d="M36 208h48l-4 20H40Z" fill="#a8682f"/><circle cx="60" cy="228" r="5" fill="#ffc928"/></g><g class="cesta"><g class="it"><circle cx="160" cy="232" r="13" fill="#ffc400"/><rect x="172" y="212" width="17" height="30" rx="3" fill="#1f7bff"/><circle cx="198" cy="231" r="12" fill="#ff4fa8"/></g><path d="M156 236q22-40 44 0" stroke="#2b1408" stroke-width="5"/><path d="M142 236h72l-9 36h-54Z" fill="#e8112d" stroke="#8a0a18" stroke-width="4"/><path d="M152 248h52M155 260h46" stroke="#fff" stroke-width="4"/></g>');
+for(const c of CLI)c.el.firstChild.insertAdjacentHTML('beforeend','<g class="bone"><path d="M66 84C62 40 92 22 120 22s58 18 54 62Z" fill="#1f7bff"/><path d="M60 80h120q8 12-4 14H64q-12-2-4-14Z" fill="#0f55c0"/><path d="M104 44h32v22h-32Z" fill="#fff"/></g><g class="nacintura"></g><g class="bolsa"><path d="M92 164 60 214" stroke="#5a3418" stroke-width="6"/><path d="M36 208h48l6 46H30Z" fill="#8a5226" stroke="#5a3418" stroke-width="4"/><path d="M36 208h48l-4 20H40Z" fill="#a8682f"/><circle cx="60" cy="228" r="5" fill="#ffc928"/></g><g class="cesta"><g class="it"><circle cx="160" cy="232" r="13" fill="#ffc400"/><rect x="172" y="212" width="17" height="30" rx="3" fill="#1f7bff"/><circle cx="198" cy="231" r="12" fill="#ff4fa8"/></g><path d="M156 236q22-40 44 0" stroke="#2b1408" stroke-width="5"/><path d="M142 236h72l-9 36h-54Z" fill="#e8112d" stroke="#8a0a18" stroke-width="4"/><path d="M152 248h52M155 260h46" stroke="#fff" stroke-width="4"/></g>');
 for(const c of CLI)c.el.querySelector('.bracod').insertAdjacentHTML('beforeend','<g class="umitem"></g>');
 function planoDe(ladrao,n,jeito){
   const J=JEITO[jeito],mao=Math.random()<J.mao,a=(t)=>({t,k:RK[Math.random()*RK.length|0]}),L=[];
@@ -57,8 +60,9 @@ function planoDe(ladrao,n,jeito){
   if(!mao&&Math.random()<OLHO.pao(n))L.push({t:'pao',k:'pad'});
   if(!ladrao&&Math.random()<OLHO.celular(n))L.push(a('cel'));
   // quem pesquisa pega, olha o preço e devolve, e só depois decide naquela mesma prateleira
-  let resta=3;
-  return L.sort(()=>Math.random()-.5).flatMap(x=>{
+  let resta=3;L.sort(()=>Math.random()-.5);
+  if(ladrao)L.sort((a,b)=>(a.t==='furta')-(b.t==='furta'));
+  return L.flatMap(x=>{
     if(x.t==='pao'||x.t==='cel')return[x];
     const q=Math.min(resta,OLHO.compara(n)?inteiro(J.compara):0);resta-=q;
     return[...Array.from({length:q},()=>({t:'compara',k:x.k})),x].map((y,i)=>i?{...y,perto:true}:y);
@@ -80,7 +84,7 @@ function arrumaFu(){
 function chegaFu(){
   const L=CLI.filter(c=>c.estado==='fora');if(!L.length)return false;
   const c=L[Math.random()*L.length|0],g=J_.gente.shift();
-  Object.assign(c,{x:7.5,z:-1.7,vel:r(...JEITO[g.jeito].vel)*(c.n%5===3?.85:1),jeito:g.jeito,estado:'passeia',quer:'',ladrao:g.ladrao,plano:g.plano,furto:[],cesta:[],acao:null,preso:0,acusado:false,balao:'',cl:'',pac:1,bravo:false,pedidao:false,temp:false,temq:false,costas:false,nafila:false,bolsa:Math.random()<OLHO.bolsa(J_.n),denuncia:0});
+  Object.assign(c,{x:7.5,z:-1.7,vel:r(...JEITO[g.jeito].vel)*(c.n%5===3?.85:1),jeito:g.jeito,estado:'passeia',quer:'',foge:false,ladrao:g.ladrao,plano:g.plano,furto:[],cesta:[],acao:null,preso:0,acusado:false,balao:'',cl:'',pac:1,bravo:false,pedidao:false,temp:false,temq:false,costas:false,nafila:false,bolsa:Math.random()<OLHO.bolsa(J_.n)});
   // com um item só vai na mão; quem não compra nada às vezes nem pega cestinha
   const itens=g.plano.filter(a=>a.t==='cesta'||a.t==='pao').length;c.mao=itens===1?Math.random()<.75:!itens&&Math.random()<.6;
   c.ritmo=c.vel;passoDe(c);proximaFu(c);return true;
@@ -90,26 +94,20 @@ function proximaFu(c){
   if(a&&a.t==='pao'){c.estado='passeia';rota(c,...lugar(POSTOS.pad,POSTOS.pad.fila.length));return}
   if(a&&a.perto){c.estado='passeia';c.rota=[[c.x,Math.min(10.6,Math.max(6.9,c.z+r(.3,.7)*(Math.random()<.5?-1:1)))]];c.fase='anda';return}
   if(a){c.estado='passeia';rota(c,PRAT[a.k].x+r(-.15,.15),r(6.9,10.6));return}
+  // começa a fuga devagar, disfarçando
+  c.foge=c.ladrao&&c.furto.length>0;if(c.foge){c.vel=Math.min(c.vel,1.6+J_.n*.12);passoDe(c)}
   // terminou: paga o que está na cestinha; ladrão às vezes paga, às vezes sai direto
-  if(c.cesta.length&&(!c.ladrao||Math.random()<.6)){vaiPagar(c);return}
+  if(c.cesta.length&&(!c.foge||Math.random()<OLHO.pelocaixa(J_.n))){vaiPagar(c);return}
   c.estado='sai';rota(c,7.4,.4);c.rota.push([7.4,-1.8]);
 }
 // o produto sai da prateleira, passa pela mão e vai para a cestinha ou para o esconderijo
 function gestoFu(c,t,k,T){
   const e=document.createElement('div');e.className='item';e.innerHTML=IC[t==='cel'?'cel':k]+(t==='compara'?`<b>R$ ${PRECO[k]}</b>`:'');bal.append(e);
-  if(t==='furta')e.classList.add('roubo');
-  const P=(X,Y)=>pr(c.x+X*TAM,Y*TAM,c.z),de=t==='cel'?P(.1,1):P(-.75,1.25),mao=P(-.28,1.2),fim=t==='cesta'?P(.33,.72):t==='cel'?P(.05,.85):c.bolsa?P(-.35,.75):P(0,.98),k0=Math.max(.8,ppm(c.x,1,c.z)/34);
+  const P=(X,Y)=>pr(c.x+X*TAM,Y*TAM,c.z),de=t==='cel'?P(.1,1):P(-.75,1.25),mao=P(-.28,1.2),fim=t==='cesta'?P(.33,.72):t==='cel'?P(.05,.85):P(-.09,.62),k0=Math.max(.8,ppm(c.x,1,c.z)/34);
   const q=(p,s,o)=>({transform:`translate(${p[0]}px,${p[1]}px) scale(${s*k0})`,opacity:o});
   if(t==='compara'){e.animate([{...q(de,.7,0),offset:0},{...q(de,1,1),offset:.1},{...q(mao,1.1,1),offset:.3},{...q(mao,1.1,1),offset:.72},{...q(de,1,1),offset:.92},{...q(de,.7,0),offset:1}],{duration:T*1000,easing:'linear'}).onfinish=()=>e.remove();return}
   e.animate([{...q(de,.7,0),offset:0},{...q(de,1,1),offset:.12},{...q(mao,1.1,1),offset:.4},{...q(mao,1.1,1),offset:.6},{...q(fim,t==='cesta'?.8:.75,1),offset:.88},{...q(fim,t==='cesta'?.6:.2,t==='cesta'?1:0),offset:1}],{duration:T*1000,easing:'linear'}).onfinish=()=>e.remove();
 }
-// balão vermelho com o produto roubado
-function denuncia(c,k){
-  const n=J_.n;c.balao=k;c.denuncia=OLHO.denuncia(n);
-  if(n<4)SOM.alerta();
-  if(n===1||(n===2&&!J_.avisou)){J_.avisou=true;aviso(`Escondeu ${NOME_FU[k]}! Toque nele!`,3)}
-}
-const NOME_FU={beb:'uma bebida',mer:'um pacote',doc:'um doce',caf:'um café'};
 function clienteFu(c,d,chegou){
   if(c.estado==='entrega')return entregador(c,d,chegou);
   if(c.estado==='preso'){if(c.levado&&c.z>15.2){c.estado='fora';c.fase='fora';c.cl=''}return}
@@ -121,18 +119,22 @@ function clienteFu(c,d,chegou){
     const u=1-a.r/a.T;c.cl=a.t==='olha'?'':a.t==='compara'||u<.6?'pegaC':a.t==='cesta'?'':'enfia';
     if(a.r>0)return;
     if(a.t==='cesta')c.cesta.push(a.k);
-    if(a.t==='furta'){c.furto.push(a.k);pistaDe(c,a.k);denuncia(c,a.k)}
+    if(a.t==='furta'){c.furto.push(a.k);pistaDe(c,a.k)}
     c.acao=null;c.plano.shift();proximaFu(c);return;
   }
   if(c.napad||!chegou)return;
   if(c.plano[0].t==='pao'){c.napad=true;c.quer='pad';c.costas=true;POSTOS.pad.fila.push(c);reorganiza(POSTOS.pad);return}
   c.acao={...c.plano[0],fase:'espera',r:r(...JEITO[c.jeito].para)};
 }
-// a pista: uma ponta do último produto escondido fica para fora da blusa ou da bolsa
+// a pista: o último produto furtado fica preso na cintura, de frente e de costas
 function pistaDe(c,k){
-  const s=OLHO.pista(J_.n),p=(w,x,y)=>IC[k].replace('<svg',`<svg x="${x-w/2}" y="${y-w*.9}" width="${w}" height="${w*.9}"`),b=c.n%5,cor=c.n>4?ROUPA[c.n-5]:BLUSA[b];
-  c.el.querySelector('.nabolsa').innerHTML=c.bolsa?p(76*Math.max(s,.82),60,230):'';
-  c.el.querySelector('.naroupa').innerHTML=c.bolsa?'':p(60*s,120,200+14*s)+`<path d="M${120-32*s} 200Q120 ${200+10*s} ${120+32*s} 200L${120+36*s} 240Q120 ${250+12*s} ${120-36*s} 240Z" fill="${cor}" stroke="#0005" stroke-width="4"/>`;
+  const w=46*OLHO.pista(J_.n);
+  c.el.querySelector('.nacintura').innerHTML=IC[k].replace('<svg',`<svg x="${104-w/2}" y="${240-w*.45}" width="${w}" height="${w*.9}"`);
+}
+// sai disfarçando e vai apertando o passo até a porta
+function apressa(c,d){
+  const antes=c.vel;c.vel=Math.max(c.vel,Math.min(OLHO.fuga(J_.n),c.vel+d*OLHO.aperta(J_.n)));
+  if((antes*3|0)!==(c.vel*3|0))passoDe(c);
 }
 const soma$=L=>L.reduce((s,k)=>s+PRECO[k],0);
 // ---------- flagrante ----------
@@ -142,7 +144,7 @@ function flagra(c){
   c.acusado=true;c.preso=1.2;c.rota=[];c.fase='';c.costas=false;c.acao=null;
   if(c.furto.length||agora){
     const v=soma$(c.furto)+(agora?PRECO[a.k]:0);
-    c.balao='lad';c.cl='festa';c.denuncia=0;j.pegos++;j.salvo+=v;c.furto=[];SOM.festa();brilho(c,1.4,22);
+    c.balao='lad';c.cl='festa';j.pegos++;j.salvo+=v;c.furto=[];SOM.festa();brilho(c,1.4,22);
     voa('Flagrante! '+rs(v)+' de volta',c.x,2.9,c.z,'bom');// fica de mãos para cima esperando o Gustavo
     const s=POSTOS[c.quer];if(s&&s.fila.includes(c)){s.fila.splice(s.fila.indexOf(c),1);reorganiza(s)}
     c.estado='preso';c.levado=false;j.gus.fila.push(c);return;
@@ -223,7 +225,7 @@ function simulaFu(d){
   const j=J_;j.t+=d;
   const dentro=CLI.filter(c=>!['fora','sai','paga','entrega','preso'].includes(c.estado)).length;
   if(j.gente.length&&(j.prox-=d)<=0&&dentro<OLHO.juntas(j.n)&&chegaFu())j.prox=OLHO.espaco(j.n)*r(.7,1.3);
-  for(const c of CLI){if(c.denuncia>0&&!c.acusado&&(c.denuncia-=d)<=0)c.balao='';cliente(c,d);if(!rodando)return}
+  for(const c of CLI){if(c.foge&&c.estado==='sai')apressa(c,d);cliente(c,d);if(!rodando)return}
   raq.passo+=d*5;raq.pulo=Math.abs(Math.sin(raq.passo))*.06;tati.passo+=d*4;tati.pulo=Math.abs(Math.sin(tati.passo))*.05;
   caixas();
   // sem mais ladrões para entrar nem lá dentro: a loja está segura
@@ -238,7 +240,6 @@ function painelFu(){
   const j=J_,k=[j.prejuizo,j.limite,j.erros].join();
   for(const c of CLI){
     if(c.estado==='fora')continue;
-    const rb=c.denuncia>0&&!c.acusado;if(c.rb!==rb){c.rb=rb;c.bl.classList.toggle('roubo',rb)}
     // depois do caixa, a cestinha vira sacola
     const x=c.estado==='entrega'?'entregador':(c.temp?'':semCesta(c)?'vazio':c.mao?(c.cesta.length?'umitem':'vazio'):'comcesta c'+Math.min(3,c.cesta.length))+(c.bolsa?' combolsa':'')+(c.furto.length?' pista':'');if(c.fu!==x){c.fu=x;c.el.dataset.fu=x;if(c.mao&&c.cesta.length)c.el.querySelector('.umitem').innerHTML=IC[c.cesta[0]].replace('<svg','<svg x="146" y="206" width="60" height="54"')}
   }
