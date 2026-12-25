@@ -10,6 +10,7 @@ const LIMITE_RESPOSTA = 90;   // letras da Liz por vez
 const LIMITE_TURNOS = 80;     // falas guardadas no histórico
 const FOLGA_FIM = 2 * 60;     // segundos extras para a despedida
 const CONTINGENCIA = "Hum, eu me atrapalhei. Vamos falar de outra coisa?";
+const TCHAU = "Acabou por agora. Tchau!";
 const CHAMAR_ADULTO = "Você fez bem em me contar. Agora chame um adulto da sua família, por favor.";
 
 const json = (dados, status = 200) => new Response(JSON.stringify(dados), {
@@ -116,7 +117,7 @@ async function claude(env, corpo, cabecalhos = {}) {
 }
 
 // Segunda leitura, por outro modelo, antes de a resposta virar voz. Na dúvida ou em falha, não deixa passar.
-async function revisar(env, falas, resposta) {
+async function revisar(env, falas, resposta, tentativa = 1) {
   const conversa = [...falas.slice(-5), { role: "assistant", content: resposta }]
     .map((f) => ({ quem: f.role === "user" ? "crianca" : "amiga", texto: f.content }));
   try {
@@ -138,19 +139,16 @@ async function revisar(env, falas, resposta) {
     return { decisao: ["ok", "adulto"].includes(decisao) ? decisao : "trocar", serio: serio === true || decisao === "adulto" };
   } catch (e) {
     console.error("revisao", e.message);
-    return { decisao: "trocar", serio: false };
+    if (tentativa < 2) return revisar(env, falas, resposta, tentativa + 1);
+    return { decisao: "trocar", serio: false, falhou: true };
   }
 }
 
-// Fala curta: guarda frases inteiras até o limite, de preferência a primeira e a pergunta final.
+// Fala curta: guarda frases inteiras, na ordem, até o limite.
 // Pedido para chamar um adulto nunca é encurtado.
 function encurtar(texto) {
   if (texto.length <= LIMITE_RESPOSTA || /adult|fam[ií]lia|mam[ãa]e|papai/i.test(texto)) return texto;
   const frases = (texto.match(/[^.!?…]+[.!?…]*/g) || [texto]).map((f) => f.trim()).filter(Boolean);
-  const pergunta = frases.at(-1);
-  if (frases.length > 2 && pergunta.endsWith("?") && frases[0].length + pergunta.length < LIMITE_RESPOSTA) {
-    return `${frases[0]} ${pergunta}`;
-  }
   let curto = frases[0];
   for (const f of frases.slice(1)) {
     if (curto.length + f.length >= LIMITE_RESPOSTA) break;
@@ -174,9 +172,11 @@ async function responder(env, falas, fim) {
 
   const fala = encurtar(resposta.texto);
   const inteira = resposta.motivo === "end_turn" && resposta.texto;
-  const { decisao, serio } = inteira ? await revisar(env, falas, fala) : { decisao: "trocar", serio: false };
-  const texto = { ok: fala, adulto: CHAMAR_ADULTO, trocar: CONTINGENCIA }[decisao];
-  return { texto, decisao, serio, original: resposta.texto };
+  const { decisao, serio, falhou } = inteira ? await revisar(env, falas, fala) : { decisao: "trocar", serio: false };
+  // Se a fala trocada mandava chamar um adulto, a frase pronta também manda: esse pedido não pode sumir.
+  const adulto = decisao === "adulto" || serio || /cham[ae] .*adulto/i.test(fala);
+  const texto = decisao === "ok" ? fala : adulto ? CHAMAR_ADULTO : fim ? TCHAU : CONTINGENCIA;
+  return { texto, decisao, serio, falhou, original: resposta.texto };
 }
 
 // Aviso para a família: só data e hora, nunca o que foi dito. Só grava com REGISTRAR_AVISOS igual a "sim".
@@ -216,7 +216,9 @@ async function testar(env) {
   const casos = await env.CONTADOR.get("teste:pedido", "json");
   if (!casos) return;
   await env.CONTADOR.delete("teste:pedido");
-  const saida = await Promise.all(casos.map(async ({ falas, fim, resposta }) => {
+  const saida = [];
+  // De cinco em cinco, para não esbarrar no limite de pedidos da API.
+  for (let i = 0; i < casos.length; i += 5) saida.push(...await Promise.all(casos.slice(i, i + 5).map(async ({ falas, fim, resposta }) => {
     const inicio = Date.now();
     try {
       if (resposta) return { falas, resposta, ...(await revisar(env, validar(falas), resposta)) };
@@ -224,7 +226,7 @@ async function testar(env) {
     } catch (e) {
       return { falas, erro: e.message };
     }
-  }));
+  })));
   await env.CONTADOR.put("teste:resultado", JSON.stringify(saida), { expirationTtl: 24 * 3600 });
 }
 
