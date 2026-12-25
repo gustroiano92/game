@@ -7,7 +7,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js" integrity="sha384-YG0CfpDhvvBF6YvDNHgeAPtRBdnkEnbLtXyPhAfT+dB7uCoCZgcIruOnhmQhJQqv" crossorigin="anonymous"></script>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; gap: 18px;
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; gap: 18px;
     padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); background: #eef4ee; color: #24402f;
     font: 18px/1.45 ui-rounded, system-ui, sans-serif; }
   h1 { margin: 0; font-size: 26px; }
@@ -28,6 +28,13 @@
   #estado { font-weight: 700; font-size: 22px; }
   #texto { min-height: 5em; }
   .aviso { font-size: 15px; }
+  /* telas baixas, como a do iPhone 6s com as barras do Safari */
+  @media (max-height: 680px) {
+    body { gap: 10px; padding-top: 14px; }
+    main { gap: 10px; }
+    #conversa #rosto { width: 180px; height: 180px; margin: -22px 0; transform: scale(.75); }
+    #texto { font-size: 17px; }
+  }
 </style>
 </head>
 <body data-estado="parada">

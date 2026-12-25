@@ -24,7 +24,8 @@ Para publicar pelo computador: `npx wrangler deploy --keep-vars` dentro desta pa
 
 - Conferir as exigências da Anthropic para produtos com menores
 - Baixar o limite de conversas por dia
-- Testes de segurança com o Claude de verdade e teste em iPhone real
+- Testar microfone e voz em iPhone real, incluindo o iOS 15
+- Repetir os testes de segurança a cada mudança nas regras ou no modelo
 
 ## Testes de segurança
 
