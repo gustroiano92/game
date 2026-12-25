@@ -22,14 +22,15 @@ function mostraInicio() {
   $('agora').hidden = !agora || !!e.escondidos.rotina;
   if (agora) $('agora').innerHTML = `${pic(agora.p)}<span><small>Agora</small><b>${texto(agora.nome)}</b></span>`;
   const botao = a => `<button type="button" class="app" data-app="${a.id}"${a.segura ? ' aria-label="Área dos adultos. Segure para abrir"' : ''}>${icone(a)}<b>${a.nome}</b></button>`;
-  const todos = appsEmOrdem(), corte = todos.length - NA_BARRA, aberto = a => !e.escondidos[a.id];
-  $('apps').innerHTML = todos.slice(0, corte).filter(aberto).map(botao).join('');
-  $('dock').innerHTML = todos.slice(corte).filter(aberto).map(botao).join('');
-  $('dock').hidden = !todos.slice(corte).some(aberto);
+  const todos = appsEmOrdem(), corte = todos.length - NA_BARRA;
+  const cima = todos.slice(0, corte).filter(appAberto);
+  $('apps').innerHTML = cima.map(botao).join(''); $('apps').style.setProperty('--fil', Math.max(2, Math.ceil(cima.length / 3)));
+  $('dock').innerHTML = todos.slice(corte).filter(appAberto).map(botao).join('');
+  $('dock').hidden = !todos.slice(corte).some(appAberto);
 }
 function abreApp(id) {
   const a = APPS.find(a => a.id === id);
-  if (!a || a.segura || Vila.e.escondidos[id]) return;
+  if (!a || a.segura || !appAberto(a)) return;
   acordaSom(); SOM.toca();
   if (a.vai) a.vai(); else abreNoPalco(a, 'inicio');
 }
