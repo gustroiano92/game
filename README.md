@@ -20,6 +20,16 @@ Pessoas andam pela loja enchendo a cestinha, mas algumas são ladrões e esconde
 
 Liga e desliga por uma chave na tela inicial. São os mesmos dois modos, para crianças de até uns 4 anos, em `js/crianca.js`. Ninguém desiste, não dá para perder e a voz do próprio aparelho diz o que fazer e conta os pães. No pão, os pedidos vão de 1 a 6, o carrinho enche devagar e para sozinho no número certo. No caixa, em vez de conta, a criança acha a nota ou moeda igual à que aparece.
 
+## Vila
+
+Em `vila/` fica a tela inicial: uma vila em que cada construção é uma atividade curta, com começo e fim. O Correria no Mix entra como o Mercado, sempre no modo criança.
+
+- Cada atividade terminada rende uma estrela do dia e 5 moedas. A terceira estrela traz um presente de 10 moedas. As moedas compram enfeites e céus para a vila.
+- Pares cresce de 2 a 6 pares, Pintar guarda os desenhos e Jardim é uma respiração guiada. Nada tem cronômetro nem derrota.
+- Adultos: segure o cadeado e responda à conta. Lá ficam o tempo por dia, os lugares abertos, as moedas de recompensa, os sons, as falas, o nome e o resumo dos últimos dias.
+- Falas: cada frase de `vila/js/voz.js` pode ser gravada ou importada na área dos adultos, e fica só no aparelho. Para publicar uma fala no site, ponha `vila/falas/<id>.mp3` e acrescente o id em `vila/falas/lista.json`. Não há voz sintética.
+- Para criar uma atividade, acrescente um item em `vila/js/lugares.js` e a construção dela em `CASAS`, em `vila/js/desenhos.js`. Um jogo em outra página carrega `vila/js/progresso.js` e chama `Vila.concluiu('id do lugar')` no fim.
+
 ## A loja inteira (fora do menu por enquanto)
 
 Para voltar ao menu, mude `LOJA_INTEIRA` para `true` em `js/jogo.js`.
@@ -47,4 +57,4 @@ A fonte Baloo 2 usa a licença SIL OFL (`fontes/LICENCA-Baloo2.txt`).
 
 ## Publicar uma versão nova
 
-Aumente o número do `?v=` nos arquivos do `index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial.
+Aumente o número do `?v=` nos arquivos do `index.html` e do `vila/index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial.
