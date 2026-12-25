@@ -20,6 +20,22 @@ Pessoas andam pela loja enchendo a cestinha, mas algumas são ladrões e esconde
 
 Liga e desliga por uma chave na tela inicial. São os mesmos dois modos, para crianças de até uns 4 anos, em `js/crianca.js`. Ninguém desiste, não dá para perder e a voz do próprio aparelho diz o que fazer e conta os pães. No pão, os pedidos vão de 1 a 6, o carrinho enche devagar e para sozinho no número certo. No caixa, em vez de conta, a criança acha a nota ou moeda igual à que aparece.
 
+## Celular
+
+Em `vila/` fica a tela inicial: um celular de brinquedo, com tela de bloqueio, relógio, grade de apps e barra embaixo.
+
+- Apps: Vila, Rotina, Relógio (com espera que se vê diminuir), Contas, Papéis, Ligar, Câmera, Fotos e Música. Cada um é um item de `vila/js/apps.js`, com o desenho em `ICONES`, e abre no mesmo palco, com o mesmo botão de voltar.
+- Adultos: segure o cadeado e responda à conta. Lá ficam contatos, rotina, apps abertos, tempo de vila por dia, recompensas, sons, falas e o resumo dos últimos dias.
+- Contatos, rotina, fotos e falas gravadas ficam só no aparelho. Quem faz a ligação é o iPhone (`tel:` e `facetime:`).
+
+### Vila
+
+O app Vila tem quatro lugares com atividades curtas: Mercado (o Correria no Mix no modo criança), Pares, Pintar e Jardim, uma respiração guiada. Nada tem cronômetro nem derrota.
+
+- Cada atividade terminada rende uma estrela do dia e 5 moedas. A terceira estrela traz um presente de 10 moedas. As moedas compram enfeites e céus, que também servem de papel de parede.
+- Para criar um lugar, acrescente um item em `vila/js/lugares.js` e a construção em `CASAS`, em `vila/js/desenhos.js`. Um jogo em outra página carrega `vila/js/progresso.js` e chama `Vila.concluiu('id do lugar')` no fim.
+- Falas: as frases ficam em `vila/js/voz.js` e os áudios em `vila/falas/<id>.mp3`, com os ids em `vila/falas/lista.json`. Uma gravação feita na área dos adultos tem preferência. Não há voz sintética.
+
 ## A loja inteira (fora do menu por enquanto)
 
 Para voltar ao menu, mude `LOJA_INTEIRA` para `true` em `js/jogo.js`.
@@ -47,4 +63,4 @@ A fonte Baloo 2 usa a licença SIL OFL (`fontes/LICENCA-Baloo2.txt`).
 
 ## Publicar uma versão nova
 
-Aumente o número do `?v=` nos arquivos do `index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial.
+Aumente o número do `?v=` nos arquivos do `index.html` e do `vila/index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial.

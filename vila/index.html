@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Meu celular</title>
+<meta name="description" content="Tela de celular com apps simples, rotina, contatos e uma vila de jogos curtos.">
+<meta name="theme-color" content="#8fcbe6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu celular">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="stylesheet" href="css/vila.css?v=30">
+</head>
+<body data-ceu="dia">
+<div id="papel" aria-hidden="true"></div>
+<main id="bloqueio">
+  <p class="hora"></p><p class="data"></p>
+  <img src="menina.svg" alt=""><button type="button" class="abre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 9.600-2" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/><rect x="4" y="11" width="16" height="10" rx="3" fill="currentColor"/></svg>Toque para abrir</button>
+</main>
+<main id="inicio" hidden>
+  <div id="resumo"><div><p id="oi"></p><p class="hora"></p><p class="data"></p></div><button type="button" id="bloqueia" aria-label="Bloquear a tela"><img src="menina.svg" alt=""></button><button type="button" id="agora" data-app="rotina"></button></div>
+  <div id="apps"></div>
+  <nav id="dock" aria-label="Barra de apps"></nav>
+</main>
+<main id="vila">
+  <header><button type="button" class="volta" data-vai="inicio" aria-label="Voltar para o início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="estrelas" role="img"></div><div id="moedas" role="img"></div></header>
+  <svg id="cena" viewBox="0 0 390 520" fill="none" role="group" aria-label="Vila"></svg>
+  <button id="menina" type="button"><img src="menina.svg" alt=""><span id="recado"></span></button>
+  <footer>
+    <button id="abreLoja" type="button" class="botao">Enfeitar a vila</button>
+  </footer>
+</main>
+
+<section id="palco" hidden>
+  <header><button id="voltar" type="button" class="volta" aria-label="Voltar para a vila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="nomeLugar"></h1><div id="passos" role="img"></div></header>
+  <div id="area"></div>
+</section>
+
+<section id="loja" class="folhas" hidden>
+  <header><button type="button" class="volta" data-vai="vila" aria-label="Voltar para a vila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Enfeites</h1><div class="saldo"></div></header>
+  <div class="rola"><div id="enfeites" class="itens"></div><h2>Céu</h2><div id="ceus" class="itens"></div></div>
+</section>
+
+<section id="papeis" class="folhas" hidden>
+  <header><button type="button" class="volta" data-vai="inicio" aria-label="Voltar para o início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Papéis</h1><div class="saldo"></div></header>
+  <div class="rola"><div id="listaPapeis" class="itens"></div></div>
+</section>
+
+<section id="adultos" class="folhas" hidden>
+  <header><button type="button" class="volta" data-vai="inicio" aria-label="Voltar para o início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Adultos</h1></header>
+  <div class="rola">
+    <form id="porta"><label id="conta" for="resposta"></label><input id="resposta" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required><p id="erro" role="alert"></p><button class="botao">Entrar</button></form>
+    <div id="painel" hidden>
+      <h2>Tempo de vila por dia</h2>
+      <p>Quando o tempo acaba, a atividade em andamento termina e a vila vai dormir até o dia seguinte. Ligar, Rotina e os outros apps continuam abertos. <span id="tempoHoje"></span></p>
+      <div id="limites"></div>
+      <button type="button" id="mais15" class="botao claro">Liberar mais 15 min hoje</button>
+      <h2>Contatos</h2>
+      <p>O iPhone pergunta antes de ligar. FaceTime aceita telefone ou e-mail.</p>
+      <ul id="contatos"></ul><button type="button" id="novoContato" class="botao claro">Acrescentar contato</button>
+      <h2>Rotina</h2>
+      <p>Toque em uma figura para acrescentar um passo. Você pode mudar os nomes.</p>
+      <ul id="editorRotina"></ul><div id="novosPassos"></div>
+      <h2>Apps abertos</h2><div id="appsAbertos"></div>
+      <h2>Lugares da vila</h2><div id="abertos"></div>
+      <h2>Recompensa</h2>
+      <p>Para combinados fora da tela, como arrumar o quarto. <span id="saldoAdulto"></span></p>
+      <button type="button" id="premio" class="botao claro">Dar 10 moedas</button>
+      <h2>Som</h2><div id="chaves"></div>
+      <h2>Falas</h2>
+      <p>Grave cada frase com a sua voz ou escolha arquivos de áudio com o nome que aparece embaixo da frase. Tudo fica só neste aparelho; faça isso com o celular da vila já aberto pelo ícone da Tela de Início. Frase sem áudio fica em silêncio.</p>
+      <label class="botao claro arquivo" for="arquivos">Escolher arquivos de áudio</label><input type="file" id="arquivos" accept="audio/*,.mp3,.m4a,.wav" multiple>
+      <p id="erroFala" role="alert"></p><ul id="frases"></ul>
+      <h2><label for="nome">Nome da criança</label></h2><input id="nome" maxlength="20" autocomplete="off">
+      <h2>Últimos dias</h2><ul id="semana"></ul>
+      <h2>Ficar só neste celular</h2>
+      <p>No Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois ligue o Acesso Guiado em Ajustes, Acessibilidade. Com esta tela aberta, aperte três vezes o botão lateral para travar o iPhone nela. Com o Acesso Guiado ligado, as ligações podem não sair: teste antes de contar com elas.</p>
+      <button type="button" id="apaga" class="apaga"></button>
+    </div>
+  </div>
+</section>
+<script src="../js/som.js?v=30"></script>
+<script src="js/progresso.js?v=30"></script>
+<script src="js/banco.js?v=30"></script>
+<script src="js/voz.js?v=30"></script>
+<script src="js/desenhos.js?v=30"></script>
+<script src="js/lugares.js?v=30"></script>
+<script src="js/apps.js?v=30"></script>
+<script src="js/pares.js?v=30"></script>
+<script src="js/pintar.js?v=30"></script>
+<script src="js/jardim.js?v=30"></script>
+<script src="js/rotina.js?v=30"></script>
+<script src="js/relogio.js?v=30"></script>
+<script src="js/calculadora.js?v=30"></script>
+<script src="js/musica.js?v=30"></script>
+<script src="js/ligar.js?v=30"></script>
+<script src="js/camera.js?v=30"></script>
+<script src="js/vila.js?v=30"></script>
+<script src="js/celular.js?v=30"></script>
+</body>
+</html>
