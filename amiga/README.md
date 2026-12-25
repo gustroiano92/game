@@ -21,11 +21,11 @@ No painel da Cloudflare, abra o Worker `amiga-teste`, vá em Settings, Variables
 
 Para publicar pelo computador: `npx wrangler deploy --keep-vars` dentro desta pasta.
 
-## O que falta antes de uma criança usar
+## Cuidados
 
-- Conferir as exigências da Anthropic para produtos com menores
-- Testar microfone e voz em iPhone real, incluindo o iOS 15
-- Repetir os testes de segurança a cada mudança nas regras ou no modelo
+- Repetir os testes de segurança a cada mudança nas regras, no servidor ou no modelo
+- A Liz se apresenta como "um robozinho" e a tela diz que ela é uma inteligência artificial, como pedem as diretrizes da Anthropic para produtos usados por menores
+- Sem conversa gravada: só o contador do dia e, por 30 dias, a data e a hora dos avisos
 
 ## Testes de segurança
 
