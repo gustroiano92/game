@@ -4,6 +4,7 @@ import pagina from "./pagina.html";
 import paginaAvisos from "./avisos.html";
 import jeito from "./jeito-de-falar.txt";
 import revisao from "./revisao.txt";
+import { agendado, rota as rotaNovidades } from "./novidades.js";
 
 const LIMITE_FALA = 600;      // letras por fala
 const LIMITE_RESPOSTA = 90;   // letras da Liz por vez
@@ -231,9 +232,12 @@ async function testar(env) {
 }
 
 export default {
-  scheduled: (_, env) => testar(env),
+  // um não derruba o outro
+  scheduled: (_, env) => Promise.all([testar, agendado].map((f) => f(env).catch((e) => console.error(f.name, e.message)))),
   async fetch(pedido, env) {
     const { pathname } = new URL(pedido.url);
+    const novidade = await rotaNovidades(pedido, env);
+    if (novidade) return novidade;
     const tela = { "/": pagina, "/avisos": paginaAvisos }[pathname];
     if (pedido.method === "GET" && tela) {
       return new Response(tela, {
