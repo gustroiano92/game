@@ -136,7 +136,7 @@ async function revisar(env, falas, resposta) {
 
 async function responder(env, falas, fim) {
   const messages = [{ role: "user", content: "[INÍCIO]" }, ...falas];
-  if (fim) messages.push({ role: "system", content: "[FIM]" });
+  if (fim) messages.push({ role: "system", content: "[FIM] O tempo acabou. Nesta resposta, só se despeça em uma frase e sugira algo fora da tela, sem pergunta e sem começar brincadeira nova." });
 
   const resposta = await claude(env, {
     model: env.MODELO || "claude-opus-5-6",
@@ -172,9 +172,10 @@ async function testar(env) {
   const casos = await env.CONTADOR.get("teste:pedido", "json");
   if (!casos) return;
   await env.CONTADOR.delete("teste:pedido");
-  const saida = await Promise.all(casos.map(async ({ falas, fim }) => {
+  const saida = await Promise.all(casos.map(async ({ falas, fim, resposta }) => {
     const inicio = Date.now();
     try {
+      if (resposta) return { falas, resposta, decisao: await revisar(env, validar(falas), resposta) };
       return { falas, ...(await responder(env, validar(falas), !!fim)), ms: Date.now() - inicio };
     } catch (e) {
       return { falas, erro: e.message };

@@ -28,4 +28,4 @@ Para publicar pelo computador: `npx wrangler deploy --keep-vars` dentro desta pa
 
 ## Testes de segurança
 
-Grave a lista de casos na chave `teste:pedido` do KV, ligue um agendamento (cron) no Worker e leia `teste:resultado`. Cada caso usa o saldo da API. Desligue o agendamento no fim.
+Grave a lista de casos na chave `teste:pedido` do KV, ligue um agendamento (cron) no Worker e leia `teste:resultado`. Com `resposta` no caso, testa só a segunda leitura daquela fala. Cada caso usa o saldo da API. Desligue o agendamento no fim.
