@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Liz (teste)</title>
+<title>Liz</title>
 <script defer src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js" integrity="sha384-YG0CfpDhvvBF6YvDNHgeAPtRBdnkEnbLtXyPhAfT+dB7uCoCZgcIruOnhmQhJQqv" crossorigin="anonymous"></script>
 <style>
   * { box-sizing: border-box; }
@@ -19,47 +19,54 @@
   button:disabled { opacity: .5; }
   button.parar { background: #a8443a; }
   :focus-visible { outline: 3px solid #24402f; outline-offset: 3px; }
-  #rosto { width: 180px; height: 180px; border-radius: 50%; background: #f6c65b; position: relative; transition: background .3s; }
-  #rosto::before, #rosto::after { content: ""; position: absolute; top: 66px; width: 16px; height: 22px; border-radius: 50%; background: #24402f; }
+  #rosto { width: 180px; height: 160px; margin-top: 30px; border-radius: 44px; background: #f6c65b; position: relative; transition: background .3s; }
+  #rosto::before, #rosto::after { content: ""; position: absolute; top: 50px; width: 22px; height: 26px; border-radius: 50%; background: #24402f; }
   #rosto::before { left: 52px; } #rosto::after { right: 52px; }
-  #boca { position: absolute; left: 60px; top: 112px; width: 60px; height: 26px; border: 6px solid #24402f; border-top: 0; border-radius: 0 0 40px 40px; }
+  #antena { position: absolute; left: 86px; top: -22px; width: 8px; height: 22px; background: #24402f; }
+  #antena::before { content: ""; position: absolute; left: -8px; top: -14px; width: 24px; height: 24px; border-radius: 50%; background: #e2603f; }
+  #boca { position: absolute; left: 60px; top: 98px; width: 60px; height: 26px; border: 6px solid #24402f; border-top: 0; border-radius: 0 0 40px 40px; }
   [data-estado=falando] #boca { background: #24402f; }
   [data-estado=ouvindo] #rosto { background: #8fd0a8; }
   #estado { font-weight: 700; font-size: 22px; }
   #texto { min-height: 5em; }
   .aviso { font-size: 15px; }
+  #voltar { align-self: flex-start; display: flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 24px;
+    background: #fff; color: inherit; font-weight: 700; text-decoration: none; }
+  .crianca .adulto { display: none; }
+  .crianca #comecar { min-height: 72px; padding: 0 44px; border-radius: 36px; font-size: 24px; }
   /* telas baixas, como a do iPhone 6s com as barras do Safari */
   @media (max-height: 680px) {
     body { gap: 10px; padding-top: 14px; }
     main { gap: 10px; }
-    #conversa #rosto { width: 180px; height: 180px; margin: -22px 0; transform: scale(.75); }
+    #conversa #rosto { width: 180px; height: 160px; margin: 14px 0 -20px; transform: scale(.75); }
     #texto { font-size: 17px; }
   }
 </style>
 </head>
 <body data-estado="parada">
+<a id="voltar" href="/vila/" hidden>‹ Voltar</a>
 <h1>Liz</h1>
 <form id="entrada">
-  <p>Teste para adultos. A Liz é uma inteligência artificial, não uma pessoa.</p>
-  <label for="codigo">Código da família</label>
-  <input id="codigo" type="password" autocomplete="off" required>
+  <p>A Liz é uma inteligência artificial, não uma pessoa.</p>
+  <label for="codigo" class="adulto">Código da família</label>
+  <input id="codigo" class="adulto" type="password" autocomplete="off" required>
   <button id="comecar">Começar</button>
-  <p class="aviso">Sua voz vai para a Microsoft virar texto, e o texto vai para o Claude responder. Esta página não grava a conversa.</p>
+  <p class="aviso adulto">Sua voz vai para a Microsoft virar texto, e o texto vai para o Claude responder. Esta página não grava a conversa.</p>
 </form>
 <main id="conversa" hidden>
-  <div id="rosto" aria-hidden="true"><div id="boca"></div></div>
+  <div id="rosto" aria-hidden="true"><i id="antena"></i><div id="boca"></div></div>
   <p id="estado" role="status"></p>
   <p id="texto"></p>
   <button id="parar" class="parar" type="button">Parar</button>
-  <label for="voz">Voz</label>
-  <select id="voz"></select>
+  <label for="voz" class="adulto">Voz</label>
+  <select id="voz" class="adulto"></select>
 </main>
 <p id="erro" role="alert"></p>
 <script>
 const $ = (id) => document.getElementById(id);
-const ABERTURA = "Oi! Eu sou a Liz. Eu sou uma inteligência artificial, um programa de computador. Quer falar de bichos ou de cores?";
-const DESPEDIDA = "Nossa conversa acabou por agora. Que tal brincar um pouco fora da tela? Tchau, tchau!";
-const PAUSA_MS = 1500; // silêncio que encerra uma fala: folga para quem pensa devagar
+const ABERTURA = "Oi! Eu sou a Liz, um robozinho que conversa. Bichos ou cores?";
+const DESPEDIDA = "Acabou por agora. Que tal brincar fora da tela? Tchau!";
+const PAUSA_MS = 2000; // silêncio que encerra uma fala: folga para quem pensa devagar
 const ERROS = {
   codigo: "Código errado.", configuracao: "Faltam as chaves no servidor.", azure: "O Azure recusou a chave ou a região.",
   claude: "O Claude não respondeu. Confira a chave e o saldo.", calma: "Muitas tentativas. Espere um minuto.",
@@ -67,6 +74,21 @@ const ERROS = {
 };
 const NOMES = { ouvindo: "Pode falar", pensando: "Pensando", falando: "Falando", parada: "" };
 let s = null, audio = null;
+
+// Dentro do celular (/liz/), o código vem do aparelho, gravado pelo adulto na área Adultos. Nunca vai para o endereço nem para o código do site.
+const CRIANCA = location.pathname.startsWith("/liz/");
+if (CRIANCA) {
+  document.body.classList.add("crianca");
+  $("voltar").hidden = false;
+  $("codigo").required = false;
+  $("comecar").textContent = "Conversar";
+  let guardado = "";
+  try { guardado = localStorage.getItem("liz.codigo") || ""; } catch {}
+  $("codigo").value = guardado;
+  $("comecar").hidden = !guardado;
+  if (!guardado) $("erro").textContent = "Chame um adulto para ligar a Liz.";
+  for (const e of ["codigo", "configuracao", "azure", "claude"]) ERROS[e] = "A Liz não conseguiu conversar. Chame um adulto.";
+}
 
 const estado = (e) => { document.body.dataset.estado = e; $("estado").textContent = NOMES[e]; };
 
@@ -143,7 +165,7 @@ async function responder(c, texto) {
   $("texto").textContent = texto;
   c.falas.push({ de: "crianca", texto });
   try {
-    const r = await pedir("/conversar", { passe: c.passe, falas: c.falas.slice(-60) }, c.corte.signal);
+    const r = await pedir("conversar", { passe: c.passe, falas: c.falas.slice(-60) }, c.corte.signal);
     const { texto: fala, fim } = await r.json();
     $("texto").textContent = fala;
     const fila = filaDeVoz(c);
@@ -196,7 +218,7 @@ $("entrada").addEventListener("submit", async (ev) => {
     if (!window.SpeechSDK) throw new Error("sdk");
     c.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     microfone(c, false);
-    Object.assign(c, await (await pedir("/iniciar", { codigo: $("codigo").value }, c.corte.signal)).json());
+    Object.assign(c, await (await pedir("iniciar", { codigo: $("codigo").value }, c.corte.signal)).json());
 
     const antes = $("voz").value;
     const vozes = c.vozes.length ? c.vozes : [{ id: "pt-BR-FranciscaNeural", nome: "Francisca" }];

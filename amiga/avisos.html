@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avisos da Liz</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 440px; padding: 24px 20px; background: #eef4ee; color: #24402f; font: 18px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 26px; margin: 0 0 12px; }
+  [hidden] { display: none !important; }
+  label { display: block; margin: 20px 0 6px; font-weight: 700; }
+  input { width: 100%; font: inherit; padding: 14px; border: 2px solid #9db8a5; border-radius: 14px; background: #fff; color: inherit; }
+  button { margin-top: 14px; width: 100%; min-height: 52px; font: inherit; font-weight: 700; border: 0; border-radius: 26px; background: #2f7a53; color: #fff; }
+  button:disabled { opacity: .5; }
+  :focus-visible { outline: 3px solid #24402f; outline-offset: 3px; }
+  ul { list-style: none; margin: 16px 0; padding: 0; }
+  li { padding: 14px 0; border-top: 1px solid #b9cdbf; }
+</style>
+</head>
+<body>
+<h1>Avisos da Liz</h1>
+<p>Dia e hora em que a criança disse algo que pareceu sério e a Liz pediu para chamar um adulto. O que foi dito não fica guardado. Cada aviso some depois de 30 dias.</p>
+<form id="entrada">
+  <label for="codigo">Código da família</label>
+  <input id="codigo" type="password" autocomplete="off" required>
+  <button id="ver">Ver avisos</button>
+</form>
+<p id="estado" role="status"></p>
+<ul id="lista"></ul>
+<script>
+const $ = (id) => document.getElementById(id);
+const ERROS = { codigo: "Código errado.", calma: "Muitas tentativas. Espere um minuto." };
+const data = new Intl.DateTimeFormat("pt-BR", { dateStyle: "full", timeStyle: "short", timeZone: "America/Sao_Paulo" });
+$("entrada").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("ver").disabled = true;
+  $("estado").textContent = "";
+  try {
+    const r = await fetch("avisos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ codigo: $("codigo").value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro);
+    $("codigo").value = "";
+    $("entrada").hidden = true;
+    $("estado").textContent = d.avisos.length ? "" : "Nenhum aviso nos últimos 30 dias.";
+    $("lista").replaceChildren(...d.avisos.map((a) => Object.assign(document.createElement("li"), { textContent: data.format(new Date(a)) })));
+  } catch (e) {
+    $("estado").textContent = ERROS[e.message] || "Algo falhou. Tente de novo.";
+  }
+  $("ver").disabled = false;
+});
+</script>
+</body>
+</html>

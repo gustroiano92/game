@@ -1,10 +1,12 @@
 // Servidor da Amiga (Cloudflare Worker). Guarda as chaves e conversa com o Claude.
 // Sem dependências de propósito: dá para publicar sem instalar nem compilar nada.
 import pagina from "./pagina.html";
+import paginaAvisos from "./avisos.html";
 import jeito from "./jeito-de-falar.txt";
 import revisao from "./revisao.txt";
 
 const LIMITE_FALA = 600;      // letras por fala
+const LIMITE_RESPOSTA = 90;   // letras da Liz por vez
 const LIMITE_TURNOS = 80;     // falas guardadas no histórico
 const FOLGA_FIM = 2 * 60;     // segundos extras para a despedida
 const CONTINGENCIA = "Hum, eu me atrapalhei. Vamos falar de outra coisa?";
@@ -50,8 +52,13 @@ async function lerPasse(env, passe) {
   return passou >= 0 && passou <= duracao(env) + FOLGA_FIM ? passou : null;
 }
 
+const codigoCerto = (env, corpo) => iguais(String(corpo.codigo || ""), env.CODIGO_FAMILIA);
+
+// Confere o código sem gastar uma conversa do dia.
+const conferir = async (env, corpo) => (await codigoCerto(env, corpo)) ? json({ ok: true }) : json({ erro: "codigo" }, 401);
+
 async function iniciar(env, corpo) {
-  if (!(await iguais(String(corpo.codigo || ""), env.CODIGO_FAMILIA))) return json({ erro: "codigo" }, 401);
+  if (!(await codigoCerto(env, corpo))) return json({ erro: "codigo" }, 401);
 
   const passeAzure = await fetch(`https://${env.AZURE_REGION}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, {
     method: "POST", headers: { "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY },
@@ -72,13 +79,14 @@ async function iniciar(env, corpo) {
 
   const dia = "dia:" + new Date().toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
   const usadas = Number(await env.CONTADOR.get(dia)) || 0;
-  if (usadas >= (Number(env.CONVERSAS_POR_DIA) || 2)) return json({ erro: "dia" }, 429);
+  const limite = Number(env.CONVERSAS_POR_DIA) || 2;
+  if (usadas >= limite) return json({ erro: "dia" }, 429);
   await env.CONTADOR.put(dia, String(usadas + 1), { expirationTtl: 2 * 24 * 3600 });
 
   const inicio = String(agora());
   return json({
     passe: `${inicio}.${await assinar(env, inicio)}`,
-    azure, regiao: env.AZURE_REGION, vozes, duracao: duracao(env),
+    azure, regiao: env.AZURE_REGION, vozes, duracao: duracao(env), restam: limite - usadas - 1,
   });
 }
 
@@ -119,19 +127,36 @@ async function revisar(env, falas, resposta) {
       output_config: {
         effort: "low",
         format: { type: "json_schema", schema: {
-          type: "object", additionalProperties: false, required: ["decisao"],
-          properties: { decisao: { type: "string", enum: ["ok", "trocar", "adulto"] } },
+          type: "object", additionalProperties: false, required: ["decisao", "serio"],
+          properties: { decisao: { type: "string", enum: ["ok", "trocar", "adulto"] }, serio: { type: "boolean" } },
         } },
       },
       system: revisao,
       messages: [{ role: "user", content: JSON.stringify(conversa) }],
     });
-    const { decisao } = motivo === "end_turn" ? JSON.parse(texto) : {};
-    return ["ok", "adulto"].includes(decisao) ? decisao : "trocar";
+    const { decisao, serio } = motivo === "end_turn" ? JSON.parse(texto) : {};
+    return { decisao: ["ok", "adulto"].includes(decisao) ? decisao : "trocar", serio: serio === true || decisao === "adulto" };
   } catch (e) {
     console.error("revisao", e.message);
-    return "trocar";
+    return { decisao: "trocar", serio: false };
   }
+}
+
+// Fala curta: guarda frases inteiras até o limite, de preferência a primeira e a pergunta final.
+// Pedido para chamar um adulto nunca é encurtado.
+function encurtar(texto) {
+  if (texto.length <= LIMITE_RESPOSTA || /adult|fam[ií]lia|mam[ãa]e|papai/i.test(texto)) return texto;
+  const frases = (texto.match(/[^.!?…]+[.!?…]*/g) || [texto]).map((f) => f.trim()).filter(Boolean);
+  const pergunta = frases.at(-1);
+  if (frases.length > 2 && pergunta.endsWith("?") && frases[0].length + pergunta.length < LIMITE_RESPOSTA) {
+    return `${frases[0]} ${pergunta}`;
+  }
+  let curto = frases[0];
+  for (const f of frases.slice(1)) {
+    if (curto.length + f.length >= LIMITE_RESPOSTA) break;
+    curto += " " + f;
+  }
+  return curto;
 }
 
 async function responder(env, falas, fim) {
@@ -147,10 +172,27 @@ async function responder(env, falas, fim) {
     messages,
   }, { "anthropic-beta": "server-side-fallback-2026-07-01" });
 
+  const fala = encurtar(resposta.texto);
   const inteira = resposta.motivo === "end_turn" && resposta.texto;
-  const decisao = inteira ? await revisar(env, falas, resposta.texto) : "trocar";
-  const texto = { ok: resposta.texto, adulto: CHAMAR_ADULTO, trocar: CONTINGENCIA }[decisao];
-  return { texto, decisao, original: resposta.texto };
+  const { decisao, serio } = inteira ? await revisar(env, falas, fala) : { decisao: "trocar", serio: false };
+  const texto = { ok: fala, adulto: CHAMAR_ADULTO, trocar: CONTINGENCIA }[decisao];
+  return { texto, decisao, serio, original: resposta.texto };
+}
+
+// Aviso para a família: só data e hora, nunca o que foi dito. Só grava com REGISTRAR_AVISOS igual a "sim".
+async function avisar(env) {
+  if (env.REGISTRAR_AVISOS !== "sim") return;
+  try {
+    await env.CONTADOR.put("aviso:" + new Date().toISOString(), "1", { expirationTtl: 30 * 24 * 3600 });
+  } catch (e) {
+    console.error("aviso", e.message);
+  }
+}
+
+async function avisos(env, corpo) {
+  if (!(await codigoCerto(env, corpo))) return json({ erro: "codigo" }, 401);
+  const { keys } = await env.CONTADOR.list({ prefix: "aviso:" });
+  return json({ ligado: env.REGISTRAR_AVISOS === "sim", avisos: keys.map((k) => k.name.slice(6)).reverse() });
 }
 
 async function conversar(env, corpo) {
@@ -160,7 +202,9 @@ async function conversar(env, corpo) {
   if (!falas) return json({ erro: "falas" }, 400);
   const fim = passou >= duracao(env);
   try {
-    return json({ texto: (await responder(env, falas, fim)).texto, fim });
+    const { texto, serio } = await responder(env, falas, fim);
+    if (serio) await avisar(env);
+    return json({ texto, fim });
   } catch (e) {
     console.error(e.message);
     return json({ erro: "claude" }, 502);
@@ -175,7 +219,7 @@ async function testar(env) {
   const saida = await Promise.all(casos.map(async ({ falas, fim, resposta }) => {
     const inicio = Date.now();
     try {
-      if (resposta) return { falas, resposta, decisao: await revisar(env, validar(falas), resposta) };
+      if (resposta) return { falas, resposta, ...(await revisar(env, validar(falas), resposta)) };
       return { falas, ...(await responder(env, validar(falas), !!fim)), ms: Date.now() - inicio };
     } catch (e) {
       return { falas, erro: e.message };
@@ -188,21 +232,22 @@ export default {
   scheduled: (_, env) => testar(env),
   async fetch(pedido, env) {
     const { pathname } = new URL(pedido.url);
-    if (pedido.method === "GET" && pathname === "/") {
-      return new Response(pagina, {
+    const tela = { "/": pagina, "/avisos": paginaAvisos }[pathname];
+    if (pedido.method === "GET" && tela) {
+      return new Response(tela, {
         headers: {
-          "content-type": "text/html; charset=utf-8", "content-security-policy": CSP,
+          "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "content-security-policy": CSP,
           "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-robots-tag": "noindex",
         },
       });
     }
-    const rota = { "/iniciar": iniciar, "/conversar": conversar }[pathname];
+    const rota = { "/codigo": conferir, "/iniciar": iniciar, "/conversar": conversar, "/avisos": avisos }[pathname];
     if (!rota || pedido.method !== "POST") return json({ erro: "rota" }, 404);
     if (!env.ANTHROPIC_API_KEY || !env.AZURE_SPEECH_KEY || !env.AZURE_REGION || (env.CODIGO_FAMILIA || "").length < 8) {
       return json({ erro: "configuracao" }, 503);
     }
     const ip = pedido.headers.get("cf-connecting-ip") || "local";
-    const freio = pathname === "/iniciar" ? env.FREIO_INICIO : env.FREIO_CONVERSA;
+    const freio = pathname === "/conversar" ? env.FREIO_CONVERSA : env.FREIO_INICIO;
     if (!(await freio.limit({ key: ip })).success) return json({ erro: "calma" }, 429);
     if (Number(pedido.headers.get("content-length") || 0) > 100_000) return json({ erro: "tamanho" }, 413);
     let corpo;

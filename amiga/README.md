@@ -1,11 +1,12 @@
 # Liz, a amiga por voz (teste)
 
-Conversa por voz em português. O Azure transforma a fala em texto e o texto em voz; o Claude escreve a resposta. Por enquanto é um teste **só para adultos**.
+Conversa por voz em português. O Azure transforma a fala em texto e o texto em voz; o Claude escreve a resposta. Uma criança usa com um adulto por perto.
 
 - `servidor.js`: Cloudflare Worker que serve a página, guarda as chaves e chama o Claude
 - `pagina.html`: a tela, o microfone e o áudio
 - `jeito-de-falar.txt`: personalidade, assuntos e cuidados
 - `revisao.txt`: regras da segunda leitura, feita por outro modelo antes de a resposta virar voz
+- `avisos.html`: página para a família, com a data e a hora em que a criança contou algo sério; o que foi dito não é guardado
 - `wrangler.jsonc`: configuração
 
 ## Configurar
@@ -16,14 +17,13 @@ No painel da Cloudflare, abra o Worker `amiga-teste`, vá em Settings, Variables
 - `AZURE_SPEECH_KEY`: chave 1 do recurso de Fala (Speech) do Azure
 - `CODIGO_FAMILIA`: código para entrar, com pelo menos 8 caracteres; quanto maior, melhor
 
-`AZURE_REGION` precisa ser a região do recurso do Azure. `DURACAO_MINUTOS` vai de 1 a 8. `CONVERSAS_POR_DIA` está alto para o teste e deve cair antes do uso real. `MODELO` troca o modelo do Claude. Sem as chaves, o servidor recusa tudo. Nunca coloque chaves neste repositório.
+`AZURE_REGION` precisa ser a região do recurso do Azure. `DURACAO_MINUTOS` vai de 1 a 8. `CONVERSAS_POR_DIA` limita quantas vezes ela pode conversar por dia, somando todos os aparelhos. `MODELO` troca o modelo do Claude. Sem as chaves, o servidor recusa tudo. Nunca coloque chaves neste repositório.
 
 Para publicar pelo computador: `npx wrangler deploy --keep-vars` dentro desta pasta.
 
 ## O que falta antes de uma criança usar
 
 - Conferir as exigências da Anthropic para produtos com menores
-- Baixar o limite de conversas por dia
 - Testar microfone e voz em iPhone real, incluindo o iOS 15
 - Repetir os testes de segurança a cada mudança nas regras ou no modelo
 
