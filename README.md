@@ -41,6 +41,9 @@ Em `vila/` fica a tela inicial: um celular de brinquedo, com tela de bloqueio, r
 O app Vila tem quatro lugares com atividades curtas: Mercado (o Correria no Mix no modo criança), Pares, Pintar e Jardim, uma respiração guiada. Nada tem cronômetro nem derrota.
 
 - Cada atividade terminada rende uma estrela do dia e 5 moedas. A terceira estrela traz um presente de 10 moedas. As moedas compram enfeites e céus, que também servem de papel de parede.
+- Pares, Pintar e Jardim são feitos com o Phaser 4.3.0 (`vila/js/phaser-4.3.0.min.js`, licença MIT), sobre uma base comum, `vila/js/jogos.js`. Um jogo novo é uma função `monta(j)` aberta com `Jogos.abre(monta, ctx)`; o começo do arquivo explica o que o `j` oferece. A base cuida do tamanho da tela, das texturas, de abrir e fechar e de menos movimento quando o iPhone pede. As telas do celular continuam em HTML.
+- Figuras prontas: `vila/js/figuras-prontas.js` tem 40 desenhos do Fluent Emoji, da Microsoft (licença MIT). Prefira um recurso pronto com licença livre a fazer outro.
+- O desenho pintado se mexe no fim: veja `mexe` e `jeito` em `vila/js/pintar.js`.
 - Para criar um lugar, acrescente um item em `vila/js/lugares.js` e a construção em `CASAS`, em `vila/js/desenhos.js`. Um jogo em outra página carrega `vila/js/progresso.js` e chama `Vila.concluiu('id do lugar')` no fim.
 - Falas: as frases ficam em `vila/js/voz.js` e os áudios em `vila/falas/<id>.mp3`, com os ids em `vila/falas/lista.json`. Uma gravação feita na área dos adultos tem preferência. Não há voz sintética.
 
