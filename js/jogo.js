@@ -29,7 +29,9 @@ const NOVO=()=>({dia:1,caixa:0,up:{},estrelas:{},som:true,vistos:{},recPao:0,dia
 const LOJA_INTEIRA=false;
 let G=NOVO();
 try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s&&s.dia>0)G={...NOVO(),...s}}catch(e){}
-comSom=G.som;
+// aberto pela vila (vila/): só o modo criança, com o som de lá, mais baixo, sem voz sintética e com menos movimento
+const NA_VILA=new URLSearchParams(location.search).has('vila');
+comSom=NA_VILA?Vila.e.som:G.som;if(NA_VILA)volume=.5*Vila.volume();
 const salva=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(G))}catch(e){}};
 const nv=k=>G.up[k]||0;
 const MELHORIAS=[
@@ -51,7 +53,7 @@ const NOVIDADES={
 };
 
 // ---------- personagens ----------
-const calmo=matchMedia('(prefers-reduced-motion: reduce)');
+const calmo=NA_VILA?{matches:true}:matchMedia('(prefers-reduced-motion: reduce)');
 const GUS=gente('pai',406,240,{lado:.1}),LIV=gente('livi',296,240,{vel:1.9,lado:-.12}),CEC=gente('ceci',236,200,{vel:1.9,lado:0});
 const raq=gente('raq',341,240,{}),tati=gente('tati',341,240,{}),vit=gente('vit',341,240,{}),kat=gente('kat',341,240,{}),LAD=gente('lad1',341,240,{lado:0});
 // clientes: os cinco originais e mais nove com outras roupas
@@ -530,6 +532,7 @@ function capa(){
   ligaKid(false);
   mudaModo('loja');arruma();J_=null;$('topo').hidden=$('barra').hidden=true;
   const nome='<h1 class="letreiro">Correria<br>no Mix</h1>';
+  if(NA_VILA){ligaKid(true);return abre(nome+capaKid()+voltaVila,true)}
   if(G.kid){ligaKid(true);return abre(nome+capaKid()+chaveKid()+som(),true)}
   abre(`${nome}<button type="button" class="grande" data-a="pao">Balcão do pão<small>${G.recPao?'Recorde: '+G.recPao+' pontos':'Não deixe faltar pão'}</small></button><button type="button" class="grande outro" data-a="caixa">Caixa<small>Dia ${G.diaCx}: troco certo e meta batida</small></button><button type="button" class="grande preto" data-a="furto">Olho Vivo<small>Dia ${G.diaFu}: descubra quem é o ladrão</small></button>${LOJA_INTEIRA?`<button type="button" class="grande outro" data-a="jogar">A loja inteira<small>Dia ${G.dia}</small></button>`:''}${chaveKid()}${som()}`,true);
 }
@@ -577,7 +580,8 @@ cartao.addEventListener('click',e=>{
   else if(a==='comecaCx')comecaCx();
   else if(a==='zeraCx'){if(b.dataset.certeza){G.diaCx=1;salva();telaCx()}else{b.dataset.certeza=1;b.textContent='Toque de novo para confirmar'}}
   else if(a==='volta'){fecha();rodando=true}
-  else if(a==='som'){comSom=G.som=!comSom;salva();b.textContent='Som: '+(comSom?'ligado':'desligado')}
+  else if(a==='vila')location.href='vila/?vila';
+  else if(a==='som'){comSom=!comSom;if(NA_VILA){Vila.e.som=comSom;Vila.salva()}else{G.som=comSom;salva()}b.textContent='Som: '+(comSom?'ligado':'desligado')}
   else if(a==='zera'){if(b.dataset.certeza){G={...NOVO(),som:comSom};salva();J_=null;jogar()}else{b.dataset.certeza=1;b.textContent='Toque de novo para apagar mesmo'}}
   else if(a==='compra'){const m=MELHORIAS.find(m=>m.k===b.dataset.m),p=preco(m);if(p<=G.caixa){G.caixa-=p;G.up[m.k]=nv(m.k)+1;salva();SOM.caixa();const y=tela.scrollTop;resultado();tela.scrollTop=y}}
 });
@@ -615,7 +619,7 @@ let nova='',conferiu=-1e9;
 function atualiza(){
   if(!nova||nova===VERSAO||!tela.classList.contains('capa'))return;
   try{if(sessionStorage.getItem('foi')===nova)return;sessionStorage.setItem('foi',nova)}catch(e){return}
-  location.replace(location.pathname+'?n='+nova);
+  location.replace(location.pathname+'?'+(NA_VILA?'vila&':'')+'n='+nova);
 }
 async function confereVersao(){
   if(!location.protocol.startsWith('http')||performance.now()-conferiu<3e4)return atualiza();

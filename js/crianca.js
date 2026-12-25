@@ -13,7 +13,7 @@ function ajustaSacos(){const f=FAIXA[crianca?'crianca':'normal'];for(const k in 
 // ---------- voz do próprio aparelho ----------
 let falouT=0;
 function fala(t,corta=true){
-  if(!crianca||!comSom||!('speechSynthesis' in window))return;
+  if(NA_VILA||!crianca||!comSom||!('speechSynthesis' in window))return;
   try{
     if(corta)speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(String(t));u.lang='pt-BR';u.rate=.95;u.pitch=1.15;
@@ -87,11 +87,13 @@ function ligaKid(v){if(crianca!==v){crianca=v;document.body.classList.toggle('cr
 // tela inicial com a chave ligada: só desenhos grandes
 const capaKid=()=>`<div class="meninas">${$('livi').innerHTML}${$('ceci').innerHTML}</div><div class="dois"><button type="button" data-a="kidPao">${IC.pad}<b>Pão</b></button><button type="button" data-a="kidCx">${IC.cx}<b>Caixa</b></button></div>`;
 const chaveKid=()=>`<button type="button" class="interruptor${G.kid?' on':''}" role="switch" aria-checked="${!!G.kid}" data-a="kid"><span>Modo criança<small>${G.kid?'Ligado: sem pressa e com voz':'Mais fácil, sem pressa e com voz'}</small></span><i></i></button>`;
+const voltaVila='<button type="button" class="grande" data-a="vila">Voltar para a vila</button>';
 function jogaKid(qual){ligaKid(true);if(qual==='pao'){telaPao();comecaPao()}else{telaCx();comecaCx()}fala('Vamos jogar!')}
 function fimKid(){
   SOM.festa();for(let i=0;i<6;i++)setTimeout(()=>fogo(r(.2,.8)*W,r(.1,.4)*H),i*350);
+  const g=NA_VILA?Vila.concluiu('mercado'):null;
   const m=modo;abre(`<h2>Parabéns!</h2><div class="meninas">${$('livi').innerHTML}${$('ceci').innerHTML}</div><div class="estrelas">${IC.est('#ffc928').repeat(3)}</div>
-<button type="button" class="grande" data-a="${m==='pao'?'kidPao':'kidCx'}">Jogar de novo</button><div class="dois um"><button type="button" data-a="${m==='pao'?'kidCx':'kidPao'}">${m==='pao'?IC.cx:IC.pad}<b>${m==='pao'?'Caixa':'Pão'}</b></button></div><button type="button" class="leve" data-a="menu">Menu</button>`);
+${g?`<p><b>+${g.moedas+g.presente} moedas</b></p>${voltaVila}`:''}${g&&Vila.resta()<=0?'':`<button type="button" class="grande" data-a="${m==='pao'?'kidPao':'kidCx'}">Jogar de novo</button><div class="dois um"><button type="button" data-a="${m==='pao'?'kidCx':'kidPao'}">${m==='pao'?IC.cx:IC.pad}<b>${m==='pao'?'Caixa':'Pão'}</b></button></div>${g?'':'<button type="button" class="leve" data-a="menu">Menu</button>'}`}`);
   fala('Parabéns! Você conseguiu!');
 }
 function pausaKid(){calaVoz();abre(`<h2>Pausa</h2><button type="button" class="grande" data-a="volta">Voltar ao jogo</button><button type="button" class="leve" data-a="menu">Menu</button><br>${som()}`)}

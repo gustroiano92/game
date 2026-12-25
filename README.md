@@ -20,6 +20,32 @@ Pessoas andam pela loja enchendo a cestinha, mas algumas são ladrões e esconde
 
 Liga e desliga por uma chave na tela inicial. São os mesmos dois modos, para crianças de até uns 4 anos, em `js/crianca.js`. Ninguém desiste, não dá para perder e a voz do próprio aparelho diz o que fazer e conta os pães. No pão, os pedidos vão de 1 a 6, o carrinho enche devagar e para sozinho no número certo. No caixa, em vez de conta, a criança acha a nota ou moeda igual à que aparece.
 
+## Celular
+
+Em `vila/` fica a tela inicial: um celular de brinquedo, com tela de bloqueio, relógio, grade de apps e barra embaixo.
+
+- Apps: Vila, Rotina, Relógio (com espera que se vê diminuir), Contas, Ajustes, Ligar, Câmera, Fotos e Música. Cada um é um item de `vila/js/apps.js`, com o desenho em `ICONES`, e abre no mesmo palco, com o mesmo botão de voltar.
+- Adultos: segure o cadeado e responda à conta. Lá ficam contatos, rotina, apps abertos, tempo de vila por dia, recompensas, sons, falas e o resumo dos últimos dias.
+- Contatos, rotina, fotos e falas gravadas ficam só no aparelho. Quem faz a ligação é o iPhone (`tel:` e `facetime:`).
+
+- Ajustes é o app de configurações da criança: papel de parede, cores, ícones, ordem dos apps, sons, relógio, brilho e atualização (`vila/js/ajustes.js`). Ao publicar uma versão, troque também `NOVIDADES`, que ela vê depois de atualizar.
+- Rotina: cada passo tem começo, fim e dias da semana. A criança só marca o passo de agora, um por vez, depois de um tempo mínimo; o que passou da hora fica como "Passou". Horários, etapas, confirmação e ajustes do dia ficam em Adultos (`vila/js/rotina-adultos.js`). Passo novo pronto: um item em `PASSOS_ROTINA` e outro em `HORA_SUGERIDA`, em `vila/js/rotina.js`, e a fala em `vila/falas/rotina/<id>.mp3`. O dia sugerido, do acordar ao dormir, está em `DIA_COMPLETO`; brincar e tempo livre só aparecem, não se marcam.
+- O que eu comi (`vila/js/comida.js`): na Rotina, a criança escolhe por figuras o que comeu em cada refeição, a qualquer hora depois que ela começa. É um diário: sem moedas nem certo ou errado. Comida nova: um item em `COMIDAS` e a fala em `vila/falas/comida/<id>.mp3`.
+- Liz: conversa por voz com uma IA (`vila/js/liz.js`). Só aparece depois que um adulto digita o código da família em Adultos; o código fica no aparelho. As chaves, a revisão das respostas e o limite por dia ficam no servidor dela.
+- Hoje: a novidade do dia (`vila/js/hoje.js`), com história de quatro cenas, três perguntas, um desenho para pintar que vira adesivo e uma missão fora da tela. O lugar das partes não muda, só o conteúdo. Sem pacote do servidor, entra um dos três da `RESERVA`, com falas em `vila/falas/hoje/`. Em Adultos dá para ler tudo e trocar o do dia.
+- Gerador da novidade: `amiga/novidades.js`, dentro do Worker `amiga-teste`. Roda de madrugada por agendamento, pede um pacote ao Claude, confere campo por campo, passa por uma segunda leitura (`novidades-revisao.txt`) e grava as falas no Azure. O celular só lê `/liz/novidades`; nenhum pedido dele chama o Claude. `NOVIDADES_TETO_USD` limita o gasto do mês (padrão 5 dólares). Para ligar, `servidor.js` importa `agendado` e `rota`.
+- Aparelho mínimo: iOS 15.8, tela de 375x667 (iPhone 6s). O Safari dele não tem `cqw`, `cqh` nem `@container`: use `--l1` e `--a1` (1% da largura e da altura da área), medidos em `vila/js/celular.js`. A galeria mostra miniaturas e abre uma foto inteira por vez, por causa da memória.
+- Adesivos: a criança cola, arrasta, gira e aumenta nas telas de início e de bloqueio (em Ajustes) e nas fotos (em Fotos, que guarda uma cópia). Para criar um, acrescente um item em `ADESIVOS`, em `vila/js/adesivos.js`; preço 0 já vem livre.
+- Hora falada: tocar em qualquer relógio diz a hora, e o desenho acompanha a fala (`vila/js/hora.js`, áudios em `vila/falas/horas/`). O celular mostra 12 horas, para o número ser igual ao que a voz diz.
+
+### Vila
+
+O app Vila tem quatro lugares com atividades curtas: Mercado (o Correria no Mix no modo criança), Pares, Pintar e Jardim, uma respiração guiada. Nada tem cronômetro nem derrota.
+
+- Cada atividade terminada rende uma estrela do dia e 5 moedas. A terceira estrela traz um presente de 10 moedas. As moedas compram enfeites e céus, que também servem de papel de parede.
+- Para criar um lugar, acrescente um item em `vila/js/lugares.js` e a construção em `CASAS`, em `vila/js/desenhos.js`. Um jogo em outra página carrega `vila/js/progresso.js` e chama `Vila.concluiu('id do lugar')` no fim.
+- Falas: as frases ficam em `vila/js/voz.js` e os áudios em `vila/falas/<id>.mp3`, com os ids em `vila/falas/lista.json`. Uma gravação feita na área dos adultos tem preferência. Não há voz sintética.
+
 ## A loja inteira (fora do menu por enquanto)
 
 Para voltar ao menu, mude `LOJA_INTEIRA` para `true` em `js/jogo.js`.
@@ -47,4 +73,4 @@ A fonte Baloo 2 usa a licença SIL OFL (`fontes/LICENCA-Baloo2.txt`).
 
 ## Publicar uma versão nova
 
-Aumente o número do `?v=` nos arquivos do `index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial.
+Aumente o número do `?v=` nos arquivos do `index.html` e do `vila/index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial. No celular, o botão de atualizar fica em Ajustes e na área dos adultos.

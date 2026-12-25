@@ -1,11 +1,11 @@
 // Sons feitos na hora, sem arquivos de áudio. Só tocam depois do primeiro toque na tela.
-let audio=null,comSom=true;
-function acordaSom(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
+let audio=null,comSom=true,volume=1;
+function acordaSom(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume()}catch(e){}}
 function nota(f,quando=0,dur=.12,tipo='triangle',vol=.16){
   if(!comSom||!audio||audio.state!=='running')return;
   const t=audio.currentTime+quando,o=audio.createOscillator(),g=audio.createGain();
   o.type=tipo;o.frequency.value=f;
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  g.gain.setValueAtTime(vol*volume,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur);
 }
 const SOM={
