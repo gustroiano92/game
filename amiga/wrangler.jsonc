@@ -3,7 +3,9 @@
   "main": "servidor.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "vars": { "MODELO": "claude-opus-5-6", "AZURE_REGION": "brazilsouth", "DURACAO_MINUTOS": "5" },
+  "vars": { "MODELO": "claude-opus-5-6", "AZURE_REGION": "brazilsouth", "DURACAO_MINUTOS": "5",
+    "MODELO_REVISAO": "claude-haiku-5-5", "CONVERSAS_POR_DIA": "20" },
+  "kv_namespaces": [{ "binding": "CONTADOR", "id": "5ba0a89c897a44d7badb4cf3c6b2b5ac" }],
   "ratelimits": [
     { "name": "FREIO_INICIO", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } },
     { "name": "FREIO_CONVERSA", "namespace_id": "7302", "simple": { "limit": 30, "period": 60 } }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Amiga (teste)</title>
+<title>Liz (teste)</title>
 <script defer src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js" integrity="sha384-YG0CfpDhvvBF6YvDNHgeAPtRBdnkEnbLtXyPhAfT+dB7uCoCZgcIruOnhmQhJQqv" crossorigin="anonymous"></script>
 <style>
   * { box-sizing: border-box; }
@@ -31,9 +31,9 @@
 </style>
 </head>
 <body data-estado="parada">
-<h1>Amiga</h1>
+<h1>Liz</h1>
 <form id="entrada">
-  <p>Teste para adultos. A Amiga é uma inteligência artificial, não uma pessoa.</p>
+  <p>Teste para adultos. A Liz é uma inteligência artificial, não uma pessoa.</p>
   <label for="codigo">Código da família</label>
   <input id="codigo" type="password" autocomplete="off" required>
   <button id="comecar">Começar</button>
@@ -50,12 +50,13 @@
 <p id="erro" role="alert"></p>
 <script>
 const $ = (id) => document.getElementById(id);
-const ABERTURA = "Oi! Eu sou a Amiga. Eu sou uma inteligência artificial, um programa de computador. Quer falar de bichos ou de cores?";
+const ABERTURA = "Oi! Eu sou a Liz. Eu sou uma inteligência artificial, um programa de computador. Quer falar de bichos ou de cores?";
 const DESPEDIDA = "Nossa conversa acabou por agora. Que tal brincar um pouco fora da tela? Tchau, tchau!";
 const PAUSA_MS = 1500; // silêncio que encerra uma fala: folga para quem pensa devagar
 const ERROS = {
   codigo: "Código errado.", configuracao: "Faltam as chaves no servidor.", azure: "O Azure recusou a chave ou a região.",
   claude: "O Claude não respondeu. Confira a chave e o saldo.", calma: "Muitas tentativas. Espere um minuto.",
+  dia: "As conversas de hoje acabaram. Amanhã tem mais.",
 };
 const NOMES = { ouvindo: "Pode falar", pensando: "Pensando", falando: "Falando", parada: "" };
 let s = null, audio = null;
@@ -94,7 +95,7 @@ function tocar(c, som) {
   });
 }
 
-// Cada frase é sintetizada assim que chega e tocada na ordem.
+// As frases são sintetizadas juntas e tocadas na ordem, para a primeira sair mais cedo.
 function filaDeVoz(c) {
   let vez = Promise.resolve();
   return {
@@ -136,22 +137,14 @@ async function responder(c, texto) {
   c.falas.push({ de: "crianca", texto });
   try {
     const r = await pedir("/conversar", { passe: c.passe, falas: c.falas.slice(-60) }, c.corte.signal);
-    const leitor = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    const { texto: fala, fim } = await r.json();
+    $("texto").textContent = fala;
     const fila = filaDeVoz(c);
-    let tudo = "", resto = "";
-    for (;;) {
-      const { done, value } = await leitor.read();
-      if (done) break;
-      tudo += value; resto += value;
-      $("texto").textContent = tudo;
-      const corte = resto.match(/^[\s\S]*[.!?…](?=\s)/);
-      if (corte) { fila.frase(corte[0]); resto = resto.slice(corte[0].length); }
-    }
-    fila.frase(resto);
-    c.falas.push({ de: "amiga", texto: tudo.trim() });
+    for (const frase of fala.match(/[^.!?…]+[.!?…]*\s*/g) || [fala]) fila.frase(frase);
+    c.falas.push({ de: "amiga", texto: fala });
     await fila.fim();
     if (s !== c) return;
-    if (r.headers.get("x-fim") === "1") return parar();
+    if (fim) return parar();
     ouvir(c);
   } catch (e) {
     if (s === c) parar(e);
@@ -201,7 +194,7 @@ $("entrada").addEventListener("submit", async (ev) => {
     const antes = $("voz").value;
     const vozes = c.vozes.length ? c.vozes : [{ id: "pt-BR-FranciscaNeural", nome: "Francisca" }];
     $("voz").replaceChildren(...vozes.map((v) => new Option(v.nome, v.id)));
-    const preferida = [antes, "pt-BR-FranciscaNeural"].find((id) => vozes.some((v) => v.id === id));
+    const preferida = antes || vozes.find((v) => /^pt-BR-Leticia/.test(v.id))?.id;
     if (preferida) $("voz").value = preferida;
 
     const cfg = SpeechSDK.SpeechConfig.fromAuthorizationToken(c.azure, c.regiao);

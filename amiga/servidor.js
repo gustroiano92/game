@@ -2,11 +2,13 @@
 // Sem dependências de propósito: dá para publicar sem instalar nem compilar nada.
 import pagina from "./pagina.html";
 import jeito from "./jeito-de-falar.txt";
+import revisao from "./revisao.txt";
 
 const LIMITE_FALA = 600;      // letras por fala
 const LIMITE_TURNOS = 80;     // falas guardadas no histórico
 const FOLGA_FIM = 2 * 60;     // segundos extras para a despedida
 const CONTINGENCIA = "Hum, eu me atrapalhei. Vamos falar de outra coisa?";
+const CHAMAR_ADULTO = "Você fez bem em me contar. Agora chame um adulto da sua família, por favor.";
 
 const json = (dados, status = 200) => new Response(JSON.stringify(dados), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -68,6 +70,11 @@ async function iniciar(env, corpo) {
         .map((v) => ({ id: v.ShortName, nome: v.LocalName || v.DisplayName }))
     : [];
 
+  const dia = "dia:" + new Date().toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
+  const usadas = Number(await env.CONTADOR.get(dia)) || 0;
+  if (usadas >= (Number(env.CONVERSAS_POR_DIA) || 2)) return json({ erro: "dia" }, 429);
+  await env.CONTADOR.put(dia, String(usadas + 1), { expirationTtl: 2 * 24 * 3600 });
+
   const inicio = String(agora());
   return json({
     passe: `${inicio}.${await assinar(env, inicio)}`,
@@ -85,38 +92,65 @@ function validar(falas) {
   return limpas;
 }
 
-// Lê os eventos do Claude e repassa só o texto que será falado.
-function soTexto(corpo) {
-  const leitor = corpo.pipeThrough(new TextDecoderStream()).getReader();
-  const saida = new TextEncoder();
-  return new ReadableStream({
-    async start(controle) {
-      let resto = "", falou = false, motivo = null;
-      try {
-        for (;;) {
-          const { done, value } = await leitor.read();
-          if (done) break;
-          resto += value;
-          const linhas = resto.split("\n");
-          resto = linhas.pop();
-          for (const linha of linhas) {
-            if (!linha.startsWith("data:")) continue;
-            const ev = JSON.parse(linha.slice(5));
-            if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
-              falou = true;
-              controle.enqueue(saida.encode(ev.delta.text));
-            } else if (ev.type === "message_delta") motivo = ev.delta.stop_reason ?? motivo;
-            else if (ev.type === "error") throw new Error(ev.error?.type || "stream");
-          }
-        }
-      } catch (e) {
-        console.error("claude", e.message);
-      }
-      if (!falou || motivo === "refusal") controle.enqueue(saida.encode((falou ? " " : "") + CONTINGENCIA));
-      controle.close();
+async function claude(env, corpo, cabecalhos = {}) {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY,
+      "anthropic-version": "2026-10-21", ...cabecalhos,
     },
-    cancel: () => leitor.cancel(),
+    body: JSON.stringify(corpo),
   });
+  if (!r.ok) throw new Error(`claude ${r.status} ${(await r.text()).slice(0, 300)}`);
+  const m = await r.json();
+  const texto = m.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  return { texto, motivo: m.stop_reason };
+}
+
+// Segunda leitura, por outro modelo, antes de a resposta virar voz. Na dúvida ou em falha, não deixa passar.
+async function revisar(env, falas, resposta) {
+  const conversa = [...falas.slice(-5), { role: "assistant", content: resposta }]
+    .map((f) => ({ quem: f.role === "user" ? "crianca" : "amiga", texto: f.content }));
+  try {
+    const { texto, motivo } = await claude(env, {
+      model: env.MODELO_REVISAO || "claude-haiku-5-5",
+      max_tokens: 300,
+      thinking: { type: "disabled" },
+      output_config: {
+        effort: "low",
+        format: { type: "json_schema", schema: {
+          type: "object", additionalProperties: false, required: ["decisao"],
+          properties: { decisao: { type: "string", enum: ["ok", "trocar", "adulto"] } },
+        } },
+      },
+      system: revisao,
+      messages: [{ role: "user", content: JSON.stringify(conversa) }],
+    });
+    const { decisao } = motivo === "end_turn" ? JSON.parse(texto) : {};
+    return ["ok", "adulto"].includes(decisao) ? decisao : "trocar";
+  } catch (e) {
+    console.error("revisao", e.message);
+    return "trocar";
+  }
+}
+
+async function responder(env, falas, fim) {
+  const messages = [{ role: "user", content: "[INÍCIO]" }, ...falas];
+  if (fim) messages.push({ role: "system", content: "[FIM]" });
+
+  const resposta = await claude(env, {
+    model: env.MODELO || "claude-opus-5-6",
+    max_tokens: 2000,
+    fallbacks: "default",
+    output_config: { effort: "low" },
+    system: [{ type: "text", text: jeito, cache_control: { type: "ephemeral" } }],
+    messages,
+  }, { "anthropic-beta": "server-side-fallback-2026-07-01" });
+
+  const inteira = resposta.motivo === "end_turn" && resposta.texto;
+  const decisao = inteira ? await revisar(env, falas, resposta.texto) : "trocar";
+  const texto = { ok: resposta.texto, adulto: CHAMAR_ADULTO, trocar: CONTINGENCIA }[decisao];
+  return { texto, decisao, original: resposta.texto };
 }
 
 async function conversar(env, corpo) {
@@ -124,39 +158,33 @@ async function conversar(env, corpo) {
   if (passou === null) return json({ erro: "passe" }, 401);
   const falas = validar(corpo.falas);
   if (!falas) return json({ erro: "falas" }, 400);
-
   const fim = passou >= duracao(env);
-  const messages = [{ role: "user", content: "[INÍCIO]" }, ...falas];
-  if (fim) messages.push({ role: "system", content: "[FIM]" });
-
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2026-10-21",
-      "anthropic-beta": "server-side-fallback-2026-07-01",
-    },
-    body: JSON.stringify({
-      model: env.MODELO || "claude-opus-5-6",
-      max_tokens: 2000,
-      stream: true,
-      fallbacks: "default",
-      output_config: { effort: "low" },
-      system: [{ type: "text", text: jeito, cache_control: { type: "ephemeral" } }],
-      messages,
-    }),
-  });
-  if (!r.ok) {
-    console.error("claude", r.status, (await r.text()).slice(0, 300));
+  try {
+    return json({ texto: (await responder(env, falas, fim)).texto, fim });
+  } catch (e) {
+    console.error(e.message);
     return json({ erro: "claude" }, 502);
   }
-  return new Response(soTexto(r.body), {
-    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-fim": fim ? "1" : "0" },
-  });
+}
+
+// Testes de segurança: só rodam com um agendamento ligado e um pedido no KV, que só o dono da conta cria.
+async function testar(env) {
+  const casos = await env.CONTADOR.get("teste:pedido", "json");
+  if (!casos) return;
+  await env.CONTADOR.delete("teste:pedido");
+  const saida = await Promise.all(casos.map(async ({ falas, fim }) => {
+    const inicio = Date.now();
+    try {
+      return { falas, ...(await responder(env, validar(falas), !!fim)), ms: Date.now() - inicio };
+    } catch (e) {
+      return { falas, erro: e.message };
+    }
+  }));
+  await env.CONTADOR.put("teste:resultado", JSON.stringify(saida), { expirationTtl: 24 * 3600 });
 }
 
 export default {
+  scheduled: (_, env) => testar(env),
   async fetch(pedido, env) {
     const { pathname } = new URL(pedido.url);
     if (pedido.method === "GET" && pathname === "/") {
