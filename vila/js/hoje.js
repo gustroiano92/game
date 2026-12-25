@@ -225,7 +225,7 @@ const iconeHoje = dentro => `<rect x="10" y="12" width="60" height="60" rx="11" 
 
 // ---------- pacotes guardados no aparelho, para os dias sem novidade do servidor ----------
 const RESERVA = [
-  { dia: 'r-tartaruga', desenho: { nome: 'tartaruga', partes: [
+  { dia: 'r-tartaruga', sons: 'hoje/r-tartaruga', desenho: { nome: 'tartaruga', partes: [
     { nome: 'rabo', cor: 'verde', formas: ['caminho M 62 196 Q 30 196 22 214 Q 46 222 72 212 Z'] },
     { nome: 'patas', cor: 'verde', formas: ['elipse 96 226 24 28 0', 'elipse 188 226 24 28 0'] },
     { nome: 'cabeça', cor: 'verde', formas: ['circulo 236 138 42', 'caminho M 192 214 Q 206 176 206 156 L 252 172 Q 240 208 212 222 Z'] },
@@ -240,7 +240,7 @@ const RESERVA = [
       { fundo: 'noite', figuras: ['dia', 'coelho'], fala: 'De noite, os amigos olharam a lua e dormiram contentes.' }] },
     contar: { figura: 'flor', quantos: 3 }, pergunta: { fala: 'Quem ajudou a tartaruga?', certa: 'coelho', errada: 'peixe' },
     missao: { fala: 'Ande bem devagar até a porta, como uma tartaruga.', figura: 'dia' } },
-  { dia: 'r-robo', desenho: { nome: 'robô', partes: [
+  { dia: 'r-robo', sons: 'hoje/r-robo', desenho: { nome: 'robô', partes: [
     { nome: 'antena', cor: 'vermelho', formas: ['caminho M 143 36 L 157 36 L 157 70 L 143 70 Z', 'circulo 150 32 17'] },
     { nome: 'braços', cor: 'laranja', formas: ['caminho M 84 178 L 54 178 Q 38 178 38 196 L 38 232 L 64 232 L 64 206 L 84 206 Z', 'caminho M 216 178 L 246 178 Q 262 178 262 196 L 262 232 L 236 232 L 236 206 L 216 206 Z'] },
     { nome: 'pernas', cor: 'laranja', formas: ['caminho M 102 236 L 138 236 L 138 278 L 94 278 L 94 266 Q 94 256 102 256 Z', 'caminho M 162 236 L 198 236 L 198 256 Q 206 256 206 266 L 206 278 L 162 278 Z'] },
@@ -255,7 +255,7 @@ const RESERVA = [
       { fundo: 'quarto', figuras: ['dia', 'gato', 'bolinho'], fala: 'O gato chegou, e os dois lancharam juntos.' }] },
     contar: { figura: 'bolinho', quantos: 4 }, pergunta: { fala: 'O que o robô fez na cozinha?', certa: 'bolinho', errada: 'pizza' },
     missao: { fala: 'Ande com os braços durinhos e faça som de robô.', figura: 'dia' } },
-  { dia: 'r-baleia', desenho: { nome: 'baleia', partes: [
+  { dia: 'r-baleia', sons: 'hoje/r-baleia', desenho: { nome: 'baleia', partes: [
     { nome: 'água do esguicho', cor: 'azul', formas: ['caminho M 122 92 Q 116 60 90 58 Q 72 58 72 74 Q 60 46 88 38 Q 116 32 128 56 Q 140 32 168 38 Q 196 46 184 74 Q 184 58 166 58 Q 140 60 136 92 Z'] },
     { nome: 'cauda', cor: 'roxo', formas: ['caminho M 218 186 Q 246 176 246 134 Q 216 124 212 92 Q 246 88 256 114 Q 266 88 290 96 Q 290 126 268 136 Q 272 210 222 232 Z'] },
     { nome: 'corpo', cor: 'roxo', formas: ['caminho M 26 172 Q 28 92 128 92 Q 206 92 238 178 Q 246 252 140 256 Q 26 254 26 172 Z'] },

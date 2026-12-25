@@ -26,7 +26,8 @@ Nos enfeites, comece com `cheio` (pintado de escuro, para olhos e nariz), `branc
 - Título de até 5 palavras. Quatro cenas, com uma frase de 6 a 14 palavras cada uma.
 - Uma coisa acontece por cena: começo tranquilo, uma vontade ou um probleminha gostoso, a solução com ajuda ou uma ideia, e um final aconchegante que fecha a história.
 - O personagem principal é o desenho do dia. Se ele não é um bicho, pode ganhar vida.
-- Cada cena mostra um fundo da lista e de 1 a 3 figuras. `dia` é o desenho do dia. A frase só cita coisas que combinam com o que aparece; os personagens citados estão na cena. Não repita a mesma figura na cena.
+- Cada cena mostra um fundo da lista e de 1 a 3 figuras. `dia` é o desenho do dia. A frase só cita coisas que combinam com o que aparece; os personagens citados estão na cena. Não repita a mesma figura na cena. O fundo `noite` já tem lua e estrelas: não ponha a figura `lua` nele.
+- Varie de um dia para o outro: não comece com alguém acordando nem termine com todos dormindo à noite, a não ser que o assunto peça. Use lugares, amigos e finais diferentes.
 
 ## Contagem
 Uma `figura` da lista e `quantos`, de 1 a 5. Varie.

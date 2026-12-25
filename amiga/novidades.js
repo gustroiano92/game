@@ -14,6 +14,9 @@ const PRECO_ALTO = [5, 25, 0.5, 6.25]; // modelo fora da lista: conta por cima
 
 const ASSUNTOS = ["bicho da fazenda", "comidinha", "bicho do mar", "coisa que anda ou voa e leva gente", "bicho da floresta", "robô, máquina ou invenção divertida",
   "inseto ou bichinho do jardim", "brinquedo", "coisa do céu ou do espaço", "bicho de estimação", "instrumento de música", "fruta, planta ou flor", "bicho de lugar frio ou quente", "casa, castelo ou lugar gostoso", "roupa ou coisa de usar"];
+const AMIGOS = ["cao", "coelho", "borboleta", "gato", "urso", "peixe"];
+const COISAS = ["bolinho", "flor", "estrela", "bola", "pizza", "laco", "morango", "foguete", "pao", "sorvete", "maca"];
+const QUANTOS = [3, 5, 2, 4, 1, 3, 4, 2];
 export const CORES = ["vermelho", "laranja", "amarelo", "verde", "azul", "roxo", "rosa", "marrom"];
 export const FUNDOS = ["campo", "praia", "mar", "ceu", "noite", "quarto", "cozinha", "rua"];
 // figuras que o celular já sabe desenhar, com o nome falado
@@ -66,7 +69,7 @@ export function conferir(p) {
   });
   const cenas = quantas(p.historia?.cenas, 4, 4, "cenas").map((c) => ({
     fundo: FUNDOS.includes(c.fundo) ? c.fundo : falha("fundo"),
-    figuras: [...new Set(quantas(c.figuras, 1, 4, "figuras"))].filter((f) => f === "dia" || IDS.includes(f)).slice(0, 3),
+    figuras: [...new Set(quantas(c.figuras, 1, 4, "figuras"))].filter((f) => (f === "dia" || IDS.includes(f)) && !(f === "lua" && c.fundo === "noite")).slice(0, 3),
     fala: frase(c.fala, 10, 120, "cena"),
   }));
   if (cenas.some((c) => !c.figuras.length) || !cenas.some((c) => c.figuras.includes("dia"))) falha("figuras da história");
@@ -106,6 +109,23 @@ async function claude(env, dia, corpo, beta) {
   return { dados: JSON.parse(m.content.filter((b) => b.type === "text").map((b) => b.text).join("")), custo };
 }
 
+// o mesmo pacote com nomes no lugar dos códigos e sem as medidas do desenho
+export function paraRevisao(p) {
+  const nome = (f) => (f === "dia" ? p.desenho.nome : FIGURAS[f]);
+  return {
+    desenho: p.desenho.nome, partes_do_desenho: p.desenho.partes.map((x) => x.nome),
+    historia: { titulo: p.historia.titulo, cenas: p.historia.cenas.map((c) => ({ lugar: c.fundo, aparecem: c.figuras.map(nome), fala: c.fala })) },
+    pergunta: { fala: p.pergunta.fala, certa: nome(p.pergunta.certa), errada: nome(p.pergunta.errada) }, missao: p.missao.fala,
+  };
+}
+
+const vez = (lista, dia) => lista[Math.floor(Date.parse(dia) / 864e5) % lista.length];
+// amigo, objeto e contagem giram por aqui: sozinho, o modelo repete quase sempre o coelho, a bola e o número quatro
+export const pedido = (dia, assunto, repetidos) => `Assunto do dia: ${assunto}.
+Amigo que aparece na história: ${vez(AMIGOS, dia)}. Os outros bichos da lista ficam para outro dia.
+Objeto que pode aparecer: ${vez(COISAS, dia)}. Os outros objetos também ficam para outro dia.
+Contagem de hoje: ${vez(QUANTOS, dia)}.
+Desenhos que já saíram: ${repetidos.join(", ") || "nenhum"}.`;
 async function escrever(env, dia, assunto, repetidos) {
   const { dados, custo } = await claude(env, dia, {
     model: env.MODELO || "claude-opus-5-6",
@@ -113,18 +133,17 @@ async function escrever(env, dia, assunto, repetidos) {
     fallbacks: "default",
     output_config: { effort: env.NOVIDADES_ESFORCO || "medium", format: { type: "json_schema", schema: ESQUEMA } },
     system: instrucoes + "\n\n## Figuras da lista\n" + IDS.map((i) => `${i}: ${FIGURAS[i]}`).join("\n"),
-    messages: [{ role: "user", content: `Assunto do dia: ${assunto}.\nDesenhos que já saíram: ${repetidos.join(", ") || "nenhum"}.` }],
+    messages: [{ role: "user", content: pedido(dia, assunto, repetidos) }],
   }, "server-side-fallback-2026-07-01");
   const pacote = conferir(dados);
   if (repetidos.includes(pacote.desenho.nome)) falha("desenho repetido");
 
-  const lido = { ...pacote, desenho: { nome: pacote.desenho.nome, partes: pacote.desenho.partes.map((p) => p.nome) } };
   const r = await claude(env, dia, {
     model: env.MODELO_REVISAO || "claude-haiku-5-5",
     max_tokens: 4000,
     output_config: { effort: "medium", format: { type: "json_schema", schema: objeto({ motivo: texto, aprovado: { type: "boolean" } }) } },
     system: revisao,
-    messages: [{ role: "user", content: JSON.stringify(lido) }],
+    messages: [{ role: "user", content: JSON.stringify(paraRevisao(pacote)) }],
   });
   if (r.dados.aprovado !== true) throw new Error("revisão: " + String(r.dados.motivo).slice(0, 200));
   return { pacote, custo: custo + r.custo };
@@ -152,9 +171,8 @@ export const frases = (p) => [...p.historia.cenas.map((c, i) => (i ? "" : inicia
 
 // ---------- o trabalho do dia ----------
 export const diaDe = (d = new Date()) => d.toLocaleDateString("sv", { timeZone: "America/Sao_Paulo" });
-const assuntoDe = (dia) => ASSUNTOS[Math.floor(Date.parse(dia) / 864e5) % ASSUNTOS.length];
 
-export async function gerar(env, dia, { assunto = assuntoDe(dia), vezes = 2 } = {}) {
+export async function gerar(env, dia, { assunto = vez(ASSUNTOS, dia), vezes = 2 } = {}) {
   const teto = Number(env.NOVIDADES_TETO_USD) || 5;
   const repetidos = (await env.CONTADOR.get("nov:desenhos", "json")) || [];
   let erro;
