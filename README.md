@@ -65,4 +65,4 @@ A fonte Baloo 2 usa a licença SIL OFL (`fontes/LICENCA-Baloo2.txt`).
 
 ## Publicar uma versão nova
 
-Aumente o número do `?v=` nos arquivos do `index.html` e do `vila/index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial.
+Aumente o número do `?v=` nos arquivos do `index.html` e do `vila/index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial. No celular, o botão Atualizar versão fica na área dos adultos.

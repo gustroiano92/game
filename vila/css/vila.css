@@ -265,3 +265,4 @@ input{width:100%;min-height:54px;padding:4px 16px;border:3px solid #bba98f;borde
 .arquivo{display:grid;place-items:center}
 #arquivos{position:absolute;width:1px;height:1px;min-height:0;opacity:0;pointer-events:none}
 #painel label.arquivo:has(+ #arquivos:focus-visible){outline:4px solid #1c4fd6}
+#atualiza:disabled{opacity:.5}

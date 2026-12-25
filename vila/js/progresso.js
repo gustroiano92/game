@@ -2,6 +2,8 @@
 // Este arquivo é a ponte com os jogos: qualquer página do mesmo endereço pode carregá-lo
 // e chamar Vila.concluiu('id do lugar') quando a criança termina uma atividade.
 const Vila = (() => {
+  // o mesmo número do ?v= no index.html e de versao.txt
+  const VERSAO = new URL(document.currentScript.src).searchParams.get('v') || '';
   const CHAVE = 'vila';
   const MOEDAS = 5, ESTRELAS = 3, PRESENTE = 10;
   const novo = () => ({
@@ -62,7 +64,7 @@ const Vila = (() => {
 
   return {
     get e() { return e; },
-    ESTRELAS, carrega, salva, hoje, chaveDia, totalDe, estrelas, concluiu, resta,
+    VERSAO, ESTRELAS, carrega, salva, hoje, chaveDia, totalDe, estrelas, concluiu, resta,
     conta(sim) { naVila = sim; },
     // apaga o que a criança conquistou; ajustes, contatos e rotina ficam
     apaga() {

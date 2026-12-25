@@ -34,9 +34,9 @@ const Voz = (() => {
       }
     } catch (_) { /* sem banco, segue sem falas */ }
     try {
-      const lista = await (await fetch('falas/lista.json')).json();
+      const lista = await (await fetch('falas/lista.json?v=' + Vila.VERSAO)).json();
       await Promise.all(lista.map(async id => {
-        const r = await fetch(`falas/${id}.mp3`);
+        const r = await fetch(`falas/${id}.mp3?v=${Vila.VERSAO}`);
         if (r.ok) doSite.set(id, await r.arrayBuffer());
       }));
     } catch (_) { /* sem internet, ficam as do aparelho */ }
@@ -47,7 +47,7 @@ const Voz = (() => {
   }
   // busca na hora uma fala que não está em lista.json; diz se ela existe
   function traz(id) {
-    if (!chegando.has(id)) chegando.set(id, fetch(`falas/${id}.mp3`).then(async r => {
+    if (!chegando.has(id)) chegando.set(id, fetch(`falas/${id}.mp3?v=${Vila.VERSAO}`).then(async r => {
       if (!r.ok) return false; // não existe: não pergunta de novo
       doSite.set(id, await r.arrayBuffer()); return true;
     }).catch(() => { chegando.delete(id); return false; }));

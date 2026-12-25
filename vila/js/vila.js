@@ -179,6 +179,23 @@ function mexeListas(b) {
   if (b.id === 'novoContato' || d.tiracontato) mostraContatos(); else mostraEditorRotina();
   return true;
 }
+// busca a versão nova e recarrega; o progresso fica no aparelho e não é tocado
+async function atualizaVersao(b) {
+  const diz = t => { $('versao').textContent = t; };
+  b.disabled = true; diz('Procurando versão nova...');
+  try {
+    const r = await fetch('../versao.txt?' + Date.now(), { cache: 'no-store' }), nova = (await r.text()).trim();
+    if (!r.ok || !/^\d+$/.test(nova)) throw new Error('versao');
+    if (nova === Vila.VERSAO) diz(`Você já tem a versão mais nova, a ${nova}.`);
+    else {
+      // troca as páginas guardadas pelo Safari; os outros arquivos mudam de endereço a cada versão
+      const [pagina] = await Promise.all([location.pathname, '../', '../?vila'].map(u => fetch(u, { cache: 'reload' })));
+      if (pagina.ok && (await pagina.text()).includes(`?v=${nova}"`)) return location.replace(location.pathname);
+      diz(`A versão ${nova} ainda está chegando. Tente de novo em alguns minutos.`);
+    }
+  } catch (_) { diz('Não deu para procurar. Confira a internet e tente de novo.'); }
+  b.disabled = false;
+}
 const chave = (id, nome, ligado) => `<button type="button" class="chave" role="switch" aria-checked="${!!ligado}" data-chave="${id}"><span>${nome}</span><i></i></button>`;
 function mostraPainel() {
   const e = Vila.e, h = Vila.hoje();
@@ -197,6 +214,7 @@ function mostraPainel() {
     const quais = LUGARES.filter(l => dia.feitos[l.id]).map(l => `${l.nome} ${dia.feitos[l.id]}×`).join(', ');
     return `<li><b>${k === Vila.chaveDia() ? 'Hoje' : new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</b><span>${Math.round(dia.seg / 60)} min, ${n === 1 ? '1 atividade' : n + ' atividades'}${quais ? `<small>${quais}</small>` : ''}</span></li>`;
   }).join('');
+  $('versao').textContent = `Versão ${Vila.VERSAO}. Atualizar não apaga nada do que está neste aparelho.`;
   $('apaga').textContent = 'Apagar todo o progresso'; delete $('apaga').dataset.certeza;
 }
 
@@ -231,6 +249,7 @@ $('painel').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.closest('#frases')) return mexeFrase(b);
   if (mexeListas(b)) return;
+  if (b.id === 'atualiza') return atualizaVersao(b);
   const e = Vila.e, k = b.dataset.chave;
   if (k) {
     if (k.startsWith('l-')) { const id = k.slice(2); if (e.escondidos[id]) delete e.escondidos[id]; else e.escondidos[id] = true; }
