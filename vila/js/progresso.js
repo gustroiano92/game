@@ -15,6 +15,7 @@ const Vila = (() => {
     itens: {},               // enfeite comprado: true na vila, false guardado
     ceu: 'dia', ceus: { dia: true },
     adesivos: { tem: {}, inicio: [], bloqueio: [] }, // colados: { id, x, y, g (graus), t (escala) }
+    comidas: [],             // comidas que a criança criou: { id, nome, foto }; o que comeu fica em dias[...].comi
     liz: { codigo: '', acabou: '' }, // código da família e dia em que as conversas acabaram
     limite: 0,               // minutos por dia; 0 é livre
     dias: {},                // 'aaaa-mm-dd': { seg, extra, feitos: { lugar: vezes } }
