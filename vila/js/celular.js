@@ -57,10 +57,10 @@ $('bloqueia').addEventListener('click', bloqueia);
 let saiu = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) saiu = Date.now();
-  else { mostraRelogios(); if (Date.now() - saiu > 60000 && !$('inicio').hidden) bloqueia(); }
+  else { mostraRelogios(); if (Date.now() - saiu > 60000 && !$('inicio').hidden && $('cola').hidden) bloqueia(); }
 });
 setInterval(mostraRelogios, 5000);
 // a volta do Mercado cai direto na vila
 aplicaGosto();
-if (Versao.acabouDeAtualizar() && !Vila.e.escondidos.ajustes) abreNoPalco({ ...APPS.find(a => a.id === 'ajustes'), abre: c => abreAjustes(c, 'atualizar') }, 'inicio');
+if (Versao.acabouDeAtualizar() && !Vila.e.escondidos.ajustes) abreAjustesEm('atualizar', true);
 else mostra(new URLSearchParams(location.search).has('vila') ? 'vila' : 'bloqueio');

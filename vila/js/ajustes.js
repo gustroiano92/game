@@ -8,7 +8,7 @@ const RELOGIOS = { numeros: ['Números'], ponteiros: ['Ponteiros'] };
 const BRILHOS = { baixo: ['Baixo', .45], medio: ['Médio', .22], alto: ['Alto', 0] };
 const VOLUMES = { 0: ['Mudo'], 1: ['Baixo'], 2: ['Médio'], 3: ['Alto'] };
 // o que aparece depois de atualizar; só a versão atual precisa estar aqui
-const NOVIDADES = [['relogio', 'O relógio fala'], ['ajustes', 'Novos Ajustes']];
+const NOVIDADES = [['relogio', 'O relógio fala'], ['ajustes', 'Novos Ajustes'], ['adesivos', 'Adesivos']];
 
 // se uma opção sair do código um dia, vale a do começo
 const opcao = (lista, k) => lista[Vila.e.gosto[k]] || lista[Vila.GOSTO[k]];
@@ -27,17 +27,19 @@ function appsEmOrdem() {
   return new Set(l).size === APPS.length && l.length === APPS.length ? l : APPS;
 }
 const NA_BARRA = 4;
+const abreAjustesEm = (pagina, atualizou) => abreNoPalco({ ...APPS.find(a => a.id === 'ajustes'), abre: c => abreAjustes(c, pagina, atualizou) }, 'inicio');
 const relogioPonteiros = d => {
   const p = (g, t) => `M50 50L${50 + Math.sin(g * Math.PI / 180) * t} ${50 - Math.cos(g * Math.PI / 180) * t}`;
   return `<svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#fff" stroke="#55619f" stroke-width="8"/>${[0, 90, 180, 270].map(g => `<path d="M50 13v5" transform="rotate(${g} 50 50)" stroke="#33251f" stroke-width="4"/>`).join('')}<path d="${p(d.getHours() % 12 * 30 + d.getMinutes() / 2, 20)}" stroke="#d2595c" stroke-width="7"/><path d="${p(d.getMinutes() * 6, 30)}" stroke="#4b6fd6" stroke-width="5"/></svg>`;
 };
 const desenhoHora = d => opcao(RELOGIOS, 'relogio') === RELOGIOS.ponteiros ? relogioPonteiros(d) : hora(d);
 
-function abreAjustes({ area, titulo, volta }, pagina) {
+function abreAjustes({ area, titulo, volta }, pagina, atualizou) {
   const g = () => Vila.e.gosto;
   let pega = -1, ocupado = false;
   const DES = {
     papel: ICONES.papeis,
+    adesivos: ICONES.adesivos,
     cores: '<path d="M40 10c18 0 31 12 31 27 0 11-9 14-17 14-7 0-9 5-6 10 3 6-1 10-8 10C22 71 9 58 9 40s13-30 31-30Z" fill="#fff1dc" stroke="#bba98f" stroke-width="3"/><circle cx="25" cy="34" r="6" fill="#e0555a"/><circle cx="38" cy="23" r="6" fill="#ffc62e"/><circle cx="54" cy="29" r="6" fill="#4aa35a"/><circle cx="23" cy="50" r="6" fill="#3f8fe0"/>',
     icones: '<rect x="10" y="10" width="27" height="27" rx="7" fill="#93a2e6"/><circle cx="57" cy="23" r="14" fill="#ef9148"/><path d="M10 57a14 14 0 0 1 14-14h13v13a14 14 0 0 1-14 14A13 13 0 0 1 10 57Z" fill="#6fb35e"/><rect x="43" y="43" width="27" height="27" rx="7" fill="#d2595c"/>',
     ordem: '<rect x="8" y="26" width="26" height="28" rx="7" fill="#ef9148"/><rect x="46" y="26" width="26" height="28" rx="7" fill="#4b8fd6"/><path d="M22 18q18-13 36 0m0 0-9 1m9-1-2-8M58 62q-18 13-36 0m0 0 9-1m-9 1 2 8" stroke="#33251f" stroke-width="4" stroke-linecap="round"/>',
@@ -47,7 +49,7 @@ function abreAjustes({ area, titulo, volta }, pagina) {
     atualizar: '<path d="M14 44a27 27 0 0 0 49 10M66 36a27 27 0 0 0-49-10" stroke="#2f7d50" stroke-width="8" stroke-linecap="round"/><path d="M12 12l3 18 17-6ZM68 68l-3-18-17 6Z" fill="#2f7d50"/>',
     volta: '<path d="M22 28h26a17 17 0 0 1 0 34H26" stroke="#6d5d4b" stroke-width="8" stroke-linecap="round"/><path d="M30 12 12 28l18 16Z" fill="#6d5d4b"/>'
   };
-  const PAGINAS = { papel: 'Papel de parede', cores: 'Cores', icones: 'Ícones', ordem: 'Trocar de lugar', sons: 'Sons', relogio: 'Relógio', brilho: 'Brilho', atualizar: 'Atualizar', volta: 'Voltar como era' };
+  const PAGINAS = { papel: 'Papel de parede', adesivos: 'Adesivos', cores: 'Cores', icones: 'Ícones', ordem: 'Trocar de lugar', sons: 'Sons', relogio: 'Relógio', brilho: 'Brilho', atualizar: 'Atualizar', volta: 'Voltar como era' };
   const des = d => `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">${d}</svg>`;
 
   // miniatura do celular; em "Trocar de lugar" ela vira a própria tela de mexer
@@ -62,6 +64,7 @@ function abreAjustes({ area, titulo, volta }, pagina) {
   const barras = n => `<span class="barras">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
   const CORPO = {
     papel: () => `${mini()}<div class="saldo"></div><div id="listaPapeis" class="itens"></div>`,
+    adesivos: () => `<p class="dica">Onde você quer colar?</p><div class="escolhas"><button type="button" data-cola="inicio">${des(ICONES.papeis)}<b>Tela de início</b></button><button type="button" data-cola="bloqueio">${des(ICONES.adultos)}<b>Tela de bloqueio</b></button></div><p class="dica">Nas suas fotos também dá! Abra uma em Fotos.</p>`,
     cores: () => `${mini()}<button type="button" class="botao" tabindex="-1">Botão</button>${escolha('cor', CORES, (v, c) => `<span class="bola" style="background:${c[1]}"></span>`)}`,
     icones: () => `${mini()}<h2>Forma</h2>${escolha('forma', FORMAS, (v, f) => `<span class="bola" style="border-radius:${f[1]}"></span>`)}<h2>Tamanho</h2>${escolha('tamanho', TAMANHOS, (v, t) => `<span class="bola" style="transform:scale(${t[1] * .85});border-radius:26%"></span>`)}`,
     ordem: () => `<p class="dica">${pega < 0 ? 'Toque em um app.' : 'Agora toque no outro.'}</p>${mini(true)}`,
@@ -69,7 +72,7 @@ function abreAjustes({ area, titulo, volta }, pagina) {
     relogio: () => `${mini()}${escolha('relogio', RELOGIOS, v => v === 'numeros' ? '<span class="doze">3:00</span>' : relogioPonteiros(new Date(2000, 0, 1, 3)))}`,
     brilho: () => `${mini()}${escolha('brilho', BRILHOS, v => barras(['baixo', 'medio', 'alto'].indexOf(v) + 1))}`,
     atualizar: () => `<div class="atualiza"><div class="anel">${des(DES.atualizar)}</div><p class="dica" role="status">Versão ${Vila.VERSAO}</p><ul></ul><button type="button" class="botao" data-a="procura">Atualizar</button></div>`,
-    volta: () => `${mini()}<p class="dica">As cores, os ícones, os sons e o papel de parede voltam como eram no começo.</p><button type="button" class="botao" data-a="zera">Voltar como era</button>`
+    volta: () => `${mini()}<p class="dica">As cores, os ícones, os sons e o papel de parede voltam como eram no começo. Seus adesivos ficam.</p><button type="button" class="botao" data-a="zera">Voltar como era</button>`
   };
   function desenha() {
     const y = area.scrollTop;
@@ -103,8 +106,9 @@ function abreAjustes({ area, titulo, volta }, pagina) {
   }
   area.onclick = ev => {
     const b = ev.target.closest('button'); if (!b || ocupado) return;
-    const { p, k, v, a, troca } = b.dataset;
-    if (p) { SOM.toca(); vai(p); }
+    const { p, k, v, a, troca, cola } = b.dataset;
+    if (cola) { SOM.toca(); colaNaTela(cola); }
+    else if (p) { SOM.toca(); vai(p); }
     else if (k) {
       g()[k] = k === 'volume' ? +v : v; Vila.salva(); aplicaGosto(); SOM.toca(); desenha();
       area.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus({ preventScroll: true });
@@ -124,7 +128,7 @@ function abreAjustes({ area, titulo, volta }, pagina) {
   };
   desenha();
   // acabou de atualizar: mostra o que chegou
-  if (pagina === 'atualizar') {
+  if (atualizou) {
     novidades(`Atualizado! Versão ${Vila.VERSAO}`);
     area.querySelector('ul').innerHTML = NOVIDADES.map(([i, t]) => `<li>${des(ICONES[i])}<b>${t}</b></li>`).join('');
     area.querySelector('[data-a=procura]').textContent = 'Procurar de novo';

@@ -94,11 +94,11 @@ function fechaPalco() {
 const TELAS = ['bloqueio', 'inicio', 'vila', 'palco', 'loja', 'adultos'];
 function mostra(tela) {
   for (const t of TELAS) $(t).hidden = t !== tela;
-  $('papel').hidden = tela !== 'bloqueio' && tela !== 'inicio';
+  $('papel').hidden = $('camada').hidden = tela !== 'bloqueio' && tela !== 'inicio';
   Vila.conta(tela === 'vila' || tela === 'loja' || (tela === 'palco' && origem === 'vila'));
   if (tela !== 'vila') document.body.classList.remove('dormindo');
   if (tela === 'vila') mostraVila();
-  if (tela === 'inicio' || tela === 'bloqueio') mostraInicio();
+  if (tela === 'inicio' || tela === 'bloqueio') { mostraInicio(); mostraAdesivos(tela); }
 }
 
 // ---------- lojinha de enfeites ----------

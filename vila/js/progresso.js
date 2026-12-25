@@ -14,6 +14,7 @@ const Vila = (() => {
     escondidos: {},          // lugares que o adulto fechou
     itens: {},               // enfeite comprado: true na vila, false guardado
     ceu: 'dia', ceus: { dia: true },
+    adesivos: { tem: {}, inicio: [], bloqueio: [] }, // colados: { id, x, y, g (graus), t (escala) }
     limite: 0,               // minutos por dia; 0 é livre
     dias: {},                // 'aaaa-mm-dd': { seg, extra, feitos: { lugar: vezes } }
     niveis: {}, pintura: {},
@@ -27,7 +28,7 @@ const Vila = (() => {
   function carrega() {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (s && typeof s === 'object') e = { ...novo(), ...s, gosto: { ...GOSTO, ...s.gosto } };
+      if (s && typeof s === 'object') e = { ...novo(), ...s, gosto: { ...GOSTO, ...s.gosto }, adesivos: { ...novo().adesivos, ...s.adesivos } };
     } catch (_) { /* sem armazenamento, vale só enquanto a página está aberta */ }
   }
   function salva() { try { localStorage.setItem(CHAVE, JSON.stringify(e)); } catch (_) {} }

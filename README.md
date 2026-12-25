@@ -29,6 +29,7 @@ Em `vila/` fica a tela inicial: um celular de brinquedo, com tela de bloqueio, r
 - Contatos, rotina, fotos e falas gravadas ficam só no aparelho. Quem faz a ligação é o iPhone (`tel:` e `facetime:`).
 
 - Ajustes é o app de configurações da criança: papel de parede, cores, ícones, ordem dos apps, sons, relógio, brilho e atualização (`vila/js/ajustes.js`). Ao publicar uma versão, troque também `NOVIDADES`, que ela vê depois de atualizar.
+- Adesivos: a criança cola, arrasta, gira e aumenta nas telas de início e de bloqueio (em Ajustes) e nas fotos (em Fotos, que guarda uma cópia). Para criar um, acrescente um item em `ADESIVOS`, em `vila/js/adesivos.js`; preço 0 já vem livre.
 - Hora falada: tocar em qualquer relógio diz a hora, e o desenho acompanha a fala (`vila/js/hora.js`, áudios em `vila/falas/horas/`). O celular mostra 12 horas, para o número ser igual ao que a voz diz.
 
 ### Vila

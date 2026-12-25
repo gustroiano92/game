@@ -62,27 +62,41 @@ function abreCamera({ area }) {
 }
 
 function abreFotos({ area }) {
-  let ids = [], vivo = true; const urls = new Map();
+  let ids = [], vivo = true, fechaEditor = null; const urls = new Map();
   const url = async id => {
     if (!urls.has(id)) urls.set(id, URL.createObjectURL(new Blob([await Banco.le('fotos', id)], { type: 'image/jpeg' })));
     return urls.get(id);
   };
-  async function grade() {
+  async function grade(abreNova) {
     try { ids = (await Banco.ids('fotos')).reverse(); } catch (_) { ids = []; }
     if (!vivo) return;
+    if (abreNova && ids.length) return foto(0);
     area.innerHTML = ids.length ? `<div class="grade">${ids.map((id, i) => `<button type="button" data-i="${i}" aria-label="Foto ${i + 1}"></button>`).join('')}</div>`
       : '<p class="vazio">Ainda não tem fotos. Tire uma na Câmera!</p>';
     for (const b of area.querySelectorAll('[data-i]')) { const u = await url(ids[b.dataset.i]); if (!vivo) return; b.innerHTML = `<img src="${u}" alt="">`; }
   }
   async function foto(i) {
     const u = await url(ids[i]); if (!vivo) return;
-    area.innerHTML = `<div class="foto"><img src="${u}" alt="Foto ${i + 1}"></div><div class="botoesFoto"><button type="button" class="botao claro" data-a="grade">Todas</button><button type="button" class="botao" data-a="apaga" data-id="${i}">Apagar</button></div>`;
+    area.innerHTML = `<div class="foto"><img src="${u}" alt="Foto ${i + 1}"></div><div class="botoesFoto"><button type="button" class="botao claro" data-a="grade">Todas</button><button type="button" class="botao claro" data-a="enfeita">Adesivos</button><button type="button" class="botao" data-a="apaga" data-id="${i}">Apagar</button></div>`;
+  }
+  function enfeita() {
+    const img = area.querySelector('.foto img'), lista = [], camada = document.createElement('div');
+    camada.className = 'camada naFoto'; document.body.append(camada);
+    const caixa = () => { const c = img.getBoundingClientRect(); camada.style.cssText = `left:${c.left}px;top:${c.top}px;width:${c.width}px;height:${c.height}px`; return c; };
+    area.querySelector('.botoesFoto').style.visibility = 'hidden';
+    const fecha = editaAdesivos({ lista, caixa, camada, pronto: async () => {
+      fechaEditor = null; camada.remove();
+      try { if (lista.length) await fotoComAdesivos(img, lista); } catch (_) { /* sem espaço: a foto original continua lá */ }
+      if (vivo) lista.length ? await grade(true) : area.querySelector('.botoesFoto').style.visibility = '';
+    } });
+    fechaEditor = () => { fecha(); camada.remove(); };
   }
   area.onclick = async ev => {
     const b = ev.target.closest('button'); if (!b) return;
     SOM.toca();
     if (b.dataset.i) foto(+b.dataset.i);
     else if (b.dataset.a === 'grade') grade();
+    else if (b.dataset.a === 'enfeita') enfeita();
     else if (b.dataset.certeza) {
       const id = ids[b.dataset.id];
       try { await Banco.tira('fotos', id); if (urls.has(id)) URL.revokeObjectURL(urls.get(id)); urls.delete(id); } catch (_) {}
@@ -90,5 +104,5 @@ function abreFotos({ area }) {
     } else { b.dataset.certeza = 1; b.textContent = 'Apagar mesmo?'; }
   };
   grade();
-  return () => { vivo = false; urls.forEach(u => URL.revokeObjectURL(u)); };
+  return () => { vivo = false; if (fechaEditor) fechaEditor(); urls.forEach(u => URL.revokeObjectURL(u)); };
 }
