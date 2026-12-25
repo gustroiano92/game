@@ -186,10 +186,23 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.05;font-weight:800}
 .item b{position:absolute;left:50%;top:-15px;translate:-50% 0;padding:0 5px;border-radius:6px;background:#ffd21f;color:#2b1408;font-size:12px;line-height:16px;white-space:nowrap}
 .umitem{display:none}.so-furto [data-fu*="umitem"] .umitem{display:inline}
 /* Kethelyn guarda o celular para atender; humores da Vitoria */
-.atende .fone,.atende .msg{display:none}.atende .olhos circle{transform:translateY(-6px)}.passa .maos{animation:atende .45s ease-in-out infinite alternate}
+.passa .maos{animation:atende .45s ease-in-out infinite alternate}
 @keyframes atende{from{transform:translate(-5px,0)}to{transform:translate(6px,-5px)}}
 .humor{display:none}#vit[data-humor=emburrada] .emburrada,#vit[data-humor=entediada] .entediada,#vit[data-humor=impaciente] .impaciente,#vit[data-humor=irritada] .irritada,#vit[data-humor=cansada] .cansada{display:inline}
 #vit[data-humor=impaciente] .olhos circle{transform:translateX(3px)}
 .bl.roubo{width:54px;height:54px;margin:-54px 0 0 -27px;background:#e8112d!important;z-index:6}.bl.roubo svg{width:34px;height:31px}.bl.roubo div{background:#fff;animation:none}
 .bl.roubo::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top-color:#e8112d;border-bottom:0}
 .item.roubo{z-index:6;filter:drop-shadow(0 0 2px #e8112d) drop-shadow(0 0 3px #e8112d) drop-shadow(0 0 1px #e8112d)}
+#kat .soltos,#kat .limpa,#kat .notas,#kat .seria,#kat .alegre,#kat .normal{display:none}
+#kat[data-cara=normal] .normal,#kat[data-cara=seria] .seria,#kat[data-cara=alegre] .alegre{display:inline}
+#kat:not([data-faz=celular]) .fone,#kat:not([data-faz=celular]) .msg{display:none}#kat:not([data-faz=celular]) .olhos circle{transform:translateY(-6px)}
+#kat:is([data-faz=seria],[data-faz=danca],[data-faz=limpa]) .maos{display:none}
+#kat:is([data-faz=seria],[data-faz=danca]) .soltos,#kat[data-faz=limpa] .limpa,#kat[data-faz=danca] .notas{display:inline}
+#kat .ke{transform-origin:97px 168px}#kat .kd{transform-origin:144px 168px}
+#kat[data-faz=danca] svg{transform-origin:50% 95%;animation:ginga .42s ease-in-out infinite alternate}
+#kat[data-faz=danca] .ke{animation:dancaE .42s ease-in-out infinite alternate}#kat[data-faz=danca] .kd{animation:dancaD .42s ease-in-out infinite alternate}
+#kat[data-faz=limpa] .limpa .kd{animation:espana .3s ease-in-out infinite alternate}#kat .notas g{animation:ginga .5s ease-in-out infinite alternate}
+@keyframes ginga{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-8px)}}
+@keyframes dancaE{from{transform:rotate(150deg)}to{transform:rotate(70deg)}}@keyframes dancaD{from{transform:rotate(-70deg)}to{transform:rotate(-150deg)}}
+@keyframes espana{from{transform:rotate(-12deg)}to{transform:rotate(22deg)}}
+.calmo #kat[data-faz=danca] .ke{transform:rotate(130deg)}.calmo #kat[data-faz=danca] .kd{transform:rotate(-130deg)}
