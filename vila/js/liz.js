@@ -5,18 +5,18 @@ const LIZ = {
   SERVIDOR: '/liz',
   ENDERECOS: ['celular.mixdavila.com.br', 'localhost'], // só nestes existe /liz; nos outros a Liz não aparece
   VOZ: /^pt-BR-Leticia/,
-  PAUSA: 1500,    // silêncio, em ms, que encerra uma fala: folga para quem pensa devagar
+  PAUSA: 2000,    // silêncio, em ms, que encerra uma fala: folga para quem pensa devagar
   ESPERA: 25000,  // depois disso, o servidor não vem mais
   GANHO: 1.6,     // o iPhone abaixa o som enquanto o microfone está ligado
-  ABERTURA: 'Oi! Eu sou a Liz. Eu sou uma inteligência artificial, um programa de computador. Quer falar de bichos ou de cores?',
-  DESPEDIDA: 'Nossa conversa acabou por agora. Que tal brincar um pouco fora da tela? Tchau, tchau!',
+  ABERTURA: 'Oi! Eu sou a Liz, um robozinho que conversa. Bichos ou cores?',
+  DESPEDIDA: 'Acabou por agora. Que tal brincar fora da tela? Tchau!',
   ACABOU: 'As conversas de hoje acabaram. Amanhã tem mais.',
   SDK: 'https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js',
   SELO: 'sha384-YG0CfpDhvvBF6YvDNHgeAPtRBdnkEnbLtXyPhAfT+dB7uCoCZgcIruOnhmQhJQqv'
 };
 const temLiz = LIZ.ENDERECOS.includes(location.hostname);
 const lizPronta = () => temLiz && !!Vila.e.liz.codigo;
-const rostoLiz = '<svg class="rostoLiz" viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#f6c65b"/><ellipse cx="33" cy="43" rx="5" ry="7" fill="#33251f"/><ellipse cx="67" cy="43" rx="5" ry="7" fill="#33251f"/><path class="boca" d="M31 60q19 20 38 0Z" stroke="#33251f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const rostoLiz = '<svg class="rostoLiz" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M50 22V11" stroke="#7a5a1e" stroke-width="5" stroke-linecap="round"/><circle class="luz" cx="50" cy="9" r="7" fill="#e2806a"/><path d="M8 48v18M92 48v18" stroke="#7a5a1e" stroke-width="8" stroke-linecap="round"/><rect class="cabeca" x="12" y="21" width="76" height="72" rx="22" fill="#f6c65b"/><rect x="21" y="33" width="58" height="47" rx="15" fill="#fff8e4"/><rect x="33" y="43" width="9" height="13" rx="4.500" fill="#33251f"/><rect x="58" y="43" width="9" height="13" rx="4.500" fill="#33251f"/><path class="boca" d="M37 64q13 12 26 0Z" stroke="#33251f" stroke-width="4" stroke-linejoin="round"/></svg>';
 
 let chegaSdk = null;
 function trazSdk() {
@@ -37,7 +37,7 @@ function abreLiz({ area }) {
 
   // ---------- telas ----------
   function comeco() {
-    area.innerHTML = `<div class="liz">${rostoLiz}<p>A Liz é uma inteligência artificial, um programa de computador.</p><button type="button" class="botao" data-a="comeca">Conversar</button></div>`;
+    area.innerHTML = `<div class="liz">${rostoLiz}<button type="button" class="botao" data-a="comeca">Conversar</button><p class="aviso">A Liz é uma inteligência artificial, não uma pessoa.</p></div>`;
   }
   function telaConversa() {
     area.innerHTML = `<div class="liz" data-estado="abrindo">${rostoLiz}<b role="status">Só um pouquinho</b><p class="fala"></p><button type="button" class="botao" data-a="para">Parar</button></div>`;
