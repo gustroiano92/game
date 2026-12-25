@@ -1,6 +1,4 @@
 // Relógio com ponteiros e um tempo de espera que se vê diminuir.
-const hora = d => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-const parteDoDia = h => h < 5 ? 'Madrugada' : h < 12 ? 'Manhã' : h < 18 ? 'Tarde' : 'Noite';
 const Espera = {
   fim: 0, total: 0,
   comeca(min) { this.total = min * 60000; this.fim = Date.now() + this.total; },
@@ -19,14 +17,15 @@ function abreRelogio({ area }) {
         <path d="M100 100L${ponta(h % 12 * 30 + m / 2, 38)}" stroke="#d2595c" stroke-width="9"/><path d="M100 100L${ponta(m * 6, 56)}" stroke="#55619f" stroke-width="6"/><circle cx="100" cy="100" r="6" fill="#33251f"/>`;
     area.querySelector('.mostrador').innerHTML = `<svg viewBox="0 0 200 200" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="100" cy="100" r="97" fill="#55619f"/>${mostrador}</svg>`;
     area.querySelector('.digital').textContent = !r ? hora(d) : r > 60000 ? `Faltam ${Math.ceil(r / 60000)} minutos` : 'Falta 1 minuto';
-    area.querySelector('.parte').textContent = r ? 'Quando o vermelho acabar, a espera acabou.' : parteDoDia(h);
+    area.querySelector('.parte').textContent = r ? 'Quando o vermelho acabar, a espera acabou.' : 'Toque no relógio para ouvir';
     area.querySelector('.cancela').hidden = !r; area.querySelector('.espera').hidden = !!r;
   }
-  area.innerHTML = `<div class="mostrador"></div><p class="digital"></p><p class="parte"></p>
+  area.innerHTML = `<button type="button" class="mostrador" aria-label="Ouvir a hora"></button><p class="digital"></p><p class="parte"></p>
     <div class="espera"><b>Esperar</b><div>${[1, 3, 5, 10].map(m => `<button type="button" data-m="${m}">${m} min</button>`).join('')}</div></div>
     <button type="button" class="botao claro cancela" hidden>Parar a espera</button>`;
   area.onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
+    if (b.matches('.mostrador')) { if (!Espera.resta()) falaHora(); return; }
     SOM.toca();
     if (b.dataset.m) Espera.comeca(+b.dataset.m); else Espera.fim = 0;
     desenha();

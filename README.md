@@ -24,9 +24,14 @@ Liga e desliga por uma chave na tela inicial. São os mesmos dois modos, para cr
 
 Em `vila/` fica a tela inicial: um celular de brinquedo, com tela de bloqueio, relógio, grade de apps e barra embaixo.
 
-- Apps: Vila, Rotina, Relógio (com espera que se vê diminuir), Contas, Papéis, Ligar, Câmera, Fotos e Música. Cada um é um item de `vila/js/apps.js`, com o desenho em `ICONES`, e abre no mesmo palco, com o mesmo botão de voltar.
+- Apps: Vila, Rotina, Relógio (com espera que se vê diminuir), Contas, Ajustes, Ligar, Câmera, Fotos e Música. Cada um é um item de `vila/js/apps.js`, com o desenho em `ICONES`, e abre no mesmo palco, com o mesmo botão de voltar.
 - Adultos: segure o cadeado e responda à conta. Lá ficam contatos, rotina, apps abertos, tempo de vila por dia, recompensas, sons, falas e o resumo dos últimos dias.
 - Contatos, rotina, fotos e falas gravadas ficam só no aparelho. Quem faz a ligação é o iPhone (`tel:` e `facetime:`).
+
+- Ajustes é o app de configurações da criança: papel de parede, cores, ícones, ordem dos apps, sons, relógio, brilho e atualização (`vila/js/ajustes.js`). Ao publicar uma versão, troque também `NOVIDADES`, que ela vê depois de atualizar.
+- Aparelho mínimo: iOS 15.8, tela de 375x667 (iPhone 6s). O Safari dele não tem `cqw`, `cqh` nem `@container`: use `--l1` e `--a1` (1% da largura e da altura da área), medidos em `vila/js/celular.js`. A galeria mostra miniaturas e abre uma foto inteira por vez, por causa da memória.
+- Adesivos: a criança cola, arrasta, gira e aumenta nas telas de início e de bloqueio (em Ajustes) e nas fotos (em Fotos, que guarda uma cópia). Para criar um, acrescente um item em `ADESIVOS`, em `vila/js/adesivos.js`; preço 0 já vem livre.
+- Hora falada: tocar em qualquer relógio diz a hora, e o desenho acompanha a fala (`vila/js/hora.js`, áudios em `vila/falas/horas/`). O celular mostra 12 horas, para o número ser igual ao que a voz diz.
 
 ### Vila
 
@@ -63,4 +68,4 @@ A fonte Baloo 2 usa a licença SIL OFL (`fontes/LICENCA-Baloo2.txt`).
 
 ## Publicar uma versão nova
 
-Aumente o número do `?v=` nos arquivos do `index.html` e do `vila/index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial.
+Aumente o número do `?v=` nos arquivos do `index.html` e do `vila/index.html` e coloque o mesmo número em `versao.txt`. Quem estiver com o jogo aberto recebe a versão nova sozinho, ao passar pela tela inicial. No celular, o botão de atualizar fica em Ajustes e na área dos adultos.

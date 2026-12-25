@@ -1,8 +1,8 @@
 // Guarda no aparelho o que é grande demais para o progresso: falas e fotos (IndexedDB).
 const Banco = (() => {
   const abre = () => new Promise((ok, erro) => {
-    const r = indexedDB.open('vila', 1);
-    r.onupgradeneeded = () => { r.result.createObjectStore('falas'); r.result.createObjectStore('fotos'); };
+    const r = indexedDB.open('vila', 2);
+    r.onupgradeneeded = () => { for (const l of ['falas', 'fotos', 'minis']) if (!r.result.objectStoreNames.contains(l)) r.result.createObjectStore(l); };
     r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
   });
   async function usa(loja, modo, faz) {

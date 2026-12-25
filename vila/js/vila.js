@@ -5,7 +5,6 @@ const moedas = n => n === 1 ? '1 moeda' : n + ' moedas';
 const MOEDA = '<svg class="moeda" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#e09b00"/><circle cx="15" cy="14" r="12.500" fill="#ffd34d"/><path d="m15 6 2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8Z" fill="#e09b00"/></svg>';
 const estrela = cheia => `<svg viewBox="0 0 80 80" aria-hidden="true" class="${cheia ? 'cheia' : 'vazia'}"><path d="m40 8 10 21 23 3-17 16 5 23-21-11-21 11 5-23L7 32l23-3Z"/></svg>`;
 
-volume = .5;
 const fala = id => { if (Vila.e.voz) Voz.toca(id); };
 const calaVoz = () => Voz.cala();
 
@@ -46,9 +45,9 @@ function vaiPara(id) {
 }
 
 // ---------- palco: toda atividade e todo app têm o mesmo botão de voltar ----------
-let limpa = null, origem = 'vila';
+let limpa = null, origem = 'vila', voltaDentro = null;
 function abreNoPalco(a, de) {
-  if (limpa) limpa(); limpa = null;
+  if (limpa) limpa(); limpa = voltaDentro = null;
   origem = de;
   const area = $('area');
   area.innerHTML = ''; area.onclick = null; area.className = 'a-' + a.id;
@@ -63,7 +62,10 @@ function abreNoPalco(a, de) {
       $('passos').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
       $('passos').setAttribute('aria-label', total ? `${n} de ${total}` : '');
     },
-    fim: () => parabens(a)
+    fim: () => parabens(a),
+    titulo: t => { $('nomeLugar').textContent = t; },
+    // o app trata o botão de voltar enquanto a função devolver true
+    volta: f => { voltaDentro = f; }
   }) || null;
 }
 const abreLugar = l => abreNoPalco(l, 'vila');
@@ -85,18 +87,18 @@ function parabens(l) {
   $('area').querySelector('.botao').focus({ preventScroll: true });
 }
 function fechaPalco() {
-  if (limpa) limpa(); limpa = null;
+  if (limpa) limpa(); limpa = voltaDentro = null;
   $('area').onclick = null; $('area').innerHTML = '';
   calaVoz(); mostra(origem);
 }
-const TELAS = ['bloqueio', 'inicio', 'vila', 'palco', 'loja', 'papeis', 'adultos'];
+const TELAS = ['bloqueio', 'inicio', 'vila', 'palco', 'loja', 'adultos'];
 function mostra(tela) {
   for (const t of TELAS) $(t).hidden = t !== tela;
-  $('papel').hidden = tela !== 'bloqueio' && tela !== 'inicio';
+  $('papel').hidden = $('camada').hidden = tela !== 'bloqueio' && tela !== 'inicio';
   Vila.conta(tela === 'vila' || tela === 'loja' || (tela === 'palco' && origem === 'vila'));
   if (tela !== 'vila') document.body.classList.remove('dormindo');
   if (tela === 'vila') mostraVila();
-  if (tela === 'inicio' || tela === 'bloqueio') mostraInicio();
+  if (tela === 'inicio' || tela === 'bloqueio') { mostraInicio(); mostraAdesivos(tela); }
 }
 
 // ---------- lojinha de enfeites ----------
@@ -107,7 +109,7 @@ function mostraLoja() {
   $('enfeites').innerHTML = ENFEITES.map(i =>
     `<button type="button" class="item" data-item="${i.id}"><svg viewBox="${i.caixa}" fill="none" aria-hidden="true">${i.cena}</svg><b>${i.nome}</b>${etiqueta(i.id in e.itens, e.itens[i.id] && 'Na vila', i.preco)}</button>`).join('');
   // o mesmo céu serve para a vila e para o papel de parede do celular
-  for (const [onde, usa, nome] of [['ceus', 'ceu', 'Na vila'], ['listaPapeis', 'papel', 'Na tela']]) $(onde).innerHTML = CEUS.map(c =>
+  for (const [onde, usa, nome] of [['ceus', 'ceu', 'Na vila'], ['listaPapeis', 'papel', 'Na tela']]) if ($(onde)) $(onde).innerHTML = CEUS.map(c =>
     `<button type="button" class="item ceu" data-ceu-id="${c.id}"><span style="background:linear-gradient(${c.cores[0]} 62%,${c.cores[1]} 62%)"></span><b>${c.nome}</b>${etiqueta(e.ceus[c.id], e[usa] === c.id && nome, c.preco)}</button>`).join('');
 }
 function compra(ev) {
@@ -179,6 +181,14 @@ function mexeListas(b) {
   if (b.id === 'novoContato' || d.tiracontato) mostraContatos(); else mostraEditorRotina();
   return true;
 }
+async function atualizaVersao(b) {
+  const diz = t => { $('versao').textContent = t; };
+  b.disabled = true; diz('Procurando versão nova...');
+  const r = await Versao.procura();
+  if (r.tem === 'nova') return Versao.recarrega(r.nova);
+  diz(r.tem === 'igual' ? `Você já tem a versão mais nova, a ${r.nova}.` : r.tem === 'chegando' ? `A versão ${r.nova} ainda está chegando. Tente de novo em alguns minutos.` : 'Não deu para procurar. Confira a internet e tente de novo.');
+  b.disabled = false;
+}
 const chave = (id, nome, ligado) => `<button type="button" class="chave" role="switch" aria-checked="${!!ligado}" data-chave="${id}"><span>${nome}</span><i></i></button>`;
 function mostraPainel() {
   const e = Vila.e, h = Vila.hoje();
@@ -197,6 +207,7 @@ function mostraPainel() {
     const quais = LUGARES.filter(l => dia.feitos[l.id]).map(l => `${l.nome} ${dia.feitos[l.id]}×`).join(', ');
     return `<li><b>${k === Vila.chaveDia() ? 'Hoje' : new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</b><span>${Math.round(dia.seg / 60)} min, ${n === 1 ? '1 atividade' : n + ' atividades'}${quais ? `<small>${quais}</small>` : ''}</span></li>`;
   }).join('');
+  $('versao').textContent = `Versão ${Vila.VERSAO}. Atualizar não apaga nada do que está neste aparelho.`;
   $('apaga').textContent = 'Apagar todo o progresso'; delete $('apaga').dataset.certeza;
 }
 
@@ -208,11 +219,10 @@ document.addEventListener('keydown', ev => {
   }
 });
 $("menina").addEventListener('click', () => { acordaSom(); fala(dormindo() ? 'dormir' : Vila.resta() <= 300 ? 'quase' : 'oi'); });
-$('voltar').addEventListener('click', fechaPalco);
+$('voltar').addEventListener('click', () => { if (!voltaDentro || !voltaDentro()) fechaPalco(); });
 $('abreLoja').addEventListener('click', () => { acordaSom(); SOM.toca(); mostra('loja'); mostraLoja(); fala('enfeite'); });
 $('enfeites').addEventListener('click', compra);
 $('ceus').addEventListener('click', compra);
-$('listaPapeis').addEventListener('click', compra);
 for (const b of document.querySelectorAll('[data-vai]')) b.addEventListener('click', () => { Voz.para(); calaVoz(); mostra(b.dataset.vai); });
 
 $('porta').addEventListener('submit', ev => {
@@ -231,6 +241,7 @@ $('painel').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.closest('#frases')) return mexeFrase(b);
   if (mexeListas(b)) return;
+  if (b.id === 'atualiza') return atualizaVersao(b);
   const e = Vila.e, k = b.dataset.chave;
   if (k) {
     if (k.startsWith('l-')) { const id = k.slice(2); if (e.escondidos[id]) delete e.escondidos[id]; else e.escondidos[id] = true; }

@@ -23,6 +23,7 @@ const Voz = (() => {
   const MAXIMO = 10000;
   const gravadas = new Map(); // id -> ArrayBuffer, deste aparelho
   const doSite = new Map();   // id -> ArrayBuffer, de vila/falas
+  const chegando = new Map(); // id -> promessa de download
   let tocando = null, pedido = 0, gravador = null, relogio = 0;
 
   async function carrega() {
@@ -33,9 +34,9 @@ const Voz = (() => {
       }
     } catch (_) { /* sem banco, segue sem falas */ }
     try {
-      const lista = await (await fetch('falas/lista.json')).json();
+      const lista = await (await fetch('falas/lista.json?v=' + Vila.VERSAO)).json();
       await Promise.all(lista.map(async id => {
-        const r = await fetch(`falas/${id}.mp3`);
+        const r = await fetch(`falas/${id}.mp3?v=${Vila.VERSAO}`);
         if (r.ok) doSite.set(id, await r.arrayBuffer());
       }));
     } catch (_) { /* sem internet, ficam as do aparelho */ }
@@ -44,17 +45,30 @@ const Voz = (() => {
     pedido++;
     if (tocando) { try { tocando.stop(); } catch (_) {} tocando = null; }
   }
+  // busca na hora uma fala que não está em lista.json; diz se ela existe
+  function traz(id) {
+    if (!chegando.has(id)) chegando.set(id, fetch(`falas/${id}.mp3?v=${Vila.VERSAO}`).then(async r => {
+      if (!r.ok) return false; // não existe: não pergunta de novo
+      doSite.set(id, await r.arrayBuffer()); return true;
+    }).catch(() => { chegando.delete(id); return false; }));
+    return chegando.get(id);
+  }
+  // termina quando a fala acaba ou é interrompida; devolve true se tocou até o fim
   async function toca(id) {
     cala();
     const dados = gravadas.get(id) || doSite.get(id);
-    if (!dados || !audio) return;
+    if (!dados || !audio) return false;
     const meu = pedido;
     try {
       const som = await audio.decodeAudioData(dados.slice(0));
-      if (meu !== pedido) return;
+      if (meu !== pedido) return false;
       tocando = audio.createBufferSource();
-      tocando.buffer = som; tocando.connect(audio.destination); tocando.start();
-    } catch (_) {}
+      tocando.buffer = som; const ganho = audio.createGain(); ganho.gain.value = Vila.volume();
+      tocando.connect(ganho).connect(audio.destination);
+      const fim = new Promise(ok => { tocando.onended = ok; });
+      tocando.start(); await fim;
+      return meu === pedido;
+    } catch (_) { return false; }
   }
   function para() { if (gravador && gravador.state === 'recording') gravador.stop(); }
   // termina quando para() é chamado ou no tempo máximo; falha se não houver microfone ou espaço
@@ -91,5 +105,5 @@ const Voz = (() => {
   }
   async function apaga(id) { await Banco.tira('falas', id); gravadas.delete(id); }
   const pronto = carrega();
-  return { pronto, daqui: id => gravadas.has(id), tem: id => gravadas.has(id) || doSite.has(id), toca, cala, grava, para, importa, apaga };
+  return { pronto, daqui: id => gravadas.has(id), tem: id => gravadas.has(id) || doSite.has(id), traz, toca, cala, grava, para, importa, apaga };
 })();
