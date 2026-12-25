@@ -1,0 +1,58 @@
+// O celular: tela de bloqueio, tela de início, barra de baixo e abertura dos apps.
+const papelDeParede = () => `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true"><g transform="translate(0 210)">${paisagem()}</g></svg>`;
+
+function mostraRelogios() {
+  const d = new Date(), dia = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  for (const e of document.querySelectorAll('.hora')) e.textContent = hora(d);
+  for (const e of document.querySelectorAll('.data')) e.textContent = dia[0].toUpperCase() + dia.slice(1);
+}
+function mostraInicio() {
+  const e = Vila.e, agora = agoraRotina();
+  document.body.dataset.ceu = e.papel;
+  comSom = e.som;
+  mostraRelogios();
+  $('papel').innerHTML = papelDeParede();
+  $('oi').textContent = `Oi${e.nome ? ', ' + e.nome : ''}!`;
+  $('agora').hidden = !agora || !!e.escondidos.rotina;
+  if (agora) $('agora').innerHTML = `${pic(agora.p)}<span><small>Agora</small><b>${texto(agora.nome)}</b></span>`;
+  const botao = a => `<button type="button" class="app" data-app="${a.id}"${a.segura ? ' aria-label="Área dos adultos. Segure para abrir"' : ''}>${icone(a)}<b>${a.nome}</b></button>`;
+  const abertos = APPS.filter(a => !e.escondidos[a.id]);
+  $('apps').innerHTML = abertos.filter(a => !a.dock).map(botao).join('');
+  $('dock').innerHTML = abertos.filter(a => a.dock).map(botao).join('');
+  $('dock').hidden = !abertos.some(a => a.dock);
+}
+function abreApp(id) {
+  const a = APPS.find(a => a.id === id);
+  if (!a || a.segura || Vila.e.escondidos[id]) return;
+  acordaSom(); SOM.toca();
+  if (a.vai) a.vai(); else abreNoPalco(a, 'inicio');
+}
+function bloqueia() { calaVoz(); mostra('bloqueio'); }
+
+$('inicio').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-app]');
+  if (b) abreApp(b.dataset.app);
+});
+// a área dos adultos só abre segurando
+let segura = 0;
+const solta = () => { clearTimeout(segura); document.querySelector('.segurando')?.classList.remove('segurando'); };
+$('inicio').addEventListener('pointerdown', ev => {
+  const b = ev.target.closest('[data-app=adultos]'); if (!b) return;
+  b.classList.add('segurando'); segura = setTimeout(() => { solta(); pedeConta(); }, 1500);
+});
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('inicio').addEventListener(t, solta);
+$('inicio').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset.app === 'adultos') pedeConta(); });
+document.addEventListener('contextmenu', ev => { if (!ev.target.closest('#adultos')) ev.preventDefault(); });
+
+$('bloqueio').addEventListener('click', () => { acordaSom(); SOM.pronto(); mostra('inicio'); });
+$('bloqueia').addEventListener('click', bloqueia);
+
+// depois de um tempo fora, o celular volta bloqueado; no meio de uma atividade, não
+let saiu = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saiu = Date.now();
+  else { mostraRelogios(); if (Date.now() - saiu > 60000 && !$('inicio').hidden) bloqueia(); }
+});
+setInterval(mostraRelogios, 5000);
+// a volta do Mercado cai direto na vila
+mostra(new URLSearchParams(location.search).has('vila') ? 'vila' : 'bloqueio');

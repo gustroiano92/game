@@ -20,15 +20,21 @@ Pessoas andam pela loja enchendo a cestinha, mas algumas são ladrões e esconde
 
 Liga e desliga por uma chave na tela inicial. São os mesmos dois modos, para crianças de até uns 4 anos, em `js/crianca.js`. Ninguém desiste, não dá para perder e a voz do próprio aparelho diz o que fazer e conta os pães. No pão, os pedidos vão de 1 a 6, o carrinho enche devagar e para sozinho no número certo. No caixa, em vez de conta, a criança acha a nota ou moeda igual à que aparece.
 
-## Vila
+## Celular
 
-Em `vila/` fica a tela inicial: uma vila em que cada construção é uma atividade curta, com começo e fim. O Correria no Mix entra como o Mercado, sempre no modo criança.
+Em `vila/` fica a tela inicial: um celular de brinquedo, com tela de bloqueio, relógio, grade de apps e barra embaixo.
 
-- Cada atividade terminada rende uma estrela do dia e 5 moedas. A terceira estrela traz um presente de 10 moedas. As moedas compram enfeites e céus para a vila.
-- Pares cresce de 2 a 6 pares, Pintar guarda os desenhos e Jardim é uma respiração guiada. Nada tem cronômetro nem derrota.
-- Adultos: segure o cadeado e responda à conta. Lá ficam o tempo por dia, os lugares abertos, as moedas de recompensa, os sons, as falas, o nome e o resumo dos últimos dias.
-- Falas: cada frase de `vila/js/voz.js` pode ser gravada ou importada na área dos adultos, e fica só no aparelho. Para publicar uma fala no site, ponha `vila/falas/<id>.mp3` e acrescente o id em `vila/falas/lista.json`. Não há voz sintética.
-- Para criar uma atividade, acrescente um item em `vila/js/lugares.js` e a construção dela em `CASAS`, em `vila/js/desenhos.js`. Um jogo em outra página carrega `vila/js/progresso.js` e chama `Vila.concluiu('id do lugar')` no fim.
+- Apps: Vila, Rotina, Relógio (com espera que se vê diminuir), Contas, Papéis, Ligar, Câmera, Fotos e Música. Cada um é um item de `vila/js/apps.js`, com o desenho em `ICONES`, e abre no mesmo palco, com o mesmo botão de voltar.
+- Adultos: segure o cadeado e responda à conta. Lá ficam contatos, rotina, apps abertos, tempo de vila por dia, recompensas, sons, falas e o resumo dos últimos dias.
+- Contatos, rotina, fotos e falas gravadas ficam só no aparelho. Quem faz a ligação é o iPhone (`tel:` e `facetime:`).
+
+### Vila
+
+O app Vila tem quatro lugares com atividades curtas: Mercado (o Correria no Mix no modo criança), Pares, Pintar e Jardim, uma respiração guiada. Nada tem cronômetro nem derrota.
+
+- Cada atividade terminada rende uma estrela do dia e 5 moedas. A terceira estrela traz um presente de 10 moedas. As moedas compram enfeites e céus, que também servem de papel de parede.
+- Para criar um lugar, acrescente um item em `vila/js/lugares.js` e a construção em `CASAS`, em `vila/js/desenhos.js`. Um jogo em outra página carrega `vila/js/progresso.js` e chama `Vila.concluiu('id do lugar')` no fim.
+- Falas: as frases ficam em `vila/js/voz.js` e os áudios em `vila/falas/<id>.mp3`, com os ids em `vila/falas/lista.json`. Uma gravação feita na área dos adultos tem preferência. Não há voz sintética.
 
 ## A loja inteira (fora do menu por enquanto)
 

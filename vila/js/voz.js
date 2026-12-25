@@ -25,24 +25,10 @@ const Voz = (() => {
   const doSite = new Map();   // id -> ArrayBuffer, de vila/falas
   let tocando = null, pedido = 0, gravador = null, relogio = 0;
 
-  const banco = () => new Promise((ok, erro) => {
-    const r = indexedDB.open('vila-falas', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('falas');
-    r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
-  });
-  async function noBanco(modo, faz) {
-    const b = await banco();
-    try {
-      return await new Promise((ok, erro) => {
-        const t = b.transaction('falas', modo), r = faz(t.objectStore('falas'));
-        t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => erro(t.error);
-      });
-    } finally { b.close(); }
-  }
   async function carrega() {
     try {
       for (const [id] of FRASES) {
-        const som = await noBanco('readonly', s => s.get(id));
+        const som = await Banco.le('falas', id);
         if (som) gravadas.set(id, som);
       }
     } catch (_) { /* sem banco, segue sem falas */ }
@@ -84,7 +70,7 @@ const Voz = (() => {
         gravador.start(); relogio = setTimeout(para, MAXIMO);
       });
       const som = await new Blob(pedacos, { type: gravador.mimeType }).arrayBuffer();
-      await noBanco('readwrite', s => s.put(som, id));
+      await Banco.poe('falas', id, som);
       gravadas.set(id, som);
     } finally { clearTimeout(relogio); gravador = null; mic.getTracks().forEach(t => t.stop()); }
   }
@@ -97,13 +83,13 @@ const Voz = (() => {
         if (!id) throw 0;
         const som = await f.arrayBuffer();
         await audio.decodeAudioData(som.slice(0));
-        await noBanco('readwrite', s => s.put(som, id));
+        await Banco.poe('falas', id, som);
         gravadas.set(id, som);
       } catch (_) { recusados.push(f.name); }
     }
     return recusados;
   }
-  async function apaga(id) { await noBanco('readwrite', s => s.delete(id)); gravadas.delete(id); }
+  async function apaga(id) { await Banco.tira('falas', id); gravadas.delete(id); }
   const pronto = carrega();
   return { pronto, daqui: id => gravadas.has(id), tem: id => gravadas.has(id) || doSite.has(id), toca, cala, grava, para, importa, apaga };
 })();

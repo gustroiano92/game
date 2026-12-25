@@ -59,16 +59,19 @@ const CEUS = [
   { id: 'inverno', nome: 'Neve', preco: 20, cores: ['#9cc9ea', '#eef6fb'] }
 ];
 
+// céu e morros: fundo da vila e papel de parede; `atras` entra entre o céu e os morros
+const paisagem = (atras = '') => `<g class="astro"><circle class="sol" cx="338" cy="56" r="30"/><path class="lua" d="M348 84A30 30 0 1 1 342 28a25 25 0 0 0 6 56Z"/></g>
+    <g class="pontos" fill="#fff">${[[30, 30], [92, 74], [150, 22], [252, 62], [290, 18], [376, 110], [18, 112]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.500"/>`).join('')}</g>
+    <g class="nuvens"><path d="M92 62a16 16 0 0 1 30-8 13 13 0 0 1 22 8Z"/><path d="M262 98a12 12 0 0 1 22-6 10 10 0 0 1 18 6Z"/><path d="M-10 104a13 13 0 0 1 24-6 11 11 0 0 1 18 6Z"/></g>
+    ${atras}
+    <path class="morro3" d="M-900 190Q-300 60 40 165T420 130 1300 190V400H-900Z"/>
+    <path class="morro2" d="M-900 230Q-200 130 110 205T500 180 1300 230V500H-900Z"/>
+    <path class="chao" d="M-900 262Q100 196 400 226T1300 262V2400H-900Z"/>`;
+
 function cenario() {
   const na = Vila.e.itens;
   const enfeites = fundo => ENFEITES.filter(i => !!i.fundo === fundo && na[i.id]).map(i => i.cena).join('');
-  return `<g class="astro"><circle class="sol" cx="338" cy="56" r="30"/><path class="lua" d="M348 84A30 30 0 1 1 342 28a25 25 0 0 0 6 56Z"/></g>
-    <g class="pontos" fill="#fff">${[[30, 30], [92, 74], [150, 22], [252, 62], [290, 18], [376, 110], [18, 112]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.500"/>`).join('')}</g>
-    <g class="nuvens"><path d="M92 62a16 16 0 0 1 30-8 13 13 0 0 1 22 8Z"/><path d="M262 98a12 12 0 0 1 22-6 10 10 0 0 1 18 6Z"/><path d="M-10 104a13 13 0 0 1 24-6 11 11 0 0 1 18 6Z"/></g>
-    ${enfeites(true)}
-    <path class="morro3" d="M-900 190Q-300 60 40 165T420 130 1300 190V400H-900Z"/>
-    <path class="morro2" d="M-900 230Q-200 130 110 205T500 180 1300 230V500H-900Z"/>
-    <path class="chao" d="M-900 262Q100 196 400 226T1300 262V2400H-900Z"/>
+  return `${paisagem(enfeites(true))}
     <path class="trilha" d="M176 236c30 40-20 60-8 110s50 60 24 110-60 60-40 120 20 400 20 900h90c0-500-20-840-16-900 4-50 40-70 26-130s-50-60-40-110-20-70-26-102Z"/>
     <path class="trilha" d="M60 288q130 34 270 0v18q-140 34-270 0Zm0 215q130 34 270 0v18q-140 34-270 0Z"/>
     ${enfeites(false)}`;

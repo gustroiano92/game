@@ -1,0 +1,94 @@
+// Câmera e Fotos. As fotos ficam só neste aparelho e não vão para o app Fotos do iPhone.
+const LADO_FOTO = 1280;
+async function guardaFoto(fonte, l, a, espelha) {
+  const e = Math.min(1, LADO_FOTO / Math.max(l, a)), c = document.createElement('canvas');
+  c.width = Math.round(l * e); c.height = Math.round(a * e);
+  const x = c.getContext('2d');
+  if (espelha) { x.translate(c.width, 0); x.scale(-1, 1); }
+  x.drawImage(fonte, 0, 0, c.width, c.height);
+  const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85));
+  if (!b) throw new Error('foto');
+  await Banco.poe('fotos', Date.now(), await b.arrayBuffer());
+  return b;
+}
+
+function abreCamera({ area }) {
+  let fluxo = null, frente = false, vivo = true, mini = '';
+  area.innerHTML = `<div class="visorCamera"><video playsinline muted autoplay></video><p class="vazio" hidden></p></div>
+    <div class="botoesCamera"><button type="button" data-a="fotos" aria-label="Ver as fotos">${figura('estrela')}</button><button type="button" data-a="tira" aria-label="Tirar foto" disabled></button>
+    <button type="button" data-a="vira" aria-label="Virar a câmera"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18a13 13 0 0 1 23-5m1 9a13 13 0 0 1-23 5M32 6v8h-8M8 34v-8h8"/></svg></button></div>
+    <label class="botao claro doIphone" hidden>Usar a câmera do iPhone<input type="file" accept="image/*" capture="environment"></label>`;
+  const q = s => area.querySelector(s), video = q('video'), aviso = q('.vazio'), tira = q('[data-a=tira]');
+  q('[data-a=fotos]').innerHTML = `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">${ICONES.fotos}</svg>`;
+  const para = () => { if (fluxo) fluxo.getTracks().forEach(t => t.stop()); fluxo = null; };
+  const diz = t => { aviso.textContent = t; aviso.hidden = !t; };
+  async function liga() {
+    para(); tira.disabled = true;
+    try {
+      const f = await navigator.mediaDevices.getUserMedia({ video: { facingMode: frente ? 'user' : 'environment', width: { ideal: 1280 } } });
+      if (!vivo) return f.getTracks().forEach(t => t.stop());
+      fluxo = f; video.srcObject = f; video.classList.toggle('espelho', frente);
+      await video.play(); tira.disabled = false; diz('');
+    } catch (_) {
+      if (!vivo) return;
+      diz('A câmera não abriu aqui.'); q('.doIphone').hidden = false;
+    }
+  }
+  async function guarda(...f) {
+    try {
+      const b = await guardaFoto(...f);
+      SOM.pronto(); if (!vivo) return;
+      if (mini) URL.revokeObjectURL(mini);
+      mini = URL.createObjectURL(b); q('[data-a=fotos]').innerHTML = `<img src="${mini}" alt="">`;
+    } catch (_) { if (vivo) diz('Não deu para guardar a foto.'); }
+  }
+  area.onclick = async ev => {
+    const a = ev.target.closest('button')?.dataset.a;
+    if (a === 'vira') { SOM.toca(); frente = !frente; liga(); }
+    else if (a === 'fotos') abreApp('fotos');
+    else if (a === 'tira' && video.videoWidth) { tira.disabled = true; await guarda(video, video.videoWidth, video.videoHeight, frente); if (fluxo) tira.disabled = false; }
+  };
+  q('input').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    const u = URL.createObjectURL(f), i = new Image(); i.src = u;
+    try { await i.decode(); await guarda(i, i.naturalWidth, i.naturalHeight); } catch (_) { diz('Não deu para abrir a foto.'); }
+    URL.revokeObjectURL(u); ev.target.value = '';
+  };
+  // o iPhone desliga a câmera quando o app sai da frente
+  const volta = () => { if (document.hidden) para(); else if (vivo) liga(); };
+  document.addEventListener('visibilitychange', volta);
+  liga();
+  return () => { vivo = false; para(); document.removeEventListener('visibilitychange', volta); if (mini) URL.revokeObjectURL(mini); };
+}
+
+function abreFotos({ area }) {
+  let ids = [], vivo = true; const urls = new Map();
+  const url = async id => {
+    if (!urls.has(id)) urls.set(id, URL.createObjectURL(new Blob([await Banco.le('fotos', id)], { type: 'image/jpeg' })));
+    return urls.get(id);
+  };
+  async function grade() {
+    try { ids = (await Banco.ids('fotos')).reverse(); } catch (_) { ids = []; }
+    if (!vivo) return;
+    area.innerHTML = ids.length ? `<div class="grade">${ids.map((id, i) => `<button type="button" data-i="${i}" aria-label="Foto ${i + 1}"></button>`).join('')}</div>`
+      : '<p class="vazio">Ainda não tem fotos. Tire uma na Câmera!</p>';
+    for (const b of area.querySelectorAll('[data-i]')) { const u = await url(ids[b.dataset.i]); if (!vivo) return; b.innerHTML = `<img src="${u}" alt="">`; }
+  }
+  async function foto(i) {
+    const u = await url(ids[i]); if (!vivo) return;
+    area.innerHTML = `<div class="foto"><img src="${u}" alt="Foto ${i + 1}"></div><div class="botoesFoto"><button type="button" class="botao claro" data-a="grade">Todas</button><button type="button" class="botao" data-a="apaga" data-id="${i}">Apagar</button></div>`;
+  }
+  area.onclick = async ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    SOM.toca();
+    if (b.dataset.i) foto(+b.dataset.i);
+    else if (b.dataset.a === 'grade') grade();
+    else if (b.dataset.certeza) {
+      const id = ids[b.dataset.id];
+      try { await Banco.tira('fotos', id); if (urls.has(id)) URL.revokeObjectURL(urls.get(id)); urls.delete(id); } catch (_) {}
+      if (vivo) grade();
+    } else { b.dataset.certeza = 1; b.textContent = 'Apagar mesmo?'; }
+  };
+  grade();
+  return () => { vivo = false; urls.forEach(u => URL.revokeObjectURL(u)); };
+}

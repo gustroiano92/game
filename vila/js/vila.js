@@ -1,4 +1,4 @@
-// A tela inicial: a vila, a lojinha de enfeites, a área dos adultos e o palco das atividades.
+// O app Vila com a lojinha, o palco onde tudo abre e a área dos adultos.
 const $ = id => document.getElementById(id);
 const texto = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const moedas = n => n === 1 ? '1 moeda' : n + ' moedas';
@@ -45,24 +45,28 @@ function vaiPara(id) {
   if (l.url) { calaVoz(); location.href = l.url; } else abreLugar(l);
 }
 
-// ---------- palco: toda atividade tem o mesmo botão de voltar e as mesmas bolinhas de progresso ----------
-let limpa = null;
-function abreLugar(l) {
-  if (limpa) limpa();
+// ---------- palco: toda atividade e todo app têm o mesmo botão de voltar ----------
+let limpa = null, origem = 'vila';
+function abreNoPalco(a, de) {
+  if (limpa) limpa(); limpa = null;
+  origem = de;
   const area = $('area');
-  area.innerHTML = ''; area.onclick = null; area.className = 'a-' + l.id;
-  $('nomeLugar').textContent = l.nome;
+  area.innerHTML = ''; area.onclick = null; area.className = 'a-' + a.id;
+  $('nomeLugar').textContent = a.nome;
+  $('voltar').setAttribute('aria-label', de === 'vila' ? 'Voltar para a vila' : 'Voltar para o início');
+  $('passos').innerHTML = '';
   mostra('palco');
-  if (l.fala) fala(l.fala);
-  limpa = l.abre({
+  if (a.fala) fala(a.fala);
+  limpa = a.abre({
     area,
     passos: (n, total) => {
       $('passos').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
       $('passos').setAttribute('aria-label', total ? `${n} de ${total}` : '');
     },
-    fim: () => parabens(l)
-  });
+    fim: () => parabens(a)
+  }) || null;
 }
+const abreLugar = l => abreNoPalco(l, 'vila');
 function parabens(l) {
   if (limpa) limpa(); limpa = null;
   const g = Vila.concluiu(l.id), noite = dormindo();
@@ -83,44 +87,51 @@ function parabens(l) {
 function fechaPalco() {
   if (limpa) limpa(); limpa = null;
   $('area').onclick = null; $('area').innerHTML = '';
-  calaVoz(); mostra('vila');
+  calaVoz(); mostra(origem);
 }
+const TELAS = ['bloqueio', 'inicio', 'vila', 'palco', 'loja', 'papeis', 'adultos'];
 function mostra(tela) {
-  for (const t of ['vila', 'palco', 'loja', 'adultos']) $(t).hidden = t !== tela;
+  for (const t of TELAS) $(t).hidden = t !== tela;
+  $('papel').hidden = tela !== 'bloqueio' && tela !== 'inicio';
+  Vila.conta(tela === 'vila' || tela === 'loja' || (tela === 'palco' && origem === 'vila'));
+  if (tela !== 'vila') document.body.classList.remove('dormindo');
   if (tela === 'vila') mostraVila();
+  if (tela === 'inicio' || tela === 'bloqueio') mostraInicio();
 }
 
 // ---------- lojinha de enfeites ----------
 function mostraLoja() {
   const e = Vila.e;
-  $('saldo').innerHTML = `${MOEDA}<b>${e.moedas}</b>`;
-  const etiqueta = (tem, usando, preco) => tem ? `<em class="${usando ? 'uso' : 'tem'}">${usando ? 'Na vila' : 'Guardado'}</em>` : `<em class="${preco > e.moedas ? 'falta' : ''}">${MOEDA}${preco}</em>`;
+  for (const s of document.querySelectorAll('.saldo')) s.innerHTML = `${MOEDA}<b>${e.moedas}</b>`;
+  const etiqueta = (tem, usando, preco) => tem ? `<em class="${usando ? 'uso' : 'tem'}">${usando || 'Guardado'}</em>` : `<em class="${preco > e.moedas ? 'falta' : ''}">${MOEDA}${preco}</em>`;
   $('enfeites').innerHTML = ENFEITES.map(i =>
-    `<button type="button" class="item" data-item="${i.id}"><svg viewBox="${i.caixa}" fill="none" aria-hidden="true">${i.cena}</svg><b>${i.nome}</b>${etiqueta(i.id in e.itens, e.itens[i.id], i.preco)}</button>`).join('');
-  $('ceus').innerHTML = CEUS.map(c =>
-    `<button type="button" class="item ceu" data-ceu-id="${c.id}"><span style="background:linear-gradient(${c.cores[0]} 62%,${c.cores[1]} 62%)"></span><b>${c.nome}</b>${etiqueta(e.ceus[c.id], e.ceu === c.id, c.preco)}</button>`).join('');
+    `<button type="button" class="item" data-item="${i.id}"><svg viewBox="${i.caixa}" fill="none" aria-hidden="true">${i.cena}</svg><b>${i.nome}</b>${etiqueta(i.id in e.itens, e.itens[i.id] && 'Na vila', i.preco)}</button>`).join('');
+  // o mesmo céu serve para a vila e para o papel de parede do celular
+  for (const [onde, usa, nome] of [['ceus', 'ceu', 'Na vila'], ['listaPapeis', 'papel', 'Na tela']]) $(onde).innerHTML = CEUS.map(c =>
+    `<button type="button" class="item ceu" data-ceu-id="${c.id}"><span style="background:linear-gradient(${c.cores[0]} 62%,${c.cores[1]} 62%)"></span><b>${c.nome}</b>${etiqueta(e.ceus[c.id], e[usa] === c.id && nome, c.preco)}</button>`).join('');
 }
 function compra(ev) {
   const b = ev.target.closest('.item'); if (!b) return;
   acordaSom();
-  const e = Vila.e, i = ENFEITES.find(i => i.id === b.dataset.item), c = CEUS.find(c => c.id === b.dataset.ceuId), x = i || c;
+  const e = Vila.e, lista = ev.currentTarget, usa = lista.id === 'listaPapeis' ? 'papel' : 'ceu';
+  const i = ENFEITES.find(i => i.id === b.dataset.item), c = CEUS.find(c => c.id === b.dataset.ceuId), x = i || c;
   const tem = i ? i.id in e.itens : e.ceus[c.id];
   if (!tem) {
     if (x.preco > e.moedas) { SOM.toca(); fala('faltam'); return; }
     e.moedas -= x.preco;
-    if (i) e.itens[i.id] = true; else { e.ceus[c.id] = true; e.ceu = c.id; }
-    SOM.perfeito(); fala('naVila');
+    if (i) e.itens[i.id] = true; else { e.ceus[c.id] = true; e[usa] = c.id; }
+    SOM.perfeito(); if (usa === 'ceu') fala('naVila');
   } else {
-    if (i) e.itens[i.id] = !e.itens[i.id]; else e.ceu = c.id;
+    if (i) e.itens[i.id] = !e.itens[i.id]; else e[usa] = c.id;
     SOM.toca();
   }
   Vila.salva();
   const id = i ? `[data-item="${i.id}"]` : `[data-ceu-id="${c.id}"]`;
-  mostraLoja(); document.querySelector(id).focus({ preventScroll: true });
+  mostraLoja(); lista.querySelector(id).focus({ preventScroll: true });
 }
 
 // ---------- área dos adultos: segurar o botão e responder uma conta ----------
-let segura = 0, conta = 0;
+let conta = 0;
 function pedeConta() {
   const a = 6 + Math.random() * 4 | 0, b = 6 + Math.random() * 4 | 0;
   conta = a * b;
@@ -145,6 +156,29 @@ async function mexeFrase(b) {
   try { await Voz.grava(grava); } catch (_) { erro = 'Não deu para gravar. Confira se o microfone está liberado para esta página.'; }
   gravando = ''; mostraFrases(erro);
 }
+function mostraContatos() {
+  $('contatos').innerHTML = Vila.e.contatos.map((c, i) => `<li data-c="${i}"><label class="foto3" aria-label="Foto de ${texto(c.nome || 'contato')}">${rosto(c)}<input type="file" accept="image/*"></label>
+    <div><input data-campo="nome" value="${texto(c.nome)}" placeholder="Nome" aria-label="Nome" maxlength="16"><input data-campo="numero" value="${texto(c.numero)}" placeholder="Telefone com DDD" aria-label="Telefone" autocomplete="off">
+    <select data-campo="tipo" aria-label="Tipo de ligação"><option value="tel">Telefone</option><option value="facetime"${c.tipo === 'facetime' ? ' selected' : ''}>FaceTime</option></select></div><button type="button" data-tiracontato="${i}" aria-label="Remover">Remover</button></li>`).join('');
+}
+function mostraEditorRotina() {
+  const l = Vila.e.rotina;
+  $('editorRotina').innerHTML = l.map((p, i) => `<li data-r="${i}">${pic(p.p)}<input value="${texto(p.nome)}" aria-label="Nome do passo" maxlength="24"><button type="button" data-sobe="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button type="button" data-tirapasso="${i}" aria-label="Remover">×</button></li>`).join('');
+  $('novosPassos').innerHTML = Object.keys(PASSOS_ROTINA).map(p => `<button type="button" data-poe="${p}" aria-label="Acrescentar ${PASSOS_ROTINA[p][0]}">${pic(p)}</button>`).join('');
+}
+// contatos e rotina; devolve true quando o botão era de um dos dois
+function mexeListas(b) {
+  const e = Vila.e, d = b.dataset;
+  if (b.id === 'novoContato') e.contatos.push({ nome: '', numero: '', tipo: 'tel', foto: '' });
+  else if (d.tiracontato) e.contatos.splice(+d.tiracontato, 1);
+  else if (d.sobe) e.rotina.splice(+d.sobe - 1, 0, e.rotina.splice(+d.sobe, 1)[0]);
+  else if (d.tirapasso) e.rotina.splice(+d.tirapasso, 1);
+  else if (d.poe) e.rotina.push({ p: d.poe, nome: PASSOS_ROTINA[d.poe][0] });
+  else return false;
+  Vila.salva();
+  if (b.id === 'novoContato' || d.tiracontato) mostraContatos(); else mostraEditorRotina();
+  return true;
+}
 const chave = (id, nome, ligado) => `<button type="button" class="chave" role="switch" aria-checked="${!!ligado}" data-chave="${id}"><span>${nome}</span><i></i></button>`;
 function mostraPainel() {
   const e = Vila.e, h = Vila.hoje();
@@ -156,7 +190,8 @@ function mostraPainel() {
   $('mais15').hidden = !e.limite;
   $('tempoHoje').textContent = e.limite ? `Hoje: ${Math.round(h.seg / 60)} de ${e.limite + h.extra} min.` : `Hoje: ${Math.round(h.seg / 60)} min.`;
   $('saldoAdulto').textContent = `Saldo: ${moedas(e.moedas)}.`;
-  mostraFrases();
+  $('appsAbertos').innerHTML = APPS.filter(a => !a.fixo).map(a => chave('l-' + a.id, a.nome, !e.escondidos[a.id])).join('');
+  mostraContatos(); mostraEditorRotina(); mostraFrases();
   $('semana').innerHTML = Object.keys(e.dias).sort().reverse().map(k => {
     const [a, m, d] = k.split('-'), dia = e.dias[k], n = Vila.totalDe(dia);
     const quais = LUGARES.filter(l => dia.feitos[l.id]).map(l => `${l.nome} ${dia.feitos[l.id]}×`).join(', ');
@@ -177,14 +212,9 @@ $('voltar').addEventListener('click', fechaPalco);
 $('abreLoja').addEventListener('click', () => { acordaSom(); SOM.toca(); mostra('loja'); mostraLoja(); fala('enfeite'); });
 $('enfeites').addEventListener('click', compra);
 $('ceus').addEventListener('click', compra);
-for (const b of document.querySelectorAll('[data-vila]')) b.addEventListener('click', () => { Voz.para(); calaVoz(); mostra('vila'); });
+$('listaPapeis').addEventListener('click', compra);
+for (const b of document.querySelectorAll('[data-vai]')) b.addEventListener('click', () => { Voz.para(); calaVoz(); mostra(b.dataset.vai); });
 
-const cadeado = $('abreAdultos');
-const solta = () => { clearTimeout(segura); cadeado.classList.remove('segurando'); };
-cadeado.addEventListener('pointerdown', () => { cadeado.classList.add('segurando'); segura = setTimeout(() => { solta(); pedeConta(); }, 1500); });
-for (const t of ['pointerup', 'pointerleave', 'pointercancel']) cadeado.addEventListener(t, solta);
-cadeado.addEventListener('keydown', ev => { if (ev.key === 'Enter') pedeConta(); });
-cadeado.addEventListener('contextmenu', ev => ev.preventDefault());
 $('porta').addEventListener('submit', ev => {
   ev.preventDefault();
   if (+$('resposta').value === conta) { document.activeElement.blur(); mostraPainel(); }
@@ -200,6 +230,7 @@ $('nome').addEventListener('input', () => { Vila.e.nome = $('nome').value.trim()
 $('painel').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.closest('#frases')) return mexeFrase(b);
+  if (mexeListas(b)) return;
   const e = Vila.e, k = b.dataset.chave;
   if (k) {
     if (k.startsWith('l-')) { const id = k.slice(2); if (e.escondidos[id]) delete e.escondidos[id]; else e.escondidos[id] = true; }
@@ -216,9 +247,27 @@ $('painel').addEventListener('click', ev => {
   mostraPainel(); if (foco) $('painel').querySelector(foco).focus({ preventScroll: true });
 });
 
+$('painel').addEventListener('input', ev => {
+  const c = ev.target.closest('[data-c]'), r = ev.target.closest('[data-r]'), campo = ev.target.dataset.campo;
+  if (c && campo) Vila.e.contatos[c.dataset.c][campo] = ev.target.value.trim();
+  else if (r) Vila.e.rotina[r.dataset.r].nome = ev.target.value.trim();
+  else return;
+  Vila.salva();
+});
+$('contatos').addEventListener('change', async ev => {
+  const f = ev.target.type === 'file' && ev.target.files[0]; if (!f) return;
+  const contato = Vila.e.contatos[ev.target.closest('[data-c]').dataset.c], u = URL.createObjectURL(f), i = new Image(); i.src = u;
+  try {
+    await i.decode();
+    const l = Math.min(i.naturalWidth, i.naturalHeight), t = document.createElement('canvas'); t.width = t.height = 200;
+    t.getContext('2d').drawImage(i, (i.naturalWidth - l) / 2, (i.naturalHeight - l) / 2, l, l, 0, 0, 200, 200);
+    contato.foto = t.toDataURL('image/jpeg', .8); Vila.salva(); mostraContatos();
+  } catch (_) { /* arquivo que não é imagem: fica a foto anterior */ }
+  URL.revokeObjectURL(u);
+});
+
 // voltando de um jogo o Safari pode mostrar a página guardada: lê o progresso de novo
 addEventListener('pageshow', ev => { if (ev.persisted) { Vila.carrega(); if (!$('vila').hidden) mostraVila(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { Voz.para(); calaVoz(); } else if (!$('vila').hidden) mostraVila(); });
 setInterval(() => { if (!$('vila').hidden && !document.hidden && ($('recado').textContent !== recado() || dormindo() !== document.body.classList.contains('dormindo'))) mostraVila(); }, 5000);
 document.addEventListener('gesturestart', ev => ev.preventDefault());
-mostra('vila');

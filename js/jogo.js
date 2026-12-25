@@ -580,7 +580,7 @@ cartao.addEventListener('click',e=>{
   else if(a==='comecaCx')comecaCx();
   else if(a==='zeraCx'){if(b.dataset.certeza){G.diaCx=1;salva();telaCx()}else{b.dataset.certeza=1;b.textContent='Toque de novo para confirmar'}}
   else if(a==='volta'){fecha();rodando=true}
-  else if(a==='vila')location.href='vila/';
+  else if(a==='vila')location.href='vila/?vila';
   else if(a==='som'){comSom=!comSom;if(NA_VILA){Vila.e.som=comSom;Vila.salva()}else{G.som=comSom;salva()}b.textContent='Som: '+(comSom?'ligado':'desligado')}
   else if(a==='zera'){if(b.dataset.certeza){G={...NOVO(),som:comSom};salva();J_=null;jogar()}else{b.dataset.certeza=1;b.textContent='Toque de novo para apagar mesmo'}}
   else if(a==='compra'){const m=MELHORIAS.find(m=>m.k===b.dataset.m),p=preco(m);if(p<=G.caixa){G.caixa-=p;G.up[m.k]=nv(m.k)+1;salva();SOM.caixa();const y=tela.scrollTop;resultado();tela.scrollTop=y}}

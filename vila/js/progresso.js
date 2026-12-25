@@ -1,4 +1,4 @@
-// Progresso da vila: moedas, estrelas do dia, enfeites e ajustes dos adultos.
+// Progresso e ajustes do celular e da vila: moedas, estrelas do dia, enfeites e ajustes dos adultos.
 // Este arquivo é a ponte com os jogos: qualquer página do mesmo endereço pode carregá-lo
 // e chamar Vila.concluiu('id do lugar') quando a criança termina uma atividade.
 const Vila = (() => {
@@ -11,9 +11,13 @@ const Vila = (() => {
     ceu: 'dia', ceus: { dia: true },
     limite: 0,               // minutos por dia; 0 é livre
     dias: {},                // 'aaaa-mm-dd': { seg, extra, feitos: { lugar: vezes } }
-    niveis: {}, pintura: {}
+    niveis: {}, pintura: {},
+    papel: 'dia',            // papel de parede do celular; usa os mesmos céus da vila
+    contatos: [],            // { nome, numero, tipo: 'tel' ou 'facetime', foto }
+    rotina: [['acordar', 'Acordar'], ['dentes', 'Escovar os dentes'], ['comer', 'Comer'], ['brincar', 'Brincar'], ['banho', 'Banho'], ['dormir', 'Dormir']].map(([p, nome]) => ({ p, nome }))
   });
   let e = novo();
+  let naVila = true; // o tempo só conta na vila e nos jogos dela, não no resto do celular
 
   function carrega() {
     try {
@@ -51,7 +55,7 @@ const Vila = (() => {
 
   carrega();
   setInterval(() => {
-    if (document.hidden || resta() <= 0) return;
+    if (!naVila || document.hidden || resta() <= 0) return;
     hoje().seg += 5;
     salva();
   }, 5000);
@@ -59,6 +63,11 @@ const Vila = (() => {
   return {
     get e() { return e; },
     ESTRELAS, carrega, salva, hoje, chaveDia, totalDe, estrelas, concluiu, resta,
-    apaga() { e = novo(); salva(); }
+    conta(sim) { naVila = sim; },
+    // apaga o que a criança conquistou; ajustes, contatos e rotina ficam
+    apaga() {
+      const { moedas, itens, ceu, ceus, dias, niveis, pintura, papel } = novo();
+      e = { ...e, moedas, itens, ceu, ceus, dias, niveis, pintura, papel }; salva();
+    }
   };
 })();
