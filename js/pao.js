@@ -190,7 +190,7 @@ function paga(c,d,chegou){
   if(s.fila[0]===c&&(c.t-=d)<=0){SOM.caixa();brilho(c,1.2,6);if(modo==='furto')c.temp=true;embora(c,false)}
 }
 function caixas(){
-  for(const k of['cx1','cx2']){const s=POSTOS[k],c=s.fila[0],on=!!c&&c.fase!=='anda';s.q.cl=on?'passa':'';$('i_'+k).className='compras'+(on?' on':'')}
+  for(const k of['cx1','cx2']){const s=POSTOS[k],c=s.fila[0],on=!!c&&c.fase!=='anda';s.q.cl=(on?'passa':'')+(k==='cx2'&&vemNoCaixa(k)?' atende':'');$('i_'+k).className='compras'+(on?' on':'')}
 }
 // ---------- carrinho: aqui > pega > leva > forno > traz > aqui ----------
 const podeLevar=()=>J_.carro==='aqui'&&J_.paes<CARGA&&!contam().length;

@@ -177,7 +177,7 @@ function proximo(c){
 function reorganiza(s){s.fila.forEach((c,i)=>{const[X,Z]=lugar(s,i);if(c.x!==X||c.z!==Z){c.rota=[[X,Z]];c.fase='anda'}})}
 function embora(c,bravo){
   const s=POSTOS[c.quer];if(s&&s.fila.includes(c)){s.fila.splice(s.fila.indexOf(c),1);reorganiza(s)}
-  c.estado='sai';c.bravo=bravo;c.costas=false;c.vel=bravo?3:2.4;
+  c.estado='sai';c.bravo=bravo;c.costas=false;c.vel=bravo?3:modo==='furto'?c.ritmo:2.4;if(modo==='furto')passoDe(c);
   if((modo==='caixa'||modo==='furto')&&bravo){rota(c,7.4,.4);c.rota.push([7.4,-1.8]);return}
   if(modo==='pao'&&bravo){perdeVida(c);rota(c,7.4,.4);c.rota.push([7.4,-1.8]);return}
   if(bravo){J_.perdidos++;J_.combo=0;SOM.bravo();voa('Desisti!',c.x,2.6,c.z,'mau');rota(c,7.4,.4);c.rota.push([7.4,-1.8])}
@@ -187,7 +187,7 @@ function cliente(c,d){
   if(c.estado==='fora')return;
   const chegou=c.fase!=='anda'||anda(c,d);
   if(chegou)c.fase='';
-  if(modo==='furto'&&(c.preso>0||c.estado==='passeia'||c.estado==='entrega'))return clienteFu(c,d,chegou);
+  if(modo==='furto'&&(c.preso>0||c.estado==='passeia'||c.estado==='entrega'||c.estado==='preso'))return clienteFu(c,d,chegou);
   if(c.estado==='sai'){if(chegou){if(modo==='furto')saiuFu(c);c.estado='fora';c.fase='fora'}return}
   if(modo==='caixa')return clienteCx(c,d,chegou);
   if(c.estado==='paga')return paga(c,d,chegou);
@@ -398,6 +398,28 @@ function simula(d){
   postos(d);gustavo(d);ladrao(d);meninas(d);
   if(J_.fechou&&!contam().length&&(LAD.modo==='fora'||LAD.modo==='solto'))acabou();
 }
+// ---------- as caixas: Kethelyn larga o celular quando chega cliente; Vitoria muda de humor, mas nunca fica feliz ----------
+{
+  const m=kat.el.querySelector('.fone').parentNode;m.classList.add('maos');
+  const R=vit.el.querySelector('.rosto'),f=[...R.children].slice(1).filter(e=>!e.getAttribute('d').startsWith('M117 104'));f.forEach(e=>e.remove());
+  const pal=y=>`<path d="M91 ${y}A11 ${y-80} 0 0 1 113 ${y}ZM127 ${y}A11 ${y-80} 0 0 1 149 ${y}Z" fill="#a96c42"/><path d="M91 ${y}H113M127 ${y}H149" stroke="#1c0b14" stroke-width="3.500"/>`,sob=d=>`<path d="${d}" stroke="#24150e" stroke-width="6"/>`,boca=d=>`<path d="${d}" stroke="#6e1a2c" stroke-width="5"/>`;
+  const H={
+    emburrada:pal(92)+sob('M88 75L113 84M152 75L127 84')+boca('M106 124Q120 111 134 124'),
+    entediada:pal(97)+sob('M90 79H112M128 79H150')+boca('M108 120H132'),
+    impaciente:pal(89)+sob('M89 80L112 82M128 74Q140 64 152 72')+boca('M108 122Q120 121 132 114'),
+    irritada:sob('M86 72L115 88M154 72L125 88')+'<path d="M104 114H136V127H104Z" fill="#fff" stroke="#6e1a2c" stroke-width="4"/><path d="M112 114V127M120 114V127M128 114V127M104 120.500H136" stroke="#6e1a2c" stroke-width="2"/><g fill="#ff3b30" fill-opacity=".45"><circle cx="89" cy="112" r="9"/><circle cx="151" cy="112" r="9"/></g><path d="M150 50q6 6 0 12M164 50q-6 6 0 12M151 49q6 5 12 0M151 63q6-5 12 0" stroke="#ff3b30" stroke-width="4"/>',
+    cansada:pal(94)+sob('M89 82L112 76M151 82L128 76')+'<ellipse cx="120" cy="120" rx="6" ry="5" fill="#6e1a2c"/>'
+  };
+  R.insertAdjacentHTML('beforeend',Object.entries(H).map(([k,v])=>`<g class="humor ${k}">${v}</g>`).join(''));
+  vit.humores=Object.keys(H);vit.el.dataset.humor='emburrada';
+}
+let humorT=6;
+function humorVit(d){
+  if((humorT-=d)>0)return;humorT=r(5,9);
+  const h=vit.el.dataset.humor,cheio=POSTOS.cx1.fila.length>2,L=cheio?['irritada','impaciente']:vit.humores,q=L.filter(k=>k!==h);
+  vit.el.dataset.humor=q[Math.random()*q.length|0];
+}
+const vemNoCaixa=k=>POSTOS[k].fila.length>0||CLI.some(c=>c.estado==='paga'&&c.quer===k&&c.z<4.6&&c.x<5);
 function desenha(){
   for(const p of TODOS){
     const some=p.fase==='fora'||p.oculto,a=p.fase==='anda';
@@ -421,7 +443,7 @@ function quadro(t){
   requestAnimationFrame(quadro);
   const d=Math.max(0,Math.min((t-antes)/1000,.05));antes=t;
   if(rodando){simula(d);if(rodando&&crianca)dicaKid(d);if(rodando)modo==='pao'?dicaPao():modo==='loja'&&dica()}
-  desenha();if(J_)modo==='pao'?painelPao():modo==='caixa'?painelCx():modo==='furto'?painelFu():painel();pinta(d);
+  humorVit(d);desenha();if(J_)modo==='pao'?painelPao():modo==='caixa'?painelCx():modo==='furto'?painelFu():painel();pinta(d);
   if(avisoT>0&&(avisoT-=d)<=0)$('aviso').classList.remove('on');
 }
 
