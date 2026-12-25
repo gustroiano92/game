@@ -46,16 +46,17 @@ const desenho = (id, vivo) => {
     `<g class="parte" fill="${TINTAS[p[i]]?.[1] || '#fff'}"${vivo ? ` data-p="${i}" role="button" tabindex="0" aria-label="${nome}"` : ''}>${forma}</g>`).join('')}<g pointer-events="none">${d.traço}</g></svg>`;
 };
 
-function abrePintar({ area, passos, fim }) {
+// `direto` abre um desenho sem passar pela escolha; é o que o app Hoje usa
+function abrePintar({ area, passos, fim }, direto) {
   let cor = 0;
   function escolher() {
     passos(0, 0);
-    area.innerHTML = `<div class="quadros">${Object.keys(DESENHOS).map(id =>
+    area.innerHTML = `<div class="quadros seis">${desenhosParaPintar().map(id =>
       `<button type="button" class="quadro" data-id="${id}">${desenho(id)}<b>${DESENHOS[id].nome}</b></button>`).join('')}</div>`;
     area.onclick = ev => { const b = ev.target.closest('.quadro'); if (b) { SOM.toca(); pinta(b.dataset.id); } };
   }
   function pinta(id) {
-    fala('cores');
+    if (!direto) fala('cores');
     // desenho terminado recomeça em branco
     const total = DESENHOS[id].partes.length;
     if (Object.keys(Vila.e.pintura[id] || {}).length === total) Vila.e.pintura[id] = {};
@@ -74,10 +75,10 @@ function abrePintar({ area, passos, fim }) {
       } else if (g) {
         p[g.dataset.p] = cor; g.setAttribute('fill', TINTAS[cor][1]);
         SOM.toca(); passos(quantas(), total); Vila.salva();
-        if (quantas() === total && pronto.hidden) { pronto.hidden = false; SOM.pronto(); fala('lindo'); }
+        if (quantas() === total && pronto.hidden) { pronto.hidden = false; SOM.pronto(); fala('lindo'); viraAdesivo(id); }
       } else if (ev.target.closest('.pronto')) fim();
     };
   }
-  escolher();
+  if (direto) pinta(direto); else escolher();
   return () => { area.onclick = null; };
 }

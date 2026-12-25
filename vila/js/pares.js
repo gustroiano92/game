@@ -5,7 +5,10 @@ function abrePares({ area, passos, fim }) {
   const nivel = Vila.e.niveis.pares || 0;
   const n = TAMANHOS_PARES[Math.min(nivel, TAMANHOS_PARES.length - 1)];
   const embaralha = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
-  const tipos = embaralha(Object.keys(FIGURAS)).slice(0, n);
+  // o desenho do dia sempre aparece; corações parecidos entre si ficam de fora
+  const todas = [...new Set([...Object.keys(FIGURAS), ...Object.keys(ADESIVOS)])].filter(k => !['dia', 'rosa', 'feliz'].includes(k) && !k.startsWith('d-'));
+  const tipos = embaralha(todas).slice(0, n);
+  if (FIGURAS.dia) tipos[0] = 'dia';
   const cartas = embaralha([...tipos, ...tipos]);
   let abertas = [], achados = 0, vivo = true;
 
@@ -21,7 +24,7 @@ function abrePares({ area, passos, fim }) {
     if (abertas.length === 2) { clearTimeout(volta); fecha(abertas); abertas = []; }
     const k = cartas[b.dataset.i];
     b.classList.add('aberta');
-    b.setAttribute('aria-label', NOMES_FIGURA[k]);
+    b.setAttribute('aria-label', nomeFigura(k));
     abertas.push(b);
     SOM.toca();
     if (abertas.length < 2) return;

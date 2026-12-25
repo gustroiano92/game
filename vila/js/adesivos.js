@@ -2,7 +2,8 @@
 // Nas telas eles ficam atrás dos botões e nunca recebem toque, então nenhum app fica tapado.
 const coracao = (c, dentro = '') => `<path d="M40 70C14 52 8 38 8 27a16 16 0 0 1 32-6 16 16 0 0 1 32 6c0 11-6 25-32 43Z" fill="${c}"/>${dentro}`;
 const olhos = (x1, x2, y) => `<circle cx="${x1}" cy="${y}" r="4" fill="#33251f"/><circle cx="${x2}" cy="${y}" r="4" fill="#33251f"/>`;
-// [grupo, nome, preço, desenho]; preço 0 já vem livre
+// [grupo, nome, preço, desenho, contorno]; preço 0 já vem livre; o contorno só é preciso quando não pode ser o próprio desenho
+const MEUS = 'Meus desenhos'; // os desenhos do dia que ela pintou (hoje.js)
 const ADESIVOS = {
   gato: ['Bichos', 'Gato', 0, FIGURAS.gato],
   cao: ['Bichos', 'Cachorro', 0, '<path d="M20 16h40a8 8 0 0 1 8 8v20a26 26 0 0 1-56 0V24a8 8 0 0 1 8-8Z" fill="#d9a066"/><path d="M20 14c-12 0-16 14-14 34 10 2 16-8 18-32Zm40 0c12 0 16 14 14 34-10 2-16-8-18-32Z" fill="#8a5a34"/>' + olhos(30, 50, 36) + '<ellipse cx="40" cy="49" rx="7" ry="5" fill="#33251f"/><path d="M40 54v4m0 0q-5 5-9 1m9-1q5 5 9 1" stroke="#33251f" stroke-width="3" stroke-linecap="round"/>'],
@@ -27,7 +28,7 @@ const ADESIVOS = {
   bolinho: ['Comidinhas', 'Bolinho', 10, '<path d="M16 44h48l-7 30H23Z" fill="#8f6bc2"/><path d="M28 46l3 26m9-26v26m12-26-3 26" stroke="#c8b2e6" stroke-width="4"/><path d="M10 46c-2-12 8-14 10-14 0-12 10-18 20-18s20 6 20 18c2 0 12 2 10 14Z" fill="#f7a8c8"/><circle cx="40" cy="11" r="7" fill="#d2453f"/><path d="m25 34 5-3m10 5 5 3m8-12 3 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>']
 };
 // contorno branco de adesivo: o mesmo desenho por baixo, com traço grosso
-const adesivo = id => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 96 96" width="288" height="288" fill="none" aria-hidden="true"><g stroke="#fff" stroke-width="11" stroke-linejoin="round">${ADESIVOS[id][3]}</g>${ADESIVOS[id][3]}</svg>`;
+const adesivo = id => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 96 96" width="288" height="288" fill="none" aria-hidden="true"><g stroke="#fff" stroke-width="11" stroke-linejoin="round">${ADESIVOS[id][4] || ADESIVOS[id][3]}</g>${ADESIVOS[id][3]}</svg>`;
 const temAdesivo = id => !ADESIVOS[id][2] || !!Vila.e.adesivos.tem[id];
 const Colagem = { LADO: .24, MAXIMO: 12, MENOR: .5, MAIOR: 2.6 };
 
@@ -63,7 +64,7 @@ function editaAdesivos({ lista, caixa, camada, mudou = () => {}, pronto }) {
       : `<button type="button" class="botao claro" data-a="folha">${folha ? 'Fechar' : 'Mais adesivos'}</button><button type="button" class="botao" data-a="pronto">Pronto</button>`;
   }
   function mostraFolha() {
-    const cheio = lista.length >= Colagem.MAXIMO, grupos = [...new Set(Object.values(ADESIVOS).map(a => a[0]))];
+    const cheio = lista.length >= Colagem.MAXIMO, grupos = [...new Set(Object.values(ADESIVOS).map(a => a[0]))].sort((a, b) => (b === MEUS) - (a === MEUS));
     q('.folhaAdesivos').innerHTML = `<div class="saldo">${MOEDA}<b>${Vila.e.moedas}</b></div>${cheio ? '<p class="dica">Está cheio! Tire um adesivo antes.</p>' : ''}${grupos.map(g => `<h2>${g}</h2><div>${Object.keys(ADESIVOS).filter(id => ADESIVOS[id][0] === g).map(id =>
       `<button type="button" data-id="${id}" aria-label="${ADESIVOS[id][1]}"${cheio ? ' disabled' : ''}>${adesivo(id)}${temAdesivo(id) ? '' : `<em class="${ADESIVOS[id][2] > Vila.e.moedas ? 'falta' : ''}">${MOEDA}${ADESIVOS[id][2]}</em>`}</button>`).join('')}</div>`).join('')}`;
   }

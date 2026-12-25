@@ -11,6 +11,7 @@ const APPS = [
   { id: 'ajustes', nome: 'Ajustes', cor: '#dcdfe8', abre: c => abreAjustes(c, '') },
   { id: 'adultos', nome: 'Adultos', cor: '#e9e2d4', fixo: true, segura: true },
   { id: 'liz', nome: 'Liz', cor: '#ffe0b0', pronta: () => lizPronta(), abre: c => abreLiz(c) },
+  { id: 'hoje', nome: 'Hoje', cor: '#d3f0ea', abre: c => abreHoje(c) },
   { id: 'ligar', nome: 'Ligar', cor: '#4d9d6b', abre: c => abreLigar(c) },
   { id: 'camera', nome: 'Câmera', cor: '#e9e2d4', abre: c => abreCamera(c) },
   { id: 'fotos', nome: 'Fotos', cor: '#fff', abre: c => abreFotos(c) },

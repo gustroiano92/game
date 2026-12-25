@@ -47,9 +47,9 @@ const Voz = (() => {
     pedido++;
     if (tocando) { try { tocando.stop(); } catch (_) {} tocando = null; }
   }
-  // busca na hora uma fala que não está em lista.json; diz se ela existe
+  // busca na hora uma fala que não está em lista.json, ou um endereço que começa com /; diz se ela existe
   function traz(id) {
-    if (!chegando.has(id)) chegando.set(id, fetch(`falas/${id}.mp3?v=${Vila.VERSAO}`).then(async r => {
+    if (!chegando.has(id)) chegando.set(id, fetch(id[0] === '/' ? id : `falas/${id}.mp3?v=${Vila.VERSAO}`).then(async r => {
       if (!r.ok) return false; // não existe: não pergunta de novo
       doSite.set(id, await r.arrayBuffer()); return true;
     }).catch(() => { chegando.delete(id); return false; }));
