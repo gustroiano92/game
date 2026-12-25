@@ -2,7 +2,8 @@
 const papelDeParede = () => `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true"><g transform="translate(0 210)">${paisagem()}</g></svg>`;
 
 function mostraRelogios() {
-  const d = new Date(), dia = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const d = new Date(); preparaHora(d);
+  const dia = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   for (const e of document.querySelectorAll('.hora')) e.textContent = hora(d);
   for (const e of document.querySelectorAll('.data')) e.textContent = dia[0].toUpperCase() + dia.slice(1);
 }
@@ -30,6 +31,7 @@ function abreApp(id) {
 function bloqueia() { calaVoz(); mostra('bloqueio'); }
 
 $('inicio').addEventListener('click', ev => {
+  if (ev.target.closest('.hora')) return falaHora();
   const b = ev.target.closest('[data-app]');
   if (b) abreApp(b.dataset.app);
 });
@@ -44,7 +46,10 @@ for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('inicio').addE
 $('inicio').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset.app === 'adultos') pedeConta(); });
 document.addEventListener('contextmenu', ev => { if (!ev.target.closest('#adultos')) ev.preventDefault(); });
 
-$('bloqueio').addEventListener('click', () => { acordaSom(); SOM.pronto(); mostra('inicio'); });
+$('falaHora').addEventListener('click', fechaHora);
+$('bloqueio').addEventListener('click', ev => {
+  if (ev.target.closest('.hora')) return falaHora();
+  acordaSom(); SOM.pronto(); mostra('inicio'); });
 $('bloqueia').addEventListener('click', bloqueia);
 
 // depois de um tempo fora, o celular volta bloqueado; no meio de uma atividade, não
