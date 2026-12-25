@@ -186,8 +186,8 @@ function vaiPagar(c){
 function paga(c,d,chegou){
   if(!chegou)return;
   const s=POSTOS[c.quer];
-  if(!c.nafila){c.nafila=true;c.t=c.pedidao?2.2:1.4;s.fila.push(c);reorganiza(s);return}
-  if(s.fila[0]===c&&(c.t-=d)<=0){SOM.caixa();brilho(c,1.2,6);embora(c,false)}
+  if(!c.nafila){c.nafila=true;c.t=modo==='furto'?r(2.2,3.6):c.pedidao?2.2:1.4;s.fila.push(c);reorganiza(s);return}
+  if(s.fila[0]===c&&(c.t-=d)<=0){SOM.caixa();brilho(c,1.2,6);if(modo==='furto')c.temp=true;embora(c,false)}
 }
 function caixas(){
   for(const k of['cx1','cx2']){const s=POSTOS[k],c=s.fila[0],on=!!c&&c.fase!=='anda';s.q.cl=on?'passa':'';$('i_'+k).className='compras'+(on?' on':'')}

@@ -18,12 +18,13 @@ const IC={
   lei:ic('<path d="M9 12h22v22H9Z" fill="#fff" stroke="#1f7bff" stroke-width="2"/><path d="m9 12 5-8h12l5 8Z" fill="#1f7bff"/><path d="M9 20h22v8H9Z" fill="#1f7bff"/>'),
   ovo:ic('<path d="M3 20h34l-3 13H6Z" fill="#b98a5a"/><ellipse cx="11" cy="17" rx="6" ry="8" fill="#ffe6c9"/><ellipse cx="20" cy="17" rx="6" ry="8" fill="#fff3e2"/><ellipse cx="29" cy="17" rx="6" ry="8" fill="#ffe6c9"/><path d="M3 21h34v4H3Z" fill="#d6a877"/>'),
   car:ic('<rect x="3" y="6" width="34" height="24" rx="4" fill="#1f7bff"/><path d="M3 12h34v6H3Z" fill="#17171d"/><path d="M8 24h10" stroke="#fff" stroke-width="3"/>'),
+  cel:ic('<rect x="11" y="2" width="18" height="32" rx="4" fill="#17171d"/><rect x="13" y="6" width="14" height="22" fill="#7ad7ff"/><circle cx="20" cy="31" r="1.500" fill="#fff"/>'),
   est:c=>ic(`<path d="m20 2 5.500 11.500L38 15l-9 8.500L31.500 35 20 29 8.500 35 11 23.500 2 15l12.500-1.500Z" fill="${c}" stroke="#2b1408" stroke-width="2" stroke-linejoin="round"/>`)
 };
 
 // ---------- progresso salvo no aparelho ----------
 const CHAVE='correria-no-mix';
-const NOVO=()=>({dia:1,caixa:0,up:{},estrelas:{},som:true,vistos:{},recPao:0,diaCx:1,recCx:0});
+const NOVO=()=>({dia:1,caixa:0,up:{},estrelas:{},som:true,vistos:{},recPao:0,diaCx:1,recCx:0,diaFu:1});
 // um modo por vez: A loja inteira volta ao menu quando isto for true
 const LOJA_INTEIRA=false;
 let G=NOVO();
@@ -54,10 +55,10 @@ const calmo=matchMedia('(prefers-reduced-motion: reduce)');
 const GUS=gente('pai',406,240,{lado:.1}),LIV=gente('livi',296,240,{vel:1.9,lado:-.12}),CEC=gente('ceci',236,200,{vel:1.9,lado:0});
 const raq=gente('raq',341,240,{}),tati=gente('tati',341,240,{}),vit=gente('vit',341,240,{}),kat=gente('kat',341,240,{}),LAD=gente('lad1',341,240,{lado:0});
 // clientes: os cinco originais e mais nove com outras roupas
-const ROUPA=['#8b3dff','#00a0c4','#ff4fa8','#ff7a1a','#2d62ff','#00a85c','#e8112d','#7a5230','#14808a'];
+const ROUPA=['#8b3dff','#00a0c4','#ff4fa8','#ff7a1a','#2d62ff','#00a85c','#e8112d','#7a5230','#14808a','#c2185b','#5b6b1f','#3a3f4a','#d08a00'];
 const BLUSA=['#ff7a1a','#ff2e4d','#ffd21f','#2d62ff','#00c26e'],SOMBRA=['#ec5f00','#d9142f','#f0b800','#1b48d9','#00a35c'];
 const CLI=[];
-for(let i=0;i<14;i++){
+for(let i=0;i<18;i++){
   const b=i%5;
   if(i>4){const e=$('c'+b).cloneNode(true),cor=ROUPA[i-5];e.id='c'+i;e.innerHTML=e.innerHTML.replaceAll(BLUSA[b],cor).replaceAll(SOMBRA[b],cor);loja.append(e)}
   CLI.push(gente('c'+i,341,240,{fase:'fora',n:i,lado:(i%5-2)*.11}));
@@ -177,7 +178,7 @@ function reorganiza(s){s.fila.forEach((c,i)=>{const[X,Z]=lugar(s,i);if(c.x!==X||
 function embora(c,bravo){
   const s=POSTOS[c.quer];if(s&&s.fila.includes(c)){s.fila.splice(s.fila.indexOf(c),1);reorganiza(s)}
   c.estado='sai';c.bravo=bravo;c.costas=false;c.vel=bravo?3:2.4;
-  if(modo==='caixa'&&bravo){rota(c,7.4,.4);c.rota.push([7.4,-1.8]);return}
+  if((modo==='caixa'||modo==='furto')&&bravo){rota(c,7.4,.4);c.rota.push([7.4,-1.8]);return}
   if(modo==='pao'&&bravo){perdeVida(c);rota(c,7.4,.4);c.rota.push([7.4,-1.8]);return}
   if(bravo){J_.perdidos++;J_.combo=0;SOM.bravo();voa('Desisti!',c.x,2.6,c.z,'mau');rota(c,7.4,.4);c.rota.push([7.4,-1.8])}
   else{c.rota=[...(c.quer==='cx1'?[[4.15,.6]]:[[1.98,.62],[4.15,.62]]),[7.2,.35],[7.4,-1.8]];c.fase='anda'}
@@ -186,7 +187,8 @@ function cliente(c,d){
   if(c.estado==='fora')return;
   const chegou=c.fase!=='anda'||anda(c,d);
   if(chegou)c.fase='';
-  if(c.estado==='sai'){if(chegou){c.estado='fora';c.fase='fora'}return}
+  if(modo==='furto'&&(c.preso>0||c.estado==='passeia'||c.estado==='entrega'))return clienteFu(c,d,chegou);
+  if(c.estado==='sai'){if(chegou){if(modo==='furto')saiuFu(c);c.estado='fora';c.fase='fora'}return}
   if(modo==='caixa')return clienteCx(c,d,chegou);
   if(c.estado==='paga')return paga(c,d,chegou);
   if(c.estado==='vai'){
@@ -327,11 +329,11 @@ function alegria(){
   for(const c of contam()){c.pac=1;brilho(c,1.6,4)}
   SOM.festa();voa('Todo mundo feliz!',LIV.x,2.5,LIV.z,'bom');fogo(W/2,H*.35);
 }
-const alegriaPronta=()=>LIV.modo==='corre'&&LIV.usou!==J_.men.length+'/'+J_.n+'/'+J_.t0;
+const alegriaPronta=()=>modo!=='furto'&&LIV.modo==='corre'&&LIV.usou!==J_.men.length+'/'+J_.n+'/'+J_.t0;
 
 // ---------- toque direto na loja ----------
 loja.addEventListener('pointerdown',e=>{
-  if(!rodando)return;acordaSom();if(modo==='caixa')return toqueCx(e);if(modo==='pao'&&!alegriaPerto(e))return toquePao(e);
+  if(!rodando)return;acordaSom();if(modo==='caixa')return toqueCx(e);if(modo==='furto')return toqueFu(e);if(modo==='pao'&&!alegriaPerto(e))return toquePao(e);
   const A=[],pt=(X,Y,Z,f,R=44)=>{const q=pr(X,Y,Z),D=Math.hypot(q[0]-e.clientX,q[1]-e.clientY);if(D<R)A.push([D,f])};
   if(LAD.modo!=='fora'&&LAD.modo!=='solto')pt(LAD.x,1,LAD.z,chamaGustavo,56);
   if(alegriaPronta()){pt(LIV.x,.9,LIV.z,alegria,56);pt(CEC.x,.8,CEC.z,alegria,50)}
@@ -388,7 +390,7 @@ function dica(){
 
 // ---------- quadro a quadro ----------
 function simula(d){
-  if(modo==='pao')return simulaPao(d);if(modo==='caixa')return simulaCx(d);
+  if(modo==='pao')return simulaPao(d);if(modo==='caixa')return simulaCx(d);if(modo==='furto')return simulaFu(d);
   J_.t+=d;
   if(J_.t<J_.dur){if((J_.prox-=d)<=0){entra();const u=J_.t/J_.dur,pico=J_.n>=4&&u>.45&&u<.65?.65:1;J_.prox=intervalo(J_.n)*pico*r(.75,1.25)}}
   else if(!J_.fechou){J_.fechou=true;aviso('Portas fechadas: atenda quem ficou!',3);SOM.fim()}
@@ -410,7 +412,7 @@ function desenha(){
     p.el.style.transform=`translate(${q[0]}px,${q[1]-pulo*u}px) scale(${s}) rotate(${(p.dir||0)*(a?4:0)}deg) translate(${-p.cx}px,${-p.p}px)`;
   }
   if(!J_)return;
-  for(const c of CLI)if(c.fase!=='fora')mostraBalao(c,c.estado==='sai'?(c.bravo?'bravo':''):c.estado==='fila'||(c.estado==='prat'&&!c.pegou)?(modo==='pao'?String(c.quer_n):c.quer.startsWith('cx')?'cx':c.quer):'',c.bravo&&c.estado==='sai'?1:c.pac);
+  for(const c of CLI)if(c.fase!=='fora')mostraBalao(c,modo==='furto'?c.balao||'':c.estado==='sai'?(c.bravo?'bravo':''):c.estado==='fila'||(c.estado==='prat'&&!c.pegou)?(modo==='pao'?String(c.quer_n):c.quer.startsWith('cx')?'cx':c.quer):'',c.bravo&&c.estado==='sai'?1:c.pac);
   if(LAD.fase!=='fora')mostraBalao(LAD,LAD.modo==='solto'?'':'lad',1);
   if(LIV.fase!=='fora')mostraBalao(LIV,alegriaPronta()?'cor':'',1);
 }
@@ -419,7 +421,7 @@ function quadro(t){
   requestAnimationFrame(quadro);
   const d=Math.max(0,Math.min((t-antes)/1000,.05));antes=t;
   if(rodando){simula(d);if(rodando&&crianca)dicaKid(d);if(rodando)modo==='pao'?dicaPao():modo==='loja'&&dica()}
-  desenha();if(J_)modo==='pao'?painelPao():modo==='caixa'?painelCx():painel();pinta(d);
+  desenha();if(J_)modo==='pao'?painelPao():modo==='caixa'?painelCx():modo==='furto'?painelFu():painel();pinta(d);
   if(avisoT>0&&(avisoT-=d)<=0)$('aviso').classList.remove('on');
 }
 
@@ -433,7 +435,7 @@ function capa(){
   mudaModo('loja');arruma();J_=null;$('topo').hidden=$('barra').hidden=true;
   const nome='<h1 class="letreiro">Correria<br>no Mix</h1>';
   if(G.kid){ligaKid(true);return abre(nome+capaKid()+chaveKid()+som(),true)}
-  abre(`${nome}<button type="button" class="grande" data-a="pao">Balcão do pão<small>${G.recPao?'Recorde: '+G.recPao+' pontos':'Não deixe faltar pão'}</small></button><button type="button" class="grande outro" data-a="caixa">Caixa<small>Dia ${G.diaCx}: troco certo e meta batida</small></button>${LOJA_INTEIRA?`<button type="button" class="grande outro" data-a="jogar">A loja inteira<small>Dia ${G.dia}</small></button>`:''}${chaveKid()}${som()}`,true);
+  abre(`${nome}<button type="button" class="grande" data-a="pao">Balcão do pão<small>${G.recPao?'Recorde: '+G.recPao+' pontos':'Não deixe faltar pão'}</small></button><button type="button" class="grande outro" data-a="caixa">Caixa<small>Dia ${G.diaCx}: troco certo e meta batida</small></button><button type="button" class="grande preto" data-a="furto">Olho Vivo<small>Dia ${G.diaFu}: descubra quem é o ladrão</small></button>${LOJA_INTEIRA?`<button type="button" class="grande outro" data-a="jogar">A loja inteira<small>Dia ${G.dia}</small></button>`:''}${chaveKid()}${som()}`,true);
 }
 function jogar(){
   mudaModo('loja');
@@ -442,7 +444,7 @@ function jogar(){
   const n=NOVIDADES[G.dia];
   abre(`<h2>Dia ${G.dia}</h2>${n?`<div class="novo">${IC[n[0]]}<div><b>${n[1]}</b><br>${n[2]}</div></div>`:''}<p>Meta de hoje: <b>R$ ${meta(G.dia)}</b></p><button type="button" class="grande" data-a="comeca">Abrir a loja</button>`);
 }
-function pausar(){if(!rodando)return;if(modo==='pao')return pausaPao();if(modo==='caixa')return pausaCx();abre(`<h2>Pausa</h2><p>Dia ${G.dia}, R$ ${J_.din} de ${J_.meta}</p><button type="button" class="grande" data-a="volta">Voltar ao jogo</button><button type="button" class="leve" data-a="jogar">Recomeçar o dia</button><br>${som()}<button type="button" class="leve" data-a="menu">Menu</button><br><button type="button" class="leve" data-a="zera">Apagar tudo e voltar ao dia 1</button>`)}
+function pausar(){if(!rodando)return;if(modo==='pao')return pausaPao();if(modo==='caixa')return pausaCx();if(modo==='furto')return pausaFu();abre(`<h2>Pausa</h2><p>Dia ${G.dia}, R$ ${J_.din} de ${J_.meta}</p><button type="button" class="grande" data-a="volta">Voltar ao jogo</button><button type="button" class="leve" data-a="jogar">Recomeçar o dia</button><br>${som()}<button type="button" class="leve" data-a="menu">Menu</button><br><button type="button" class="leve" data-a="zera">Apagar tudo e voltar ao dia 1</button>`)}
 let fimR=null;
 function acabou(){
   const j=J_,q=j.din/j.meta,e=q>=1.4?3:q>=1.18?2:q>=1?1:0;
@@ -471,6 +473,9 @@ cartao.addEventListener('click',e=>{
   else if(a==='comecaPao')comecaPao();
   else if(a==='caixa')telaCx();
   else if(a==='kid'){G.kid=!G.kid;salva();capa();if(G.kid)fala('Oi! Vamos brincar de mercadinho?')}
+  else if(a==='furto')telaFu();
+  else if(a==='comecaFu')comecaFu();
+  else if(a==='zeraFu'){if(b.dataset.certeza){G.diaFu=1;salva();telaFu()}else{b.dataset.certeza=1;b.textContent='Toque de novo para confirmar'}}
   else if(a==='kidPao')jogaKid('pao');
   else if(a==='kidCx')jogaKid('caixa');
   else if(a==='comecaCx')comecaCx();
@@ -489,7 +494,7 @@ function encaixa(){
   dpr=Math.min(devicePixelRatio||1,2,3200/W);cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
   const emPe=H>W;giraCamera(emPe?.2:.3,emPe?.98:.66);
   const h=[$('topo'),$('barra')].map(e=>{const o=e.hidden;e.hidden=false;const a=e.offsetHeight;e.hidden=o;return a}),cx=modo==='caixa'?$('pdv'):null,WL=W-(cx&&!emPe?cx.offsetWidth:0),t=h[0]+(emPe?34:6),b=H-h[1]-(cx?(emPe?cx.offsetHeight+6:0):emPe?30:0);
-  const P=(modo==='pao'?pontosPao():modo==='caixa'?[[0,2.3,.4],[0,3,16],[9,2.2,16],[0,0,.4],[9,0,.2],[9.1,1.3,5.7]]:[[0,2.3,0],[0,2.2,16],[9,2.2,16],[9,0,16],[0,0,-1],[9,0,-1.6],[9.1,1.3,5.7]]).map(p=>cam(...p)),X=P.map(p=>p[0]),Y=P.map(p=>p[1]);
+  const P=(modo==='pao'?pontosPao():modo==='furto'?[[0,2.3,.4],[0,2.6,16],[9,2.2,16],[0,0,-.4],[9,0,-1],[9.1,1.3,5.7]]:modo==='caixa'?[[0,2.3,.4],[0,3,16],[9,2.2,16],[0,0,.4],[9,0,.2],[9.1,1.3,5.7]]:[[0,2.3,0],[0,2.2,16],[9,2.2,16],[9,0,16],[0,0,-1],[9,0,-1.6],[9.1,1.3,5.7]]).map(p=>cam(...p)),X=P.map(p=>p[0]),Y=P.map(p=>p[1]);
   const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
   F=Math.min(WL*.985/(x1-x0),(b-t)/(y1-y0));OX=WL/2-F*(x0+x1)/2;OY=modo==='pao'?t+(emPe?H*.13:0)-F*y0:(t+b)/2-F*(y0+y1)/2;
   cenario();pilha(0);
@@ -497,7 +502,7 @@ function encaixa(){
   for(const k of RK){const q=pr(...PRAT[k].badge);PRAT[k].el.style.transform=`translate(${Math.max(34,Math.min(W-34,q[0]))}px,${q[1]}px) scale(var(--e,1))`}
 }
 function mudaModo(m){
-  document.body.classList.toggle('so-pao',m==='pao');document.body.classList.toggle('so-caixa',m==='caixa');
+  document.body.classList.toggle('so-pao',m==='pao');document.body.classList.toggle('so-caixa',m==='caixa');document.body.classList.toggle('so-furto',m==='furto');
   if(m===modo)return;modo=m;encaixa();
 }
 // o iPhone às vezes dá zoom em toques rápidos mesmo com touch-action

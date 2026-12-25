@@ -12,6 +12,10 @@ O objetivo é não deixar faltar pão. O carrinho tem 5 esteiras de 30 pães. A 
 
 A Vitória atende o caixa: toque nos produtos para passar, monte o troco com as notas e moedas e entregue. Cada dia tem uma meta de vendas, que sobe junto com a dificuldade. Troco a mais é quebra de caixa e sai do total; troco a menos faz o cliente reclamar. Às vezes acaba o troco (toque na porta do fundo) ou o pão vem com a etiqueta errada (toque na Rachel). Se quem está sendo atendido desiste, a compra é cancelada e precisa voltar para a gôndola. Com 3 desistências o dia acaba. A dificuldade está em `CXA`, no começo de `js/caixa.js`.
 
+## Olho Vivo
+
+Pessoas andam pela loja enchendo a cestinha, mas algumas são ladrões e escondem o produto na roupa ou na bolsa. Toque em quem furtou para dar o flagrante. Ladrão que sai com algo escondido vira prejuízo, e cliente acusado à toa larga as compras, que também viram prejuízo. Para passar de dia, é preciso pegar metade dos ladrões. Entregas, filas da padaria e do caixa e as meninas correndo servem de distração. O dia acaba se o prejuízo passar do limite ou com 3 acusações erradas. A dificuldade está em `OLHO`, no começo de `js/furto.js`.
+
 ## Modo criança
 
 Liga e desliga por uma chave na tela inicial. São os mesmos dois modos, para crianças de até uns 4 anos, em `js/crianca.js`. Ninguém desiste, não dá para perder e a voz do próprio aparelho diz o que fazer e conta os pães. No pão, os pedidos vão de 1 a 6, o carrinho enche devagar e para sozinho no número certo. No caixa, em vez de conta, a criança acha a nota ou moeda igual à que aparece.
