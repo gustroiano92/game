@@ -1,6 +1,7 @@
 // Hora falada: tocar em qualquer relógio diz a hora, e o desenho acompanha a fala
 // (primeiro as horas, depois os minutos, por fim a parte do dia).
-// Áudios em vila/falas/horas: h1 a h11, meiodia, meianoite, m1 a m59 e a parte do dia.
+// Áudios em vila/falas/horas: h1 a h11, meiodia e meianoite para a hora exata; os mesmos com
+// "c" na frente quando vêm os minutos (a voz não fecha a frase); m1 a m59; e a parte do dia.
 // Mostrador, números e fala usam sempre 12 horas, para dizerem a mesma coisa.
 const hora = d => `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
 const PARTES_DO_DIA = [['madrugada', 'madrugada', 5], ['manha', 'manhã', 12], ['tarde', 'tarde', 18], ['noite', 'noite', 24]];
@@ -15,7 +16,7 @@ function partesDaFala(d) {
   const h = d.getHours(), m = d.getMinutes(), h12 = h % 12;
   const [idParte, parte] = parteDoDia(h);
   const cheia = h === 0 ? ['meianoite', 'É meia-noite'] : h === 12 ? ['meiodia', 'É meio-dia'] : ['h' + h12, h12 === 1 ? 'É 1 hora' : `São ${h12} horas`];
-  const l = [{ fase: 'horas', id: cheia[0], texto: cheia[1] }];
+  const l = [{ fase: 'horas', id: (m ? 'c' : '') + cheia[0], texto: cheia[1] }];
   if (m) l.push({ fase: 'minutos', id: 'm' + m, texto: m === 1 ? 'e 1 minuto' : `e ${m} minutos` });
   // meio-dia e meia-noite já dizem a parte do dia
   if (h12) l.push({ fase: 'parte', id: idParte, texto: `É de ${parte}` });
@@ -49,7 +50,7 @@ async function falaHora() {
     // a fala manda no tempo; sem áudio, dá tempo de olhar cada parte
     const falou = Vila.e.voz && await Voz.traz('horas/' + p.id) && minha === vezHora && await Voz.toca('horas/' + p.id);
     if (minha !== vezHora) return;
-    await espera(falou ? 120 : 1900);
+    await espera(!falou ? 1900 : p.fase === 'horas' && m ? 0 : 250); // horas e minutos são uma frase só
   }
   if (minha !== vezHora) return;
   tela.className = 'tudo';
