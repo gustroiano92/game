@@ -117,8 +117,12 @@ function tocar(c, som) {
     if (s !== c) return ok();
     const fonte = audio.createBufferSource();
     fonte.buffer = som;
-    fonte.connect(audio.destination);
+    // O iPhone pode abaixar o som com o microfone aberto (WebKit 236219); o compressor evita estouro.
+    const ganho = audio.createGain();
+    ganho.gain.value = 1.6;
+    fonte.connect(ganho).connect(audio.createDynamicsCompressor()).connect(audio.destination);
     fonte.onended = ok;
+    setTimeout(ok, som.duration * 1000 + 1500); // se o fim do som não vier, a conversa não trava
     c.fonte = fonte;
     fonte.start();
   });

@@ -14,11 +14,13 @@
   button { margin-top: 14px; width: 100%; min-height: 52px; font: inherit; font-weight: 700; border: 0; border-radius: 26px; background: #2f7a53; color: #fff; }
   button:disabled { opacity: .5; }
   :focus-visible { outline: 3px solid #24402f; outline-offset: 3px; }
+  #voltar { display: inline-block; padding: 12px 18px; margin-bottom: 14px; border-radius: 24px; background: #fff; color: inherit; font-weight: 700; text-decoration: none; }
   ul { list-style: none; margin: 16px 0; padding: 0; }
   li { padding: 14px 0; border-top: 1px solid #b9cdbf; }
 </style>
 </head>
 <body>
+<a id="voltar" href="/vila/" hidden>‹ Voltar</a>
 <h1>Avisos da Liz</h1>
 <p>Dia e hora em que a criança disse algo que pareceu sério e a Liz pediu para chamar um adulto. O que foi dito não fica guardado. Cada aviso some depois de 30 dias.</p>
 <form id="entrada">
@@ -30,6 +32,7 @@
 <ul id="lista"></ul>
 <script>
 const $ = (id) => document.getElementById(id);
+$("voltar").hidden = !location.pathname.startsWith("/liz/");
 const ERROS = { codigo: "Código errado.", calma: "Muitas tentativas. Espere um minuto." };
 const data = new Intl.DateTimeFormat("pt-BR", { dateStyle: "full", timeStyle: "short", timeZone: "America/Sao_Paulo" });
 $("entrada").addEventListener("submit", async (ev) => {
