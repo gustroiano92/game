@@ -1,15 +1,31 @@
 // Câmera e Fotos. As fotos ficam só neste aparelho e não vão para o app Fotos do iPhone.
-const LADO_FOTO = 1280;
-async function guardaFoto(fonte, l, a, espelha) {
-  const e = Math.min(1, LADO_FOTO / Math.max(l, a)), c = document.createElement('canvas');
+const LADO_FOTO = 1280, LADO_MINI = 240;
+async function emJpeg(fonte, l, a, lado, espelha) {
+  const e = Math.min(1, lado / Math.max(l, a)), c = document.createElement('canvas');
   c.width = Math.round(l * e); c.height = Math.round(a * e);
   const x = c.getContext('2d');
   if (espelha) { x.translate(c.width, 0); x.scale(-1, 1); }
   x.drawImage(fonte, 0, 0, c.width, c.height);
   const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85));
+  c.width = c.height = 0; // devolve a memória já; o Safari demora a soltar
   if (!b) throw new Error('foto');
-  await Banco.poe('fotos', Date.now(), await b.arrayBuffer());
-  return b;
+  return b.arrayBuffer();
+}
+const comoFoto = dados => new Blob([dados], { type: 'image/jpeg' });
+// a galeria mostra a miniatura: abrir todas as fotos inteiras esgota a memória de um iPhone antigo
+async function guardaFoto(fonte, l, a, espelha) {
+  const id = Date.now(), mini = await emJpeg(fonte, l, a, LADO_MINI, espelha);
+  await Banco.poe('fotos', id, await emJpeg(fonte, l, a, LADO_FOTO, espelha));
+  await Banco.poe('minis', id, mini);
+  return comoFoto(mini);
+}
+async function miniatura(id) {
+  let m = await Banco.le('minis', id);
+  if (!m) { // foto de antes das miniaturas
+    const u = URL.createObjectURL(comoFoto(await Banco.le('fotos', id))), i = new Image(); i.src = u;
+    try { await i.decode(); m = await emJpeg(i, i.naturalWidth, i.naturalHeight, LADO_MINI); await Banco.poe('minis', id, m); } finally { URL.revokeObjectURL(u); }
+  }
+  return comoFoto(m);
 }
 
 function abreCamera({ area }) {
@@ -63,20 +79,23 @@ function abreCamera({ area }) {
 
 function abreFotos({ area }) {
   let ids = [], vivo = true, fechaEditor = null; const urls = new Map();
+  let aberta = ''; // só uma foto inteira por vez
   const url = async id => {
-    if (!urls.has(id)) urls.set(id, URL.createObjectURL(new Blob([await Banco.le('fotos', id)], { type: 'image/jpeg' })));
+    if (!urls.has(id)) urls.set(id, URL.createObjectURL(await miniatura(id)));
     return urls.get(id);
   };
+  const solta = () => { if (aberta) URL.revokeObjectURL(aberta); aberta = ''; };
   async function grade(abreNova) {
     try { ids = (await Banco.ids('fotos')).reverse(); } catch (_) { ids = []; }
     if (!vivo) return;
     if (abreNova && ids.length) return foto(0);
     area.innerHTML = ids.length ? `<div class="grade">${ids.map((id, i) => `<button type="button" data-i="${i}" aria-label="Foto ${i + 1}"></button>`).join('')}</div>`
       : '<p class="vazio">Ainda não tem fotos. Tire uma na Câmera!</p>';
-    for (const b of area.querySelectorAll('[data-i]')) { const u = await url(ids[b.dataset.i]); if (!vivo) return; b.innerHTML = `<img src="${u}" alt="">`; }
+    for (const b of area.querySelectorAll('[data-i]')) { let u; try { u = await url(ids[b.dataset.i]); } catch (_) { continue; } if (!vivo) return; if (!b.isConnected) return; b.innerHTML = `<img src="${u}" alt="">`; }
   }
   async function foto(i) {
-    const u = await url(ids[i]); if (!vivo) return;
+    const dados = await Banco.le('fotos', ids[i]); if (!vivo) return;
+    solta(); const u = aberta = URL.createObjectURL(comoFoto(dados));
     area.innerHTML = `<div class="foto"><img src="${u}" alt="Foto ${i + 1}"></div><div class="botoesFoto"><button type="button" class="botao claro" data-a="grade">Todas</button><button type="button" class="botao claro" data-a="enfeita">Adesivos</button><button type="button" class="botao" data-a="apaga" data-id="${i}">Apagar</button></div>`;
   }
   function enfeita() {
@@ -99,10 +118,10 @@ function abreFotos({ area }) {
     else if (b.dataset.a === 'enfeita') enfeita();
     else if (b.dataset.certeza) {
       const id = ids[b.dataset.id];
-      try { await Banco.tira('fotos', id); if (urls.has(id)) URL.revokeObjectURL(urls.get(id)); urls.delete(id); } catch (_) {}
+      try { await Banco.tira('fotos', id); await Banco.tira('minis', id); if (urls.has(id)) URL.revokeObjectURL(urls.get(id)); urls.delete(id); } catch (_) {}
       if (vivo) grade();
     } else { b.dataset.certeza = 1; b.textContent = 'Apagar mesmo?'; }
   };
   grade();
-  return () => { vivo = false; if (fechaEditor) fechaEditor(); urls.forEach(u => URL.revokeObjectURL(u)); };
+  return () => { vivo = false; if (fechaEditor) fechaEditor(); solta(); urls.forEach(u => URL.revokeObjectURL(u)); };
 }

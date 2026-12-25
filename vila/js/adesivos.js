@@ -32,8 +32,9 @@ const temAdesivo = id => !ADESIVOS[id][2] || !!Vila.e.adesivos.tem[id];
 const Colagem = { LADO: .24, MAXIMO: 12, MENOR: .5, MAIOR: 2.6 };
 
 // lado é o tamanho do adesivo de escala 1; posições são frações da tela ou da foto
+const estiloAdesivo = (a, lado) => `left:${a.x * 100}%;top:${a.y * 100}%;width:${lado};height:${lado};transform:translate(-50%,-50%) rotate(${a.g}deg) scale(${a.t})`;
 function desenhaAdesivos(el, lista, lado = '24vmin') {
-  el.innerHTML = lista.filter(a => ADESIVOS[a.id]).map(a => `<div style="left:${a.x * 100}%;top:${a.y * 100}%;width:${lado};height:${lado};transform:translate(-50%,-50%) rotate(${a.g}deg) scale(${a.t})">${adesivo(a.id)}</div>`).join('');
+  el.innerHTML = lista.map(a => `<div style="${estiloAdesivo(a, lado)}">${ADESIVOS[a.id] ? adesivo(a.id) : ''}</div>`).join('');
 }
 const mostraAdesivos = tela => desenhaAdesivos($('camada'), Vila.e.adesivos[tela]);
 
@@ -41,15 +42,16 @@ const mostraAdesivos = tela => desenhaAdesivos($('camada'), Vila.e.adesivos[tela
 // lista é alterada no lugar; caixa() devolve o retângulo onde se cola; camada é onde se desenha
 function editaAdesivos({ lista, caixa, camada, mudou = () => {}, pronto }) {
   const cola = $('cola'), dedos = new Map();
-  let sel = -1, antes = null, folha = false, moveu = false;
+  let sel = -1, antes = null, folha = false, moveu = false, quadro = 0;
   cola.hidden = false;
   cola.innerHTML = '<div class="pega"></div><div class="moldura" hidden></div><div class="folhaAdesivos" hidden></div><div class="ferramentas"></div>';
   const q = s => cola.querySelector(s), pega = q('.pega'), moldura = q('.moldura');
   const lado = () => { const c = caixa(); return Colagem.LADO * Math.min(c.width, c.height); };
   const F = (a, nome, d) => `<button type="button" data-a="${a}" aria-label="${nome}"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></button>`;
-  function desenha() {
+  function desenha(soMexeu) {
     const c = caixa(), a = lista[sel];
-    desenhaAdesivos(camada, lista, lado() + 'px');
+    if (soMexeu === true) camada.children[sel].style.cssText = estiloAdesivo(a, lado() + 'px'); // arrastando: não redesenha os outros
+    else desenhaAdesivos(camada, lista, lado() + 'px');
     moldura.hidden = !a;
     camada.classList.toggle('naFrente', !!a); // o escolhido aparece inteiro; ao colar, vai para trás dos apps
     if (a) moldura.style.cssText = `left:${c.left + a.x * c.width}px;top:${c.top + a.y * c.height}px;width:${lado() * a.t}px;height:${lado() * a.t}px;transform:translate(-50%,-50%) rotate(${a.g}deg)`;
@@ -94,7 +96,8 @@ function editaAdesivos({ lista, caixa, camada, mudou = () => {}, pronto }) {
       if (antes && antes[0]) { a.t = limita(a.t * dist / antes[0], Colagem.MENOR, Colagem.MAIOR); a.g = (a.g + ang - antes[1]) % 360; }
       antes = [dist, ang];
     }
-    moveu = true; cola.classList.add('movendo'); desenha();
+    moveu = true; cola.classList.add('movendo');
+    if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; if (lista[sel]) desenha(true); });
   };
   pega.onpointerup = pega.onpointercancel = ev => {
     dedos.delete(ev.pointerId); antes = null;
@@ -124,7 +127,7 @@ function editaAdesivos({ lista, caixa, camada, mudou = () => {}, pronto }) {
   };
   const refaz = () => desenha();
   addEventListener('resize', refaz);
-  function fecha() { removeEventListener('resize', refaz); camada.classList.remove('naFrente'); cola.hidden = true; cola.innerHTML = ''; cola.onclick = null; }
+  function fecha() { cancelAnimationFrame(quadro); removeEventListener('resize', refaz); camada.classList.remove('naFrente'); cola.hidden = true; cola.innerHTML = ''; cola.onclick = null; }
   escolhe(-1);
   return fecha;
 }
@@ -148,5 +151,7 @@ async function fotoComAdesivos(img, lista) {
     const t = Colagem.LADO * Math.min(l, h) * a.t;
     x.save(); x.translate(a.x * l, a.y * h); x.rotate(a.g * Math.PI / 180); x.drawImage(i, -t / 2, -t / 2, t, t); x.restore();
   }
-  return guardaFoto(c, l, h);
+  const mini = await guardaFoto(c, l, h);
+  c.width = c.height = 0;
+  return mini;
 }
