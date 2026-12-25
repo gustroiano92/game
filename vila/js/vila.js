@@ -76,7 +76,7 @@ function parabens(l) {
     if (b.dataset.a === 'denovo' && !dormindo()) abreLugar(l); else fechaPalco();
   };
   $('area').className = 'a-fim';
-  $('area').innerHTML = `<div class="fim"><h2>Muito bem!</h2><img src="livia.svg" alt="">
+  $('area').innerHTML = `<div class="fim"><h2>Muito bem!</h2><img src="menina.svg" alt="">
     <div class="ganhou">${Array.from({ length: Vila.ESTRELAS }, (_, i) => estrela(i < g.estrelas)).join('')}</div>
     <p class="mais">${MOEDA}<b>+${g.moedas}</b></p>${g.presente ? `<p class="presente">Presente do dia: ${MOEDA}<b>+${g.presente}</b></p>` : ''}
     <button type="button" class="botao" data-a="vila">Voltar para a vila</button>${noite ? '' : '<button type="button" class="botao claro" data-a="denovo">De novo</button>'}</div>`;
@@ -207,7 +207,7 @@ document.addEventListener('keydown', ev => {
     ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   }
 });
-$('livia').addEventListener('click', () => { acordaSom(); fala(dormindo() ? 'dormir' : Vila.resta() <= 300 ? 'quase' : 'oi'); });
+$("menina").addEventListener('click', () => { acordaSom(); fala(dormindo() ? 'dormir' : Vila.resta() <= 300 ? 'quase' : 'oi'); });
 $('voltar').addEventListener('click', fechaPalco);
 $('abreLoja').addEventListener('click', () => { acordaSom(); SOM.toca(); mostra('loja'); mostraLoja(); fala('enfeite'); });
 $('enfeites').addEventListener('click', compra);

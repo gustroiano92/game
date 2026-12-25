@@ -5,7 +5,7 @@ const Vila = (() => {
   const CHAVE = 'vila';
   const MOEDAS = 5, ESTRELAS = 3, PRESENTE = 10;
   const novo = () => ({
-    nome: 'Lívia', som: true, voz: true, moedas: 0,
+    nome: '', som: true, voz: true, moedas: 0,
     escondidos: {},          // lugares que o adulto fechou
     itens: {},               // enfeite comprado: true na vila, false guardado
     ceu: 'dia', ceus: { dia: true },
