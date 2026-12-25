@@ -24,7 +24,7 @@ const IC={
 
 // ---------- progresso salvo no aparelho ----------
 const CHAVE='correria-no-mix';
-const NOVO=()=>({dia:1,caixa:0,up:{},estrelas:{},som:true,vistos:{},recPao:0,diaCx:1,recCx:0,diaFu:1});
+const NOVO=()=>({dia:1,caixa:0,up:{},estrelas:{},som:true,vistos:{},recPao:0,diaCx:1,recCx:0,diaFu:1,olho:0});
 // um modo por vez: A loja inteira volta ao menu quando isto for true
 const LOJA_INTEIRA=false;
 let G=NOVO();
@@ -115,7 +115,7 @@ function mostraBalao(p,icone,pac){
   if(p.blk!==icone){p.blk=icone;e.firstChild.innerHTML=IC[icone]||`<b>${icone}</b>`}
   const g=Math.ceil(pac*20);
   if(g!==p.blg){p.blg=g;e.style.setProperty('--g',g*18+'deg');e.style.setProperty('--c',pac>.55?'#00a85c':pac>.28?'#ff9a00':'#e8112d');e.classList.toggle('r',pac<=.28)}
-  const q=pr(p.x,(p.y||0)+(p===LIV?1.75:2.1),p.z);e.style.transform=`translate(${q[0]}px,${Math.max(q[1],100)}px) scale(var(--e,1))`;
+  const q=pr(p.x,(p.y||0)+(p===LIV?1.75:modo==='furto'?2.5*TAM:2.1),p.z);e.style.transform=`translate(${q[0]}px,${Math.max(q[1],100)}px) scale(var(--e,1))`;
 }
 let avisoT=0;
 function aviso(t,s=2.2){const e=$('aviso');e.textContent=t;e.classList.add('on');avisoT=s}
@@ -429,7 +429,7 @@ function desenha(){
     if(p.n!==undefined)cl+=(p.temp?' temp':'')+(p.temq?' temq':'')+(p.costas||(a&&p.sobe)?' costas':'');
     if(p===GUS)cl+=(p.leva&&p.fase!=='poe'?' leva':'')+(p.fase==='poe'||p.fase==='pega'?' '+p.fase:'')+(p.modo==='persegue'?' corre persegue':'');
     if(p.el.className!==cl)p.el.className=cl;
-    const u=ppm(p.x,0,p.z),s=u*2.4/406*(p===CEC?1.1:1),pulo=p.pulo||(a?Math.abs(Math.sin(p.passo))*.045:0),q=pr(p.x,p.y||0,p.z);
+    const u=ppm(p.x,0,p.z),s=u*2.4/406*(p===CEC?1.1:1)*(modo==='furto'&&(p.n!==undefined||p===GUS)?TAM:1),pulo=p.pulo||(a?Math.abs(Math.sin(p.passo))*.045:0),q=pr(p.x,p.y||0,p.z);
     p.el.style.zIndex=camada(p);
     p.el.style.transform=`translate(${q[0]}px,${q[1]-pulo*u}px) scale(${s}) rotate(${(p.dir||0)*(a?4:0)}deg) translate(${-p.cx}px,${-p.p}px)`;
   }

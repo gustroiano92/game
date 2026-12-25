@@ -190,3 +190,6 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.05;font-weight:800}
 @keyframes atende{from{transform:translate(-5px,0)}to{transform:translate(6px,-5px)}}
 .humor{display:none}#vit[data-humor=emburrada] .emburrada,#vit[data-humor=entediada] .entediada,#vit[data-humor=impaciente] .impaciente,#vit[data-humor=irritada] .irritada,#vit[data-humor=cansada] .cansada{display:inline}
 #vit[data-humor=impaciente] .olhos circle{transform:translateX(3px)}
+.bl.roubo{width:54px;height:54px;margin:-54px 0 0 -27px;background:#e8112d!important;z-index:6}.bl.roubo svg{width:34px;height:31px}.bl.roubo div{background:#fff;animation:none}
+.bl.roubo::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top-color:#e8112d;border-bottom:0}
+.item.roubo{z-index:6;filter:drop-shadow(0 0 2px #e8112d) drop-shadow(0 0 3px #e8112d) drop-shadow(0 0 1px #e8112d)}
