@@ -4,23 +4,24 @@ const papelDeParede = () => `<svg viewBox="0 0 390 844" preserveAspectRatio="xMi
 function mostraRelogios() {
   const d = new Date(); preparaHora(d);
   const dia = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  for (const e of document.querySelectorAll('.hora')) e.textContent = hora(d);
+  for (const e of document.querySelectorAll('.hora')) e.innerHTML = desenhoHora(d);
   for (const e of document.querySelectorAll('.data')) e.textContent = dia[0].toUpperCase() + dia.slice(1);
 }
 function mostraInicio() {
   const e = Vila.e, agora = agoraRotina();
   document.body.dataset.ceu = e.papel;
   comSom = e.som;
+  aplicaGosto();
   mostraRelogios();
   $('papel').innerHTML = papelDeParede();
   $('oi').textContent = `Oi${e.nome ? ', ' + e.nome : ''}!`;
   $('agora').hidden = !agora || !!e.escondidos.rotina;
   if (agora) $('agora').innerHTML = `${pic(agora.p)}<span><small>Agora</small><b>${texto(agora.nome)}</b></span>`;
   const botao = a => `<button type="button" class="app" data-app="${a.id}"${a.segura ? ' aria-label="Área dos adultos. Segure para abrir"' : ''}>${icone(a)}<b>${a.nome}</b></button>`;
-  const abertos = APPS.filter(a => !e.escondidos[a.id]);
-  $('apps').innerHTML = abertos.filter(a => !a.dock).map(botao).join('');
-  $('dock').innerHTML = abertos.filter(a => a.dock).map(botao).join('');
-  $('dock').hidden = !abertos.some(a => a.dock);
+  const todos = appsEmOrdem(), corte = todos.length - NA_BARRA, aberto = a => !e.escondidos[a.id];
+  $('apps').innerHTML = todos.slice(0, corte).filter(aberto).map(botao).join('');
+  $('dock').innerHTML = todos.slice(corte).filter(aberto).map(botao).join('');
+  $('dock').hidden = !todos.slice(corte).some(aberto);
 }
 function abreApp(id) {
   const a = APPS.find(a => a.id === id);
@@ -60,4 +61,6 @@ document.addEventListener('visibilitychange', () => {
 });
 setInterval(mostraRelogios, 5000);
 // a volta do Mercado cai direto na vila
-mostra(new URLSearchParams(location.search).has('vila') ? 'vila' : 'bloqueio');
+aplicaGosto();
+if (Versao.acabouDeAtualizar() && !Vila.e.escondidos.ajustes) abreNoPalco({ ...APPS.find(a => a.id === 'ajustes'), abre: c => abreAjustes(c, 'atualizar') }, 'inicio');
+else mostra(new URLSearchParams(location.search).has('vila') ? 'vila' : 'bloqueio');

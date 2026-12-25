@@ -63,7 +63,8 @@ const Voz = (() => {
       const som = await audio.decodeAudioData(dados.slice(0));
       if (meu !== pedido) return false;
       tocando = audio.createBufferSource();
-      tocando.buffer = som; tocando.connect(audio.destination);
+      tocando.buffer = som; const ganho = audio.createGain(); ganho.gain.value = Vila.volume();
+      tocando.connect(ganho).connect(audio.destination);
       const fim = new Promise(ok => { tocando.onended = ok; });
       tocando.start(); await fim;
       return meu === pedido;

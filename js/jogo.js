@@ -31,7 +31,7 @@ let G=NOVO();
 try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s&&s.dia>0)G={...NOVO(),...s}}catch(e){}
 // aberto pela vila (vila/): só o modo criança, com o som de lá, mais baixo, sem voz sintética e com menos movimento
 const NA_VILA=new URLSearchParams(location.search).has('vila');
-comSom=NA_VILA?Vila.e.som:G.som;if(NA_VILA)volume=.5;
+comSom=NA_VILA?Vila.e.som:G.som;if(NA_VILA)volume=.5*Vila.volume();
 const salva=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(G))}catch(e){}};
 const nv=k=>G.up[k]||0;
 const MELHORIAS=[

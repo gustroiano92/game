@@ -6,7 +6,10 @@ const Vila = (() => {
   const VERSAO = new URL(document.currentScript.src).searchParams.get('v') || '';
   const CHAVE = 'vila';
   const MOEDAS = 5, ESTRELAS = 3, PRESENTE = 10;
+  // gostos da criança, mudados no app Ajustes
+  const GOSTO = { cor: 'vermelho', forma: 'quadrado', tamanho: 'medio', ordem: [], volume: 2, toque: 'gota', relogio: 'numeros', brilho: 'alto' };
   const novo = () => ({
+    gosto: { ...GOSTO },
     nome: '', som: true, voz: true, moedas: 0,
     escondidos: {},          // lugares que o adulto fechou
     itens: {},               // enfeite comprado: true na vila, false guardado
@@ -24,7 +27,7 @@ const Vila = (() => {
   function carrega() {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (s && typeof s === 'object') e = { ...novo(), ...s };
+      if (s && typeof s === 'object') e = { ...novo(), ...s, gosto: { ...GOSTO, ...s.gosto } };
     } catch (_) { /* sem armazenamento, vale só enquanto a página está aberta */ }
   }
   function salva() { try { localStorage.setItem(CHAVE, JSON.stringify(e)); } catch (_) {} }
@@ -64,7 +67,9 @@ const Vila = (() => {
 
   return {
     get e() { return e; },
-    VERSAO, ESTRELAS, carrega, salva, hoje, chaveDia, totalDe, estrelas, concluiu, resta,
+    VERSAO, GOSTO, ESTRELAS, carrega, salva, hoje, chaveDia, totalDe, estrelas, concluiu, resta,
+    // 1 é o volume de sempre; vale para os sons e as falas, aqui e nos jogos
+    volume: () => ([0, .4, .7, 1][e.gosto.volume] ?? .7) / .7,
     conta(sim) { naVila = sim; },
     // apaga o que a criança conquistou; ajustes, contatos e rotina ficam
     apaga() {
