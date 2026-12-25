@@ -8,7 +8,7 @@ const RELOGIOS = { numeros: ['Números'], ponteiros: ['Ponteiros'] };
 const BRILHOS = { baixo: ['Baixo', .45], medio: ['Médio', .22], alto: ['Alto', 0] };
 const VOLUMES = { 0: ['Mudo'], 1: ['Baixo'], 2: ['Médio'], 3: ['Alto'] };
 // o que aparece depois de atualizar; só a versão atual precisa estar aqui
-const NOVIDADES = [['relogio', 'O relógio fala'], ['ajustes', 'Novos Ajustes'], ['adesivos', 'Adesivos']];
+const NOVIDADES = [['liz', 'Converse com a Liz']];
 
 // se uma opção sair do código um dia, vale a do começo
 const opcao = (lista, k) => lista[Vila.e.gosto[k]] || lista[Vila.GOSTO[k]];
@@ -21,10 +21,12 @@ function aplicaGosto() {
   volume = .5 * Vila.volume();
   SOM.toca = opcao(TOQUES, 'toque')[1];
 }
-// os quatro últimos lugares são a barra de baixo; ordem incompleta (app novo) volta à original
+// os quatro últimos lugares são a barra de baixo; app novo entra logo antes dela, sem mexer na ordem que a criança escolheu
 function appsEmOrdem() {
-  const l = Vila.e.gosto.ordem.map(id => APPS.find(a => a.id === id)).filter(Boolean);
-  return new Set(l).size === APPS.length && l.length === APPS.length ? l : APPS;
+  const l = [...new Set(Vila.e.gosto.ordem)].map(id => APPS.find(a => a.id === id)).filter(Boolean);
+  if (l.length < NA_BARRA) return APPS;
+  l.splice(-NA_BARRA, 0, ...APPS.filter(a => !l.includes(a)));
+  return l;
 }
 const NA_BARRA = 4;
 const abreAjustesEm = (pagina, atualizou) => abreNoPalco({ ...APPS.find(a => a.id === 'ajustes'), abre: c => abreAjustes(c, pagina, atualizou) }, 'inicio');
@@ -54,8 +56,8 @@ function abreAjustes({ area, titulo, volta }, pagina, atualizou) {
 
   // miniatura do celular; em "Trocar de lugar" ela vira a própria tela de mexer
   function mini(mexe) {
-    const l = appsEmOrdem(), corte = l.length - NA_BARRA, some = a => Vila.e.escondidos[a.id];
-    const um = (a, i) => mexe ? `<button type="button" data-troca="${i}" aria-label="${a.nome}" aria-pressed="${pega === i}"${some(a) ? ' class="some"' : ''}>${icone(a)}<b>${a.nome}</b></button>` : some(a) ? '' : `<span>${icone(a)}</span>`;
+    const l = appsEmOrdem(), corte = l.length - NA_BARRA, some = a => !appAberto(a);
+    const um = (a, i) => mexe ? `<button type="button" data-troca="${i}" aria-label="${a.nome}" aria-pressed="${pega === i}"${some(a) ? ` class="some"${a.pronta ? ' hidden' : ''}` : ''}>${icone(a)}<b>${a.nome}</b></button>` : some(a) ? '' : `<span>${icone(a)}</span>`;
     return `<div class="mini${mexe ? ' mexe' : ''}"${mexe ? '' : ' aria-hidden="true"'}>${papelDeParede()}<div class="miniHora">${desenhoHora(new Date())}</div>
       <div class="miniApps">${l.slice(0, corte).map(um).join('')}</div><div class="miniBarra">${l.slice(corte).map((a, i) => um(a, i + corte)).join('')}</div></div>`;
   }
@@ -130,7 +132,7 @@ function abreAjustes({ area, titulo, volta }, pagina, atualizou) {
   // acabou de atualizar: mostra o que chegou
   if (atualizou) {
     novidades(`Atualizado! Versão ${Vila.VERSAO}`);
-    area.querySelector('ul').innerHTML = NOVIDADES.map(([i, t]) => `<li>${des(ICONES[i])}<b>${t}</b></li>`).join('');
+    area.querySelector('ul').innerHTML = NOVIDADES.filter(([i]) => { const a = APPS.find(a => a.id === i); return !a || appAberto(a); }).map(([i, t]) => `<li>${des(ICONES[i])}<b>${t}</b></li>`).join('');
     area.querySelector('[data-a=procura]').textContent = 'Procurar de novo';
   }
 }

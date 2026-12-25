@@ -29,6 +29,7 @@ Em `vila/` fica a tela inicial: um celular de brinquedo, com tela de bloqueio, r
 - Contatos, rotina, fotos e falas gravadas ficam só no aparelho. Quem faz a ligação é o iPhone (`tel:` e `facetime:`).
 
 - Ajustes é o app de configurações da criança: papel de parede, cores, ícones, ordem dos apps, sons, relógio, brilho e atualização (`vila/js/ajustes.js`). Ao publicar uma versão, troque também `NOVIDADES`, que ela vê depois de atualizar.
+- Liz: conversa por voz com uma IA (`vila/js/liz.js`). Só aparece depois que um adulto digita o código da família em Adultos; o código fica no aparelho. As chaves, a revisão das respostas e o limite por dia ficam no servidor dela.
 - Aparelho mínimo: iOS 15.8, tela de 375x667 (iPhone 6s). O Safari dele não tem `cqw`, `cqh` nem `@container`: use `--l1` e `--a1` (1% da largura e da altura da área), medidos em `vila/js/celular.js`. A galeria mostra miniaturas e abre uma foto inteira por vez, por causa da memória.
 - Adesivos: a criança cola, arrasta, gira e aumenta nas telas de início e de bloqueio (em Ajustes) e nas fotos (em Fotos, que guarda uma cópia). Para criar um, acrescente um item em `ADESIVOS`, em `vila/js/adesivos.js`; preço 0 já vem livre.
 - Hora falada: tocar em qualquer relógio diz a hora, e o desenho acompanha a fala (`vila/js/hora.js`, áudios em `vila/falas/horas/`). O celular mostra 12 horas, para o número ser igual ao que a voz diz.
