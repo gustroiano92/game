@@ -351,3 +351,23 @@ input{width:100%;min-height:54px;padding:4px 16px;border:3px solid #bba98f;borde
 #atualiza:disabled{opacity:.5}
 .escolhas:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
 #painel a{color:#1c4fd6;font-weight:800}
+
+/* ---------- Hoje: a novidade do dia ---------- */
+#palco:has(.a-hoje){background:#d3f0ea}
+.hoje,.historia,.pergunta,.missao{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;margin:auto;text-align:center}
+.cartaz{display:flex;align-items:center;gap:14px;width:100%;padding:10px 16px;border-radius:28px;background:#fff;text-align:left;font-size:23px;line-height:1.2}.cartaz>svg{width:min(120px,22*var(--a1));flex:none}.cartaz p{font-weight:700}.cartaz p b{display:block;font-size:30px;font-weight:800;line-height:1.05}
+.partes{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.partes button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 8px;border-radius:26px;background:#fff;font-size:22px}.partes svg{width:min(92px,16*var(--a1))}.partes b{font-weight:800}.partes .ok{position:absolute;right:10px;top:10px}
+.linhaHoje{display:flex;align-items:center;gap:12px;width:100%}.linhaHoje .botao{margin:0;flex:1}.linhaHoje h2{flex:1;text-align:left;font-size:26px;font-weight:800;line-height:1.15}
+.ouvir{flex:none;display:grid;place-items:center;width:62px;height:58px;border-radius:18px;background:#fff}.ouvir svg{width:38px}
+.historia h2{font-size:27px;font-weight:800;line-height:1.1}.historia .cena{display:block;flex:none;width:min(100%,60*var(--a1));border-radius:24px}
+.historia p,.missao p{min-height:3.500em;font-size:26px;font-weight:700;line-height:1.2}
+.missao>svg{width:min(210px,40*var(--a1))}
+.conta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.conta button{position:relative;width:min(96px,28*var(--l1));aspect-ratio:1;padding:8px;border-radius:22px;background:#fff}.conta svg{display:block;width:100%}
+[data-conta]:not([data-conta=""])::after{content:attr(data-conta);position:absolute;right:-5px;top:-7px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffd34d;font-size:21px;font-weight:800}
+.palavra{display:flex;flex-direction:column;align-items:center;gap:4px}.palavra svg{width:min(150px,28*var(--a1))}.palavra b{font-size:36px;font-weight:800;letter-spacing:.04em;line-height:1.2}.palavra u{text-decoration:none;color:var(--acao)}
+.opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}.opcoes.o2{grid-template-columns:1fr 1fr}
+.opcoes button{display:grid;place-items:center;min-height:92px;border-radius:26px;background:#fff;box-shadow:inset 0 -6px 0 #b4ddd5;font-size:50px;font-weight:800;line-height:1}.opcoes svg{width:70%;margin:14px 0}
+.opcoes :disabled{opacity:.35}.opcoes .certa{opacity:1;box-shadow:inset 0 0 0 7px #58b880}
+.quadros.seis{gap:10px;width:min(100%,calc((100*var(--a1) - 160px)*.67))}.seis .quadro{padding:6px 6px 0;font-size:18px;line-height:1.35;white-space:nowrap;overflow:hidden}
+#hojeTextos{list-style:none;font-size:17px;font-weight:500}#hojeTextos li{padding:6px 0;border-bottom:2px solid #eadfc9}#hojeTextos b{font-weight:800}
