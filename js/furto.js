@@ -84,26 +84,31 @@ function arrumaFu(){
 function chegaFu(){
   const L=CLI.filter(c=>c.estado==='fora');if(!L.length)return false;
   const c=L[Math.random()*L.length|0],g=J_.gente.shift();
-  Object.assign(c,{x:7.5,z:-1.7,vel:r(...JEITO[g.jeito].vel)*(c.n%5===3?.85:1),jeito:g.jeito,estado:'passeia',quer:'',foge:false,ladrao:g.ladrao,plano:g.plano,furto:[],cesta:[],acao:null,preso:0,acusado:false,balao:'',cl:'',pac:1,bravo:false,pedidao:false,temp:false,temq:false,costas:false,nafila:false,bolsa:Math.random()<OLHO.bolsa(J_.n)});
+  Object.assign(c,{x:7.7,z:-1.7,vel:r(...JEITO[g.jeito].vel)*(c.n%5===3?.85:1),jeito:g.jeito,estado:'passeia',quer:'',foge:false,ox:0,oz:0,tx:0,tz:0,trava:0,folga:0,vagaX:0,ladrao:g.ladrao,plano:g.plano,furto:[],cesta:[],acao:null,preso:0,acusado:false,balao:'',cl:'',pac:1,bravo:false,pedidao:false,temp:false,temq:false,costas:false,nafila:false,bolsa:Math.random()<OLHO.bolsa(J_.n)});
   // com um item só vai na mão; quem não compra nada às vezes nem pega cestinha
   const itens=g.plano.filter(a=>a.t==='cesta'||a.t==='pao').length;c.mao=itens===1?Math.random()<.75:!itens&&Math.random()<.6;
   c.ritmo=c.vel;passoDe(c);proximaFu(c);return true;
 }
 function proximaFu(c){
-  const a=c.plano[0];c.cl='';c.quer='';c.napad=false;c.costas=false;
+  const a=c.plano[0];c.cl='';c.quer='';c.napad=false;c.costas=false;if(!a||!a.perto)c.vagaX=0;
   if(a&&a.t==='pao'){c.estado='passeia';rota(c,...lugar(POSTOS.pad,POSTOS.pad.fila.length));return}
-  if(a&&a.perto){c.estado='passeia';c.rota=[[c.x,Math.min(10.6,Math.max(6.9,c.z+r(.3,.7)*(Math.random()<.5?-1:1)))]];c.fase='anda';return}
-  if(a){c.estado='passeia';rota(c,PRAT[a.k].x+r(-.15,.15),r(6.9,10.6));return}
+  if(a&&a.perto){c.estado='passeia';c.rota=[[c.x,vaga(c,c.x,Math.max(6.9,c.z-.7),Math.min(10.6,c.z+.7))]];c.fase='anda';return}
+  if(a){
+    // corredor com duas pessoas já está cheio: vai para o mais vazio
+    const q=k=>CLI.filter(o=>o!==c&&o.estado!=='fora'&&o.vagaX===PRAT[k].x).length;
+    if(q(a.k)>1){const k=RK.slice().sort((m,n)=>q(m)-q(n))[0];for(let i=0;i<c.plano.length&&(!i||c.plano[i].perto);i++)c.plano[i].k=k}
+  }
+  if(a){c.estado='passeia';rota(c,PRAT[a.k].x,vaga(c,PRAT[a.k].x,6.9,10.6));return}
   // começa a fuga devagar, disfarçando
   c.foge=c.ladrao&&c.furto.length>0;if(c.foge){c.vel=Math.min(c.vel,1.6+J_.n*.12);passoDe(c)}
   // terminou: paga o que está na cestinha; ladrão às vezes paga, às vezes sai direto
   if(c.cesta.length&&(!c.foge||Math.random()<OLHO.pelocaixa(J_.n))){vaiPagar(c);return}
-  c.estado='sai';rota(c,7.4,.4);c.rota.push([7.4,-1.8]);
+  c.estado='sai';rota(c,SAI,.4);c.rota.push([SAI,-1.8]);
 }
 // o produto sai da prateleira, passa pela mão e vai para a cestinha ou para o esconderijo
 function gestoFu(c,t,k,T){
   const e=document.createElement('div');e.className='item';e.innerHTML=IC[t==='cel'?'cel':k]+(t==='compara'?`<b>R$ ${PRECO[k]}</b>`:'');bal.append(e);
-  const P=(X,Y)=>pr(c.x+X*TAM,Y*TAM,c.z),de=t==='cel'?P(.1,1):P(-.75,1.25),mao=P(-.28,1.2),fim=t==='cesta'?P(.33,.72):t==='cel'?P(.05,.85):P(-.09,.62),k0=Math.max(.8,ppm(c.x,1,c.z)/34);
+  const P=(X,Y)=>pr(c.x+c.ox+X*TAM,Y*TAM,c.z+c.oz),de=t==='cel'?P(.1,1):P(-.75,1.25),mao=P(-.28,1.2),fim=t==='cesta'?P(.33,.72):t==='cel'?P(.05,.85):P(-.09,.62),k0=Math.max(.8,ppm(c.x,1,c.z)/34);
   const q=(p,s,o)=>({transform:`translate(${p[0]}px,${p[1]}px) scale(${s*k0})`,opacity:o});
   if(t==='compara'){e.animate([{...q(de,.7,0),offset:0},{...q(de,1,1),offset:.1},{...q(mao,1.1,1),offset:.3},{...q(mao,1.1,1),offset:.72},{...q(de,1,1),offset:.92},{...q(de,.7,0),offset:1}],{duration:T*1000,easing:'linear'}).onfinish=()=>e.remove();return}
   e.animate([{...q(de,.7,0),offset:0},{...q(de,1,1),offset:.12},{...q(mao,1.1,1),offset:.4},{...q(mao,1.1,1),offset:.6},{...q(fim,t==='cesta'?.8:.75,1),offset:.88},{...q(fim,t==='cesta'?.6:.2,t==='cesta'?1:0),offset:1}],{duration:T*1000,easing:'linear'}).onfinish=()=>e.remove();
@@ -165,7 +170,7 @@ function toqueFu(e){
   for(const c of CLI){
     if(c.estado==='fora'||c.acusado||c.estado==='entrega'||c.estado==='preso')continue;
     const u=ppm(c.x,0,c.z);
-    for(const Y of[.5,1.1,1.7]){const q=pr(c.x,Y*TAM,c.z),D=Math.hypot(q[0]-e.clientX,q[1]-e.clientY);if(D<m&&D<Math.max(34,u*1.1)){m=D;quem=c}}
+    for(const Y of[.5,1.1,1.7]){const q=pr(c.x+c.ox,Y*TAM,c.z+c.oz),D=Math.hypot(q[0]-e.clientX,q[1]-e.clientY);if(D<m&&D<Math.max(34,u*1.1)){m=D;quem=c}}
   }
   if(quem)flagra(quem);
 }
@@ -213,7 +218,7 @@ function distrai(d){
       j.ent={c,n:2+(Math.random()*2|0),leva:true,t:.4,f:'traz'};rota(c,7.85,2.2);aviso('Chegou mercadoria!',1.5);nota(330,0,.18,'square',.07);nota(330,.25,.3,'square',.07);
     }
   }
-  const e=j.ent;elCaixas.style.display=e&&e.leva?'block':'none';if(e&&e.leva){const q=pr(e.c.x,1.05,e.c.z),k=ppm(e.c.x,1,e.c.z)/34;elCaixas.style.transform=`translate(${q[0]}px,${q[1]}px) scale(${1.25*k})`}
+  const e=j.ent;elCaixas.style.display=e&&e.leva?'block':'none';if(e&&e.leva){const q=pr(e.c.x+e.c.ox,1.05,e.c.z+e.c.oz),k=ppm(e.c.x,1,e.c.z)/34;elCaixas.style.transform=`translate(${q[0]}px,${q[1]}px) scale(${1.25*k})`}
   // a Rachel atende a fila da padaria
   const s=POSTOS.pad,c=s.fila[0],serve=c&&c.fase!=='anda'&&!(c.preso>0);raq.cl=serve?'leva':'';
   if(serve&&(j.padT-=d)<=0){j.padT=r(2,3.2);s.fila.shift();c.cesta.push('pad');c.plano.shift();SOM.pronto();reorganiza(s);proximaFu(c)}

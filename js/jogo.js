@@ -69,8 +69,8 @@ const EQUIPE=[raq,tati,vit,kat],TODOS=[GUS,LIV,CEC,...EQUIPE,LAD,...CLI];
 const POSTOS={
   pad:{n:'Padaria',q:raq,x:6.55,z:[13.75,-.62],T:2.9,up:'forno',v:6,dia:1,mira:[5.2,1.3,14.4]},
   fri:{n:'Frios',q:tati,x:7.95,z:[13.7,-.62],T:3.9,up:'fatiador',v:12,dia:2,mira:[8.1,1.2,14.4]},
-  cx1:{n:'Caixa 1',q:vit,x:4.02,z:[1.6,.72],T:3.2,up:'leitor',dia:1,mira:[3.2,1.1,2]},
-  cx2:{n:'Caixa 2',q:kat,x:1.98,z:[1.5,.72],T:3.2,up:'leitor',dia:1,mira:[1.2,1.1,2]}
+  cx1:{n:'Caixa 1',q:vit,x:4.02,z:[1.05,.92],T:3.2,up:'leitor',dia:1,mira:[3.2,1.1,2]},
+  cx2:{n:'Caixa 2',q:kat,x:1.98,z:[1.05,.92],T:3.2,up:'leitor',dia:1,mira:[1.2,1.1,2]}
 };
 const PK=Object.keys(POSTOS);
 const PRAT={
@@ -81,7 +81,8 @@ const PRAT={
 };
 const RK=Object.keys(PRAT),CHEIO=5;
 // no modo do pão a fila é comprida e dobra na frente dos congelados
-const lugar=(s,i)=>modo==='pao'&&s===POSTOS.pad?(i<3?[s.x+(i%2?.2:0),13.75-.88*i]:[s.x-.68*(Math.min(i,7)-2),11.95]):[s.x+(i%2?.14:0),s.z[0]+s.z[1]*Math.min(i,4)];
+// no caixa a fila cresce para dentro da loja: quem pagou sai pela frente sem atravessar ninguém
+const lugar=(s,i)=>modo==='furto'&&s===POSTOS.pad?(i<3?[s.x,13.75-.92*i]:[s.x-.9*(Math.min(i,6)-2),11.91]):modo==='pao'&&s===POSTOS.pad?(i<3?[s.x+(i%2?.2:0),13.75-.88*i]:[s.x-.68*(Math.min(i,7)-2),11.95]):[s.x+(i%2?.14:0),s.z[0]+s.z[1]*Math.min(i,4)];
 
 // ---------- brilhos e fogos ----------
 const cv=document.querySelector('canvas.fx'),x=cv.getContext('2d');
@@ -115,7 +116,7 @@ function mostraBalao(p,icone,pac){
   if(p.blk!==icone){p.blk=icone;e.firstChild.innerHTML=IC[icone]||`<b>${icone}</b>`}
   const g=Math.ceil(pac*20);
   if(g!==p.blg){p.blg=g;e.style.setProperty('--g',g*18+'deg');e.style.setProperty('--c',pac>.55?'#00a85c':pac>.28?'#ff9a00':'#e8112d');e.classList.toggle('r',pac<=.28)}
-  const q=pr(p.x,(p.y||0)+(p===LIV?1.75:modo==='furto'?2.5*TAM:2.1),p.z);e.style.transform=`translate(${q[0]}px,${Math.max(q[1],100)}px) scale(var(--e,1))`;
+  const q=pr(p.x+(p.ox||0),(p.y||0)+(p===LIV?1.75:modo==='furto'?2.5*TAM:2.1),p.z+(p.oz||0));e.style.transform=`translate(${q[0]}px,${Math.max(q[1],100)}px) scale(var(--e,1))`;
 }
 let avisoT=0;
 function aviso(t,s=2.2){const e=$('aviso');e.textContent=t;e.classList.add('on');avisoT=s}
@@ -175,17 +176,73 @@ function proximo(c){
   else rota(c,...lugar(POSTOS[c.quer],POSTOS[c.quer].fila.length));
 }
 function reorganiza(s){s.fila.forEach((c,i)=>{const[X,Z]=lugar(s,i);if(c.x!==X||c.z!==Z){c.rota=[[X,Z]];c.fase='anda'}})}
+const SAI=6.6; // sai por um lado da porta e entra pelo outro
 function embora(c,bravo){
   const s=POSTOS[c.quer];if(s&&s.fila.includes(c)){s.fila.splice(s.fila.indexOf(c),1);reorganiza(s)}
   c.estado='sai';c.bravo=bravo;c.costas=false;c.vel=bravo?3:modo==='furto'?c.ritmo:2.4;if(modo==='furto')passoDe(c);
-  if((modo==='caixa'||modo==='furto')&&bravo){rota(c,7.4,.4);c.rota.push([7.4,-1.8]);return}
-  if(modo==='pao'&&bravo){perdeVida(c);rota(c,7.4,.4);c.rota.push([7.4,-1.8]);return}
+  if((modo==='caixa'||modo==='furto')&&bravo){rota(c,SAI,.4);c.rota.push([SAI,-1.8]);return}
+  if(modo==='pao'&&bravo){perdeVida(c);rota(c,SAI,.4);c.rota.push([SAI,-1.8]);return}
   if(bravo){J_.perdidos++;J_.combo=0;SOM.bravo();voa('Desisti!',c.x,2.6,c.z,'mau');rota(c,7.4,.4);c.rota.push([7.4,-1.8])}
-  else{c.rota=[...(c.quer==='cx1'?[[4.15,.6]]:[[1.98,.62],[4.15,.62]]),[7.2,.35],[7.4,-1.8]];c.fase='anda'}
+  else{c.rota=[[c.x,-.15],[SAI,-.2],[SAI,-1.8]];c.fase='anda'}
+}
+// ---------- ninguém atravessa ninguém: desvia para o lado e, se não couber, recua e dá passagem ----------
+// o caminho (x, z) não muda; ox e oz são o quanto a pessoa está para o lado
+let EVITA=true;
+const larg=()=>modo==='furto'?.4:.34;
+const naVez=c=>c.nafila||c.napad||c.estado==='fila'||c.estado==='preso';
+function custo(c,X,Z,dx,dz){
+  const R=larg()*1.9;let k=0;
+  for(const o of[...CLI,GUS,LIV,CEC]){
+    if(o===c||o.fase==='fora'||o.estado==='fora'||o.oculto)continue;
+    const ex=o.x+(o.ox||0)-X,ez=o.z+(o.oz||0)-Z,frente=ex*dx+ez*dz;
+    if(frente<-.25||frente>1.5)continue;
+    const lado=Math.abs(ex*dz-ez*dx);if(lado<R)k+=(1-lado/R)*(1.7-frente);
+  }
+  return k;
+}
+function andaSem(c,d){
+  if(!EVITA||c.estado==='preso'||naVez(c)||!c.rota.length)return anda(c,d);
+  const[X,Z]=c.rota[0],q=Math.hypot(X-c.x,Z-c.z);if(q<.02)return anda(c,d);
+  const dx=(X-c.x)/q,dz=(Z-c.z)/q,L=larg();
+  // mão direita primeiro; fica no lado em que já está se der no mesmo
+  let m=null,mk=1e9;
+  for(const s of[0,1,-1]){const k=custo(c,c.x+dz*L*s,c.z-dx*L*s,dx,dz)+(s===(c.mao_||0)?0:.12)+(s<0?.05:0);if(k<mk){mk=k;m=s}}
+  c.mao_=m;c.tx=dz*L*m;c.tz=-dx*L*m;
+  c.folga=Math.max(0,(c.folga||0)-d);
+  if(mk>.75&&!c.folga&&q>.3){
+    c.trava=(c.trava||0)+d;
+    if(c.trava>1.6){c.folga=2.5;c.trava=0}
+    else if(outroPassa(c,dx,dz)){
+      // volta um passo, sem sair do trecho em que está
+      const v=c.trava<.6?c.vel*.35*d:0;c.x-=dx*v;c.z-=dz*v;return false;
+    }
+  }else c.trava=0;
+  return anda(c,d);
+}
+// só um dos dois cede: quem encontra alguém parado, ou o de número maior
+function outroPassa(c,dx,dz){
+  return CLI.some(o=>{
+    if(o===c||o.estado==='fora'||o.fase==='fora')return false;
+    const ex=o.x-c.x,ez=o.z-c.z,f=ex*dx+ez*dz;if(f<-.1||f>1.5||Math.abs(ex*dz-ez*dx)>.9)return false;
+    return o.fase!=='anda'||o.n<c.n;
+  });
+}
+function ajeita(c,d){
+  let X=c.tx||0,Z=c.tz||0;
+  if(!EVITA||naVez(c))X=Z=0;
+  else if(c.fase!=='anda'){Z=0;X=modo==='furto'&&c.estado==='passeia'?-larg():0} // parado escolhendo: encosta na prateleira
+  const v=2.4*d,a=X-(c.ox||0),b=Z-(c.oz||0),q=Math.hypot(a,b),u=q<=v?1:v/q;
+  c.ox=(c.ox||0)+a*u;c.oz=(c.oz||0)+b*u;
+}
+// escolhe na prateleira o ponto mais longe de quem já está lá
+function vaga(c,X,a,b){
+  let m=a,mk=-1;
+  for(let i=0;i<8;i++){const z=r(a,b);let k=9;for(const o of CLI)if(o!==c&&o.estado!=='fora'&&o.vagaX===X)k=Math.min(k,Math.abs(o.vagaZ-z));if(k>mk){mk=k;m=z}if(k>=9)break}
+  c.vagaX=X;c.vagaZ=m;return m;
 }
 function cliente(c,d){
   if(c.estado==='fora')return;
-  const chegou=c.fase!=='anda'||anda(c,d);
+  const chegou=c.fase!=='anda'||andaSem(c,d);ajeita(c,d);
   if(chegou)c.fase='';
   if(modo==='furto'&&(c.preso>0||c.estado==='passeia'||c.estado==='entrega'||c.estado==='preso'))return clienteFu(c,d,chegou);
   if(c.estado==='sai'){if(chegou){if(modo==='furto')saiuFu(c);c.estado='fora';c.fase='fora'}return}
@@ -440,6 +497,7 @@ function desenha(){
     const some=p.fase==='fora'||p.oculto,a=p.fase==='anda';
     if(p.some_!==some){p.some_=some;p.el.style.display=some?'none':''}
     if(some){if(p.bl)mostraBalao(p,'');continue}
+    const ox=p.ox||0,oz=p.oz||0;p.x+=ox;p.z+=oz;
     let cl='p'+(a?' anda':'')+(p.cl?' '+p.cl:'');
     if(p.n!==undefined)cl+=(p.temp?' temp':'')+(p.temq?' temq':'')+(p.costas||(a&&p.sobe)?' costas':'');
     if(p===GUS)cl+=(p.leva&&p.fase!=='poe'?' leva':'')+(p.fase==='poe'||p.fase==='pega'?' '+p.fase:'')+(p.modo==='persegue'?' corre persegue':'');
@@ -447,6 +505,7 @@ function desenha(){
     const u=ppm(p.x,0,p.z),s=u*2.4/406*(p===CEC?1.1:1)*(modo==='furto'&&(p.n!==undefined||p===GUS)?TAM:1),pulo=p.pulo||(a?Math.abs(Math.sin(p.passo))*.045:0),q=pr(p.x,p.y||0,p.z);
     p.el.style.zIndex=camada(p);
     p.el.style.transform=`translate(${q[0]}px,${q[1]-pulo*u}px) scale(${s}) rotate(${(p.dir||0)*(a?4:0)}deg) translate(${-p.cx}px,${-p.p}px)`;
+    p.x-=ox;p.z-=oz;
   }
   if(!J_)return;
   for(const c of CLI)if(c.fase!=='fora')mostraBalao(c,modo==='furto'?c.balao||'':c.estado==='sai'?(c.bravo?'bravo':''):c.estado==='fila'||(c.estado==='prat'&&!c.pegou)?(modo==='pao'?String(c.quer_n):c.quer.startsWith('cx')?'cx':c.quer):'',c.bravo&&c.estado==='sai'?1:c.pac);
