@@ -184,8 +184,16 @@ input{width:100%;min-height:54px;padding:4px 16px;border:3px solid #bba98f;borde
 #palco:has(.a-rotina){background:#fff1cf}
 .quando{font-size:26px;font-weight:800;text-align:center}
 .agora{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px;border-radius:32px;background:#fff}
-.agora svg{width:min(190px,30*var(--a1))}.agora b{font-size:32px;font-weight:800;line-height:1.1;text-align:center}
-.depois{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:19px}.depois svg{width:52px}.depois b{font-weight:800}
+.agora svg{width:min(170px,26*var(--a1))}.agora b{font-size:32px;font-weight:800;line-height:1.1;text-align:center}
+.depois{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:8px 12px;border-radius:22px;background:#ffe3a3;text-align:left;font-size:19px;line-height:1.15}.depois>svg{width:46px;flex:none}.depois b{flex:1;min-width:0;font-weight:800}.depois em{font-style:normal;font-size:16px}
+.marca{flex:none;display:flex;align-items:center;gap:6px;font-weight:800}.marca svg{width:38px;height:38px}.marca small{font-size:16px}
+.etapa{display:flex;align-items:center;gap:10px;font-size:23px;line-height:1.1}.etapa i{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:#ffd34d;font-style:normal;font-weight:800}
+.ok,.dia i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffd34d;font-style:normal;font-weight:800}.ok,.dia .ok{background:#2c7a4b;color:#fff}.agora.feito{position:relative}.agora.feito .ok{position:absolute;right:16px;top:16px;width:54px;height:54px;font-size:30px}.agora.feito .ganhou{display:flex;align-items:center;gap:6px;font-size:24px;font-weight:800}.agora.feito .ganhou svg{width:34px}
+.botao.espere{background:#d9ceb8;color:var(--tinta);box-shadow:inset 0 -5px 0 #bdb096}
+.recadoRotina{min-height:2.600em;margin-top:6px;font-weight:700;text-align:center;font-size:19px;line-height:1.3}
+.dia{list-style:none;display:grid;gap:8px;width:100%;margin:0;padding:0}.dia button{margin:0;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:6px 12px;border-radius:20px;background:#fff;text-align:left;font-size:20px;line-height:1.15}.dia button>svg{width:46px;flex:none}.dia b{flex:1;min-width:0;font-weight:800}
+.dia .passou{background:none;box-shadow:inset 0 0 0 2px #dcc99b}.dia .passou>svg{opacity:.5}.dia .agora{flex-direction:row;padding:6px 12px;border-radius:20px;box-shadow:inset 0 0 0 5px var(--tinta)}.dia .agora b{font-size:20px;text-align:left}.dia+.recadoRotina{position:sticky;bottom:0;padding:8px;border-radius:16px;background:#fff1cf}
+#area.a-rotina{overflow-y:auto;justify-content:flex-start}#area.a-rotina>.agora{width:100%;padding:14px}
 #palco:has(.a-relogio){background:#dfe6ff}
 #area.a-relogio{align-items:center}
 .mostrador svg{display:block;width:min(300px,42*var(--a1),90*var(--l1))}.mostrador text{font-size:19px;font-weight:800;fill:var(--tinta)}
@@ -287,9 +295,18 @@ input{width:100%;min-height:54px;padding:4px 16px;border:3px solid #bba98f;borde
 #contatos div{display:grid;gap:6px}#contatos li>button{grid-column:2;justify-self:start;min-height:44px;color:#9c3236;text-decoration:underline}
 #contatos select{min-height:48px;padding:0 12px;border:3px solid #bba98f;border-radius:16px;background:#fff;color:inherit;font:inherit}
 .foto3{position:relative;cursor:pointer}.foto3 img,.foto3 i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#7a8ad4;color:#fff;font-size:30px;font-style:normal;font-weight:800}
-#editorRotina li{display:flex;align-items:center;gap:8px;padding:6px 0}#editorRotina svg{width:44px;flex:none}#editorRotina input{min-height:48px;min-width:0}
-#editorRotina button{flex:none;width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #bba98f;font-size:22px}#editorRotina :disabled{opacity:.35}
-#novosPassos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}#novosPassos button{padding:6px;border-radius:16px;background:#ffe9b8}#novosPassos svg{display:block;width:100%;max-width:56px;margin:auto}
+#rotinaHoje,#editorRotina{list-style:none}#rotinaHoje li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:2px solid #eadfc9}
+:is(#rotinaHoje,#editorRotina) span{flex:1;min-width:0;line-height:1.2}:is(#rotinaHoje,#editorRotina) :is(b,small){display:block}:is(#rotinaHoje,#editorRotina) small{font-size:15px}
+#rotinaHoje svg,.linhaPasso svg{width:44px;height:44px;flex:none}
+#rotinaHoje button,.falaPasso button,.alerta button{min-height:44px;padding:0 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #bba98f;font-size:16px}
+.linhaPasso{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;text-align:left;border-bottom:2px solid #eadfc9}.linhaPasso::after{content:"";flex:none;width:11px;height:11px;margin:0 8px;border:solid #8a7a62;border-width:0 4px 4px 0;transform:rotate(45deg)}.linhaPasso[aria-expanded=true]::after{transform:rotate(225deg)}
+.ficha{display:grid;gap:12px;padding:12px;margin:8px 0 14px;border-radius:20px;background:#fff3d6}.ficha label{display:grid;gap:4px;font-size:16px}
+.ficha :is(select,textarea){width:100%;min-height:48px;padding:6px 14px;border:3px solid #bba98f;border-radius:16px;background:#fff;color:inherit;font:inherit;font-size:18px;user-select:text;-webkit-user-select:text}
+.horarios{display:grid;grid-template-columns:1fr 1fr;gap:10px}.horarios input{min-width:0;-webkit-appearance:none;appearance:none}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dias button{min-height:44px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #bba98f;font-weight:800}.dias [aria-pressed=true]{background:var(--tinta);color:#fff;box-shadow:none}
+.falaPasso{display:flex;flex-wrap:wrap;gap:8px}.falaPasso .tira{color:#9c3236}
+.alerta{padding:12px;border-radius:16px;background:#ffe08a}#avisoRotina{color:#ad2529}
+#novosPassos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}#novosPassos button{padding:6px 2px;border-radius:16px;background:#ffe9b8;line-height:1.1}#novosPassos svg{display:block;width:44px;margin:auto}#novosPassos small{font-size:14px}
 
 /* tela baixa */
 @media(max-height:700px){#inicio{gap:8px}#bloqueia img{height:92px}#resumo{padding-top:10px}#resumo .hora{font-size:44px}#resumo .data{padding-bottom:8px}#agora svg{width:36px;height:36px}#dock .icone{width:calc(54px*var(--tam))}#bloqueio .hora{font-size:76px;margin-top:2vh}#cena{margin-bottom:10px}#menina img{margin-top:0;width:80px;height:100px}}

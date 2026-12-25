@@ -163,22 +163,14 @@ function mostraContatos() {
     <div><input data-campo="nome" value="${texto(c.nome)}" placeholder="Nome" aria-label="Nome" maxlength="16"><input data-campo="numero" value="${texto(c.numero)}" placeholder="Telefone com DDD" aria-label="Telefone" autocomplete="off">
     <select data-campo="tipo" aria-label="Tipo de ligação"><option value="tel">Telefone</option><option value="facetime"${c.tipo === 'facetime' ? ' selected' : ''}>FaceTime</option></select></div><button type="button" data-tiracontato="${i}" aria-label="Remover">Remover</button></li>`).join('');
 }
-function mostraEditorRotina() {
-  const l = Vila.e.rotina;
-  $('editorRotina').innerHTML = l.map((p, i) => `<li data-r="${i}">${pic(p.p)}<input value="${texto(p.nome)}" aria-label="Nome do passo" maxlength="24"><button type="button" data-sobe="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button type="button" data-tirapasso="${i}" aria-label="Remover">×</button></li>`).join('');
-  $('novosPassos').innerHTML = Object.keys(PASSOS_ROTINA).map(p => `<button type="button" data-poe="${p}" aria-label="Acrescentar ${PASSOS_ROTINA[p][0]}">${pic(p)}</button>`).join('');
-}
-// contatos e rotina; devolve true quando o botão era de um dos dois
+// contatos; devolve true quando o botão era de lá
 function mexeListas(b) {
   const e = Vila.e, d = b.dataset;
   if (b.id === 'novoContato') e.contatos.push({ nome: '', numero: '', tipo: 'tel', foto: '' });
   else if (d.tiracontato) e.contatos.splice(+d.tiracontato, 1);
-  else if (d.sobe) e.rotina.splice(+d.sobe - 1, 0, e.rotina.splice(+d.sobe, 1)[0]);
-  else if (d.tirapasso) e.rotina.splice(+d.tirapasso, 1);
-  else if (d.poe) e.rotina.push({ p: d.poe, nome: PASSOS_ROTINA[d.poe][0] });
   else return false;
   Vila.salva();
-  if (b.id === 'novoContato' || d.tiracontato) mostraContatos(); else mostraEditorRotina();
+  mostraContatos();
   return true;
 }
 async function atualizaVersao(b) {
@@ -201,7 +193,7 @@ function mostraPainel() {
   $('tempoHoje').textContent = e.limite ? `Hoje: ${Math.round(h.seg / 60)} de ${e.limite + h.extra} min.` : `Hoje: ${Math.round(h.seg / 60)} min.`;
   $('saldoAdulto').textContent = `Saldo: ${moedas(e.moedas)}.`;
   $('appsAbertos').innerHTML = APPS.filter(a => !a.fixo && (!a.pronta || a.pronta())).map(a => chave('l-' + a.id, a.nome, !e.escondidos[a.id])).join('');
-  mostraLizAdultos(); mostraContatos(); mostraEditorRotina(); mostraFrases();
+  mostraLizAdultos(); mostraContatos(); mostraRotinaAdultos(); confereRelogio(); mostraFrases();
   $('semana').innerHTML = Object.keys(e.dias).sort().reverse().map(k => {
     const [a, m, d] = k.split('-'), dia = e.dias[k], n = Vila.totalDe(dia);
     const quais = LUGARES.filter(l => dia.feitos[l.id]).map(l => `${l.nome} ${dia.feitos[l.id]}×`).join(', ');
@@ -259,9 +251,8 @@ $('painel').addEventListener('click', ev => {
 });
 
 $('painel').addEventListener('input', ev => {
-  const c = ev.target.closest('[data-c]'), r = ev.target.closest('[data-r]'), campo = ev.target.dataset.campo;
+  const c = ev.target.closest('[data-c]'), campo = ev.target.dataset.campo;
   if (c && campo) Vila.e.contatos[c.dataset.c][campo] = ev.target.value.trim();
-  else if (r) Vila.e.rotina[r.dataset.r].nome = ev.target.value.trim();
   else return;
   Vila.salva();
 });

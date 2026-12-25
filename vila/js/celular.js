@@ -11,16 +11,20 @@ function mostraRelogios() {
   for (const e of document.querySelectorAll('.hora')) e.innerHTML = desenhoHora(d);
   for (const e of document.querySelectorAll('.data')) e.textContent = dia[0].toUpperCase() + dia.slice(1);
 }
+function mostraAgoraNoInicio() {
+  const agora = agoraRotina(), b = $('agora');
+  b.hidden = !agora || !!Vila.e.escondidos.rotina;
+  if (agora) b.innerHTML = `${pic(agora.p)}<span><small>${agora.quando}</small><b>${texto(agora.nome)}</b></span>`;
+}
 function mostraInicio() {
-  const e = Vila.e, agora = agoraRotina();
+  const e = Vila.e;
   document.body.dataset.ceu = e.papel;
   comSom = e.som;
   aplicaGosto();
   mostraRelogios();
   $('papel').innerHTML = papelDeParede();
   $('oi').textContent = `Oi${e.nome ? ', ' + e.nome : ''}!`;
-  $('agora').hidden = !agora || !!e.escondidos.rotina;
-  if (agora) $('agora').innerHTML = `${pic(agora.p)}<span><small>Agora</small><b>${texto(agora.nome)}</b></span>`;
+  mostraAgoraNoInicio();
   const botao = a => `<button type="button" class="app" data-app="${a.id}"${a.segura ? ' aria-label="Área dos adultos. Segure para abrir"' : ''}>${icone(a)}<b>${a.nome}</b></button>`;
   const todos = appsEmOrdem(), corte = todos.length - NA_BARRA;
   const cima = todos.slice(0, corte).filter(appAberto);
@@ -64,7 +68,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) saiu = Date.now();
   else { mostraRelogios(); if (Date.now() - saiu > 60000 && !$('inicio').hidden && $('cola').hidden) bloqueia(); }
 });
-setInterval(mostraRelogios, 5000);
+setInterval(() => { mostraRelogios(); if (!$('inicio').hidden) mostraAgoraNoInicio(); }, 5000);
 // a volta do Mercado cai direto na vila
 aplicaGosto();
 if (Versao.acabouDeAtualizar() && !Vila.e.escondidos.ajustes) abreAjustesEm('atualizar', true);
