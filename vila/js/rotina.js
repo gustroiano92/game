@@ -126,6 +126,7 @@ const falaHoraDe = m => { const d = naData(m), l = partesDaFala(d); return l.map
 
 // ---------- o app ----------
 function abreRotina({ area, passos, volta, titulo }) {
+  const comida = telasDaComida({ area, titulo, refaz: () => mostra(), sai: () => mostra() });
   let lista = false, visto = '', etapa = 0, etapaDe = '', recado = 0;
   const quando = p => `${relogioPonteiros(naData(emMin(p.h)))}<span>${hora(naData(emMin(p.h)))}</span>`;
   const retrato = () => { const { l, agora } = diaDaRotina(); return JSON.stringify([Vila.chaveDia(), l.map(p => [p.k, p.s]), agora && faltaParaMarcar(agora) > 0]); };
@@ -141,19 +142,24 @@ function abreRotina({ area, passos, volta, titulo }) {
       : depois ? `<p class="quando">Agora</p><button type="button" class="agora" data-a="livre">${figura('bola')}<b>Tempo livre</b></button>`
       : `<div class="agora">${figura('estrela')}<b>${l.every(p => p.s === 'feito') ? 'Tudo pronto por hoje!' : 'A rotina de hoje acabou.'}</b></div>`;
     area.innerHTML = `${topo}${depois ? `<button type="button" class="depois" data-k="${depois.k}"><em>Depois</em>${pic(depois.p)}<b>${texto(nomeDo(depois))}</b><span class="marca">${quando(depois)}</span></button>` : ''}
-      ${l.length ? '<button type="button" class="leve" data-a="dia">Ver o dia</button>' : ''}<p class="recadoRotina" role="status"></p>`;
+      <div class="atalhos">${l.length ? `<button type="button" data-a="dia">${pic('acordar')}<b>Ver o dia</b></button>` : ''}<button type="button" data-a="comi">${pic('comer')}<b>O que eu comi</b></button></div><p class="recadoRotina" role="status"></p>`;
   }
   function mostraDia() {
     const { l } = diaDaRotina();
     const marca = { feito: '<i class="ok">✓</i>', espera: '<i>?</i>', passou: '<small>Passou</small>', agora: '<small>Agora</small>' };
     area.innerHTML = `<ul class="dia">${l.map(p => `<li><button type="button" class="${p.s}" data-k="${p.k}">${pic(p.p)}<b>${texto(nomeDo(p))}</b><span class="marca">${marca[p.s] || quando(p)}</span></button></li>`).join('')}</ul><p class="recadoRotina" role="status"></p>`;
   }
-  function mostra() { titulo(lista ? 'Meu dia' : 'Rotina'); passos(0, 0); visto = retrato(); if (lista) mostraDia(); else mostraAgora(); }
+  function mostra() {
+    passos(0, 0); visto = retrato();
+    if (comida.aberta()) return comida.mostra();
+    titulo(lista ? 'Meu dia' : 'Rotina'); if (lista) mostraDia(); else mostraAgora();
+  }
   function diz(t) { const r = area.querySelector('.recadoRotina'); r.textContent = t; clearTimeout(recado); recado = setTimeout(() => { r.textContent = ''; }, 5000); }
   const falaAgora = () => { const { agora, depois } = diaDaRotina(); falaRotina(agora ? falaDoPasso(agora) : depois ? 'rotina/livre' : ''); };
 
   function toque(k) {
     const p = diaDaRotina().l.find(p => p.k === k); if (!p) return;
+    if (p.s !== 'depois' && refeicaoDo(p) && lista) { SOM.toca(); return comida.abre(refeicaoDo(p)); }
     SOM.toca();
     if (p.s === 'depois') { diz(`Ainda não é hora. Vai ser às ${hora(naData(emMin(p.h)))}.`); falaRotina(falaDoPasso(p), 'rotina/ainda', ...falaHoraDe(emMin(p.h))); }
     else if (p.s === 'passou') { diz('Esse já passou. Tudo bem!'); falaRotina('rotina/passou'); }
@@ -166,13 +172,14 @@ function abreRotina({ area, passos, volta, titulo }) {
     SOM.pronto();
     // uma pausa para ela ver o que fez, e para outro toque não marcar o próximo
     area.innerHTML = `<div class="agora feito"><i class="ok">✓</i>${pic(agora.p)}<b>${agora.conf ? 'Peça para um adulto confirmar.' : 'Muito bem!'}</b>${agora.conf ? '' : `<span class="ganhou">${MOEDA}+${MOEDA_ROTINA}</span>`}</div>`;
-    visto = ''; const minha = pausa = setTimeout(() => { pausa = 0; mostra(); }, 3000);
+    visto = ''; const minha = pausa = setTimeout(() => { pausa = 0; if (refeicaoDo(agora)) comida.abre(refeicaoDo(agora)); else mostra(); }, 3000);
     falaRotina(agora.conf ? 'rotina/adulto' : 'muitobem', !agora.conf && !diaDaRotina().agora && !diaDaRotina().depois ? 'rotina/pronto' : '');
     return minha;
   }
   let pausa = 0;
   area.onclick = ev => {
     const b = ev.target.closest('button'); if (!b || pausa) return;
+    if (comida.aberta()) return comida.toque(b, diz);
     if (retrato() !== visto) { mostra(); return; } // a hora mudou enquanto a tela estava aberta
     const { a, k } = b.dataset;
     if (k) return toque(k);
@@ -180,11 +187,16 @@ function abreRotina({ area, passos, volta, titulo }) {
     SOM.toca();
     if (a === 'calma') { diz('O botão já vem.'); falaRotina('rotina/calma'); }
     else if (a === 'etapa') { etapa++; mostra(); }
-    else if (a === 'dia') { lista = true; volta(sai); mostra(); }
+    else if (a === 'dia') { lista = true; mostra(); }
+    else if (a === 'comi') comida.abre('');
     else falaAgora();
   };
-  const sai = () => { if (!lista) return false; lista = false; mostra(); return true; };
-  const relogio = setInterval(() => { if (!pausa && retrato() !== visto) mostra(); }, 2000);
+  const sai = () => {
+    if (comida.aberta()) { SOM.toca(); calaVoz(); comida.volta(); return true; }
+    if (!lista) return false; lista = false; mostra(); return true;
+  };
+  volta(sai);
+  const relogio = setInterval(() => { if (!pausa && !comida.aberta() && retrato() !== visto) mostra(); }, 2000);
   mostra(); falaAgora();
   return () => { clearInterval(relogio); clearTimeout(pausa); clearTimeout(recado); vezRotina++; };
 }

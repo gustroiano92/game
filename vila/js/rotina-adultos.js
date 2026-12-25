@@ -6,6 +6,8 @@ function mostraRotinaAdultos(aviso = '') {
   const situacao = { feito: 'Feito', espera: 'Esperando você', passou: 'Passou da hora', agora: 'Agora', depois: 'Ainda vem' };
   $('rotinaHoje').innerHTML = l.length ? l.map(p => `<li>${pic(p.p)}<span><b>${texto(nomeDo(p))}</b><small>${p.h} a ${p.f}. ${situacao[p.s]}</small></span>
     ${p.s === 'depois' ? '' : `<button type="button" data-marca="${p.k}">${p.s === 'feito' ? 'Desmarcar' : p.s === 'espera' ? 'Confirmar' : 'Marcar feito'}</button>`}</li>`).join('') : '<li>Nenhum passo para hoje.</li>';
+  $('comidaHoje').innerHTML = Object.keys(REFEICOES).map(r => [REFEICOES[r][0], ((Vila.hoje().comi || {})[r] || []).filter(existeComida).map(id => texto(nomeComida(id) || 'foto'))]).filter(([, c]) => c.length).map(([n, c]) => `<li><span><b>${n}</b><small>${c.join(', ')}</small></span></li>`).join('') || '<li>Nada marcado hoje.</li>';
+  $('comidasDela').innerHTML = e.comidas.map(c => `<li>${figuraComida(c.id)}<span><b>${texto(c.nome || 'Sem nome')}</b></span><button type="button" data-tiracomida="${c.id}">Remover</button></li>`).join('');
   $('rotinaConferir').hidden = !e.rotinaConferir;
   $('editorRotina').innerHTML = porHora(e.rotina).map(p => `<li data-r="${p.k}"><button type="button" class="linhaPasso" data-abre="${p.k}" aria-expanded="${passoAberto === p.k}">${pic(p.p)}<span><b>${texto(nomeDo(p))}</b><small>${p.h} a ${p.f}${p.dias.length === 7 ? '' : p.dias.length ? ', ' + TODOS_OS_DIAS.filter(d => p.dias.includes(d)).map(d => NOMES_DIAS[d].slice(0, 3).toLowerCase()).join(' ') : ', nenhum dia'}</small></span></button>
     ${passoAberto === p.k ? ficha(p) : ''}</li>`).join('');
@@ -39,6 +41,7 @@ document.getElementById('rotinaAdultos').addEventListener('click', async ev => {
   const d = b.dataset, li = b.closest('[data-r]'), e = Vila.e, p = li && e.rotina.find(p => p.k === li.dataset.r);
   let foco = '';
   if (d.marca) adultoMarca(d.marca);
+  else if (d.tiracomida) e.comidas = e.comidas.filter(c => c.id !== d.tiracomida);
   else if (d.poe) { const n = novoPasso(d.poe); e.rotina.push(n); passoAberto = n.k; foco = n.k; }
   else if (d.abre) { passoAberto = passoAberto === d.abre ? '' : d.abre; foco = d.abre; }
   else if (b.id === 'horariosCertos') e.rotinaConferir = false;
