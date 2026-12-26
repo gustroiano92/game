@@ -65,7 +65,7 @@ O app Vila tem a Casa e a Escola, para explorar e criar, e quatro lugares com at
 
 ### Casa
 
-A Casa é um mundo em Phaser com quarto, banheiro, cozinha e sala. A criança anda tocando no chão, mexe nos móveis, arruma tudo do jeito dela, cria personagens e pratica tarefas de verdade. Fica em `vila/casa/`.
+A Casa é um mundo em Phaser com quarto, banheiro, cozinha, sala e sala de cinema. A criança anda tocando no chão, mexe nos móveis, arruma tudo do jeito dela, cria personagens e pratica tarefas de verdade. Fica em `vila/casa/`.
 
 - `dados.js` tem cômodos, móveis, preços e atividades; `mundo.js`, o passeio; `vida.js`, o que os moradores fazem sozinhos, o que abre, a luz, a comida e as brincadeiras; `atividades.js` e `higiene.js`, as seis atividades; `gente.js`, os personagens; `casa.js`, as telas em volta.
 - Ligação com a Rotina: a atividade do passo de agora fica destacada e, no fim, "Agora de verdade!" abre a Rotina. Brincar na Casa nunca marca o passo. O quadro do quarto mostra o dia, com estrela no que foi feito de verdade.
@@ -75,6 +75,7 @@ A Casa é um mundo em Phaser com quarto, banheiro, cozinha e sala. A criança an
 - Vida própria: `vida`, em cada lugar de `MUNDO`, lista o que os moradores fazem em cada fase do dia, em textos curtos como `'mesa:mesa:sopa'`. A fase vem do passo de agora da Rotina ou, sem passo, do relógio. À noite a casa dorme e as luzes se apagam. Ninguém fica triste nem com fome, e nada chama a criança de volta.
 - O que abre: `ABRE`, em `vida.js`, diz que pedaço do desenho de cada móvel é gaveta ou porta e o que tem dentro. Geladeira e forno abertos são figuras do conjunto `aberto`.
 - Segurança: o fogão só liga com um adulto do lado. O mesmo vale para faca, remédio, tomada, sair e piscina em qualquer lugar novo. No banheiro, porta e cortina ficam fechadas e só os objetos aparecem. Comer não dá moedas.
+- Sala de cinema: o telão, ou sentar na poltrona com a pipoca, apaga a luz e abre `abreCinema` (`vila/cinema/`). Assistir e fazer pipoca não dão moedas. Com os filmes do dia vistos, a casa diz que o cinema abre amanhã e oferece outra coisa.
 - Móvel novo: acrescente o modelo no conjunto `casa` de `ferramentas/moveis.mjs`, gere `moveis.webp` e `moveis.js`, e dê nome e preço a ele em `NOMES_MOVEL` e `LOJA`.
 - Atividade nova: uma função em `atividades.js`, com o `kit(j)` (arrastar ou tocar, dedo que mostra o caminho e instrução), e um item em `ATIVIDADES`, com o móvel onde ela aparece e os passos da Rotina a que corresponde. Falas em `vila/falas/casa/`.
 - A Escola (`escola.js`) usa o mesmo passeio, com entrada, sala de aula e pátio, e quatro atividades: arrumar a mochila pela lista, montar o nome de um personagem com letras, pedir ajuda levantando a mão e esperar a vez no escorregador. Cada personagem diz em `em` os lugares onde aparece; a professora chega na primeira visita e pode ser mudada.

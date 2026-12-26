@@ -381,6 +381,7 @@ async function montaMundo(j, aoIr) {
 
   return {
     vaiPara(id) { const c = comodo(id); SOM.toca(); vai(eu, { x: c.x + c.l / 2, y: 345 }); },
+    voltou: jogo => vida.voltou(jogo),
     ondeEstou: () => comodoDe(arrumando ? meioDaVista() : eu.x).id,
     arruma(sim) {
       arrumando = sim; vida.para(); gente.forEach(g => levanta(g)); eu.anda = false; eu.rota = []; eu.depois = null;

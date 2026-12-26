@@ -1,6 +1,6 @@
 // A vida do lugar: quem mora ali segue a hora do dia, os móveis abrem, a luz apaga, dá para comer e brincar junto.
 // Quem monta é mundo.js; o que cada lugar tem está em dados.js e escola.js (`vida`, `abre` e `jogos`).
-const DE_COMER = ['leite', 'queijo', 'maca', 'banana', 'uva', 'morango', 'suco', 'biscoito', 'paozinho', 'bolinho', 'sopa', 'melancia', 'cenoura'];
+const DE_COMER = ['leite', 'queijo', 'maca', 'banana', 'uva', 'morango', 'suco', 'biscoito', 'paozinho', 'bolinho', 'sopa', 'melancia', 'cenoura', 'pipoca'];
 const GOSTA_DE = { gato: 'peixe', pinguim: 'peixe', cachorro: 'osso', poodle: 'osso', coelho: 'cenoura', cavalo: 'cenoura', tartaruga: 'melancia', ourico: 'maca', pato: 'paozinho', papagaio: 'uva' };
 // o que a casa faz em cada passo da Rotina; sem passo na hora, vale o relógio
 const FASE_DO_PASSO = {
@@ -84,8 +84,9 @@ async function poeVida(m) {
   const naMesa = []; // o balão que mostra para onde levar a comida
   async function pega(k) {
     SOM.toca(); await naMao(eu, k, 34); if (!j.vivo) return;
-    for (const o of objetos.values()) if (o.tipo === 'mesa' && !naMesa.length) { const f = await figura(k, 30); if (!j.vivo || !eu.mao) return; naMesa.push({ o, c: cena.add.container(o.x, topo(o) - 22, [j.poe(balaoMesa), j.poe(f, 0, -4)]).setDepth(945) }); }
-    avisa('Agora, leve para a mesa!', 'casa/paramesa');
+    const cine = k === 'pipoca', alvo = cine ? 'poltrona' : 'mesa';
+    for (const o of objetos.values()) if (o.tipo === alvo && (!cine || noCinema(o)) && !naMesa.length) { const f = await figura(k, 30); if (!j.vivo || !eu.mao) return; naMesa.push({ o, c: cena.add.container(o.x, topo(o) - 22, [j.poe(balaoMesa), j.poe(f, 0, -4)]).setDepth(945) }); }
+    if (cine) avisa('Agora, escolha uma poltrona!'); else avisa('Agora, leve para a mesa!', 'casa/paramesa');
   }
   const semBalao = () => { while (naMesa.length) naMesa.pop().c.destroy(); };
   // come em quatro mordidas; sentada à mesa, a comida fica na frente dela
@@ -163,7 +164,7 @@ async function poeVida(m) {
   async function abreRoda(x, y, opcoes, g = null) {
     fechaRoda(); if (!opcoes.length) return; const minha = roda = { c: cena.add.container(0, 0).setDepth(970), g, ate: agora() + 9, op: [] };
     const figs = await Promise.all(opcoes.map(o => j.imagem(o.svg || figCasa(o.fig), 38))); if (!j.vivo || roda !== minha) return;
-    const passo = 74, l = passo * opcoes.length, [v1, v2, v3] = vista(), x0 = Math.max(v1 + l / 2 + 4, Math.min(v2 - l / 2 - 4, x)), y0 = Math.max(v3 + 44, y - 46);
+    const passo = 74, l = passo * opcoes.length, [v1, v2, v3] = vista(), x0 = Math.max(v1 + l / 2 + 4, Math.min(v2 - l / 2 - 4, x)), y0 = Math.max(v3 + 92, y - 46);
     opcoes.forEach((o, i) => {
       const t = j.escreve(o.nome, 0, 43, 15), f = cena.add.graphics(); f.fillStyle(0xfffaf0, 1).fillRoundedRect(-t.width / 2 - 6, 33, t.width + 12, 20, 9);
       const b = cena.add.container(x0 + (i - (opcoes.length - 1) / 2) * passo, y0, [j.poe(disco, 0, 2), j.poe(figs[i], 0, -1), f, t]).setScale(.3); minha.c.add(b);
@@ -277,9 +278,34 @@ async function poeVida(m) {
     passeia(g);
   }
 
+  // ---------- a sala de cinema ----------
+  const noCinema = o => comodoDe(o.x).id === 'cinema';
+  // ela senta, a luz apaga e o telão abre os filmes liberados. Pipoca e filme não rendem moedas (termos do YouTube)
+  function sessao(o) {
+    const telao = objetos.get('telao'), estado = estadoDoCinema(), lugarDela = o || [...objetos.values()].find(p => p.tipo === 'poltrona' && noCinema(p) && vagas(p) > 0) || objetos.get('poltrona2');
+    if (estado !== 'aberto') { if (estado === 'amanha') avisa('O cinema abre amanhã!', 'cinema/amanha'); else avisa('O cinema está fechado'); return outraCoisa(); }
+    vai(eu, naFrente(lugarDela), () => {
+      if (!senta(lugarDela)) return; semBalao(); const l = luzes.get('cinema');
+      j.espera(500, () => { if (!eu.pose) return; som.luz(); apaga(l, true); telao.i.setDepth(941); });
+      j.espera(1500, () => { if (eu.pose) foca(telao, () => aoIr('jogo', 'cinema')); });
+    });
+  }
+  // depois do filme, ou com o cinema fechado, a casa oferece outra coisa para fazer
+  function outraCoisa() {
+    const op = ['pintar', 'jardim'].map(jogoDoMundo).filter(Boolean).map(a => ({ svg: a.svg, nome: a.nome, faz: () => { SOM.toca(); aoIr('jogo', a.id); } }));
+    abreRoda(eu.x, eu.y - eu.alto - 30, [...op, { fig: 'musica', nome: 'Dançar', faz: danca }]);
+  }
+  function pipoqueira(o) {
+    aperta(o); for (let i = 0; i < 9; i++) j.espera(i * 130, () => { nota(500 + Math.random() * 400, 0, .04, 'triangle', .06); sobe('pipoca', o.x + (Math.random() - .5) * 40, topo(o) + 60, 1, 16); });
+    j.espera(1300, () => pega('pipoca'));
+  }
+
   // ---------- os objetos ----------
   function reage(o) {
     const t = o.tipo; if (o.i.visible === false && !o.partes) return true;
+    if (t === 'telao') { sessao(); return true; }
+    if (t === 'pipoqueira') { pipoqueira(o); return true; }
+    if (t === 'poltrona' && noCinema(o) && eu.mao === 'pipoca') { sessao(o); return true; }
     if (eu.mao && (SENTA[t] || ['mesa', 'mesaredonda', 'carteira'].includes(t))) {
       const m = t === 'mesa' || t === 'mesaredonda' || t === 'carteira' ? o : null; if (m ? sentaMesa(o) : senta(o)) come(eu, m); return true;
     }
@@ -302,7 +328,7 @@ async function poeVida(m) {
   gente.forEach((g, i) => { if (g !== eu) g.espera = .3 + i * .35; });
 
   return {
-    escuro, reage, antes, encontra, escolhe, comAlgo: () => !!eu.mao,
+    escuro, reage, antes, voltou: jogo => { if (jogo === 'cinema') j.espera(900, outraCoisa); }, encontra, escolhe, comAlgo: () => !!eu.mao,
     toque(q) {
       ultimo = q;
       if (roda) { const o = roda.op.find(o => Math.abs(q.x - o.b.x) < 37 && q.y > o.b.y - 36 && q.y < o.b.y + 56); fechaRoda(); if (o) { o.faz(); return true; } }

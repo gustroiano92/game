@@ -366,9 +366,9 @@ input{width:100%;min-height:54px;padding:4px 16px;border:3px solid #bba98f;borde
 #area.t-mundo{padding-bottom:calc(76px + env(safe-area-inset-bottom))}#area.t-mundo.arrumando{padding-bottom:calc(172px + env(safe-area-inset-bottom))}
 #area.at-guardar{background:#f0d9b8}#area.at-banheiro{background:#e4d9f6}#area.at-lanche{background:#cbe8d6}#area.at-mesa{background:#dca46e}#area.at-dentes{background:#cdeef2}#area.at-vestir{background:#ffdfe8}#area.at-mochila{background:#ffe9b8}#area.at-nome{background:#d8f0dd}#area.at-pedir{background:#e2dcf8}#area.at-fila{background:#bfe4f5}
 .avisoCasa{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:max-content;max-width:92%;margin:0;padding:8px 18px;border-radius:22px;background:var(--papel);font-size:21px;font-weight:800;text-align:center;box-shadow:0 2px 0 #0002;pointer-events:none}
-.barraCasa{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:var(--papel);justify-content:center}
-.barraCasa>button{flex:1;max-width:84px;height:60px;padding:6px;border-radius:18px;background:#ffe3b0}.barraCasa>button.outra{background:#cfe6f7}.barraCasa>button:active{filter:brightness(.92)}
-.barraCasa>button svg{width:44px;height:44px;display:block;margin:auto}
+.barraCasa{position:absolute;left:0;right:0;bottom:0;display:flex;gap:5px;padding:8px 6px max(8px,env(safe-area-inset-bottom));background:var(--papel);justify-content:center}
+.barraCasa>button{flex:1;min-width:0;max-width:84px;height:60px;padding:6px;border-radius:18px;background:#ffe3b0}.barraCasa>button.outra{background:#cfe6f7}.barraCasa>button:active{filter:brightness(.92)}
+.barraCasa>button svg{width:44px;max-width:100%;height:44px;display:block;margin:auto}
 .barraCasa.alta{display:block;height:calc(172px + env(safe-area-inset-bottom))}
 .barraCasa .cTopo{display:flex;align-items:center;gap:6px;margin-bottom:8px}.barraCasa .saldo{height:44px;padding:0 8px;gap:4px;font-size:18px;margin-left:auto}
 .a-casa .cAbas{display:flex;gap:4px}.a-casa .cAbas button{min-height:44px;padding:0 9px;border-radius:14px;font-size:16px;font-weight:800;background:#eadfc9}.a-casa .cAbas [aria-pressed=true]{background:var(--tinta);color:#fff}

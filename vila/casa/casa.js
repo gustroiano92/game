@@ -8,8 +8,8 @@ const svg80 = d => `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">${d}
 // a figura do móvel é um recorte da imagem única
 const fotoMovel = (m, cabe = 62) => { const [, , , , , , x, y, l, a] = medida(m), e = cabe / Math.max(l, a); return `<i class="cFoto" style="width:${l * e}px;height:${a * e}px;background-position:${-x * e}px ${-y * e}px;background-size:${2047 * e}px auto"></i>`; };
 
-// `volta`: ela saiu daqui por um objeto (veja JOGOS_DO_MUNDO) e está voltando
-function abreCasa(ctx, id = 'casa', volta = false) {
+// `volta`: o jogo de onde ela está voltando, quando saiu daqui por um objeto (veja JOGOS_DO_MUNDO)
+function abreCasa(ctx, id = 'casa', volta = '') {
   entraEm(id);
   const { area } = ctx;
   let fecha = null, mundo = null, tela = '', vez = 0, painel = '', imagem = lugar.imagem, escolhido = '', editando = null, aba = 'rosto', gravando = false, game = null;
@@ -31,6 +31,7 @@ function abreCasa(ctx, id = 'casa', volta = false) {
     fecha = Jogos.abre(async j => {
       const m = await montaMundo(j, aoIr); if (!m || !j.vivo || minha !== vez) return;
       mundo = m; game = m.game; barra();
+      if (volta) { m.voltou(volta); volta = ''; }
       if (primeira) fala(lugar.id + '/oi');
     }, { area, passos: () => {}, fim: () => {} });
     area.onclick = toqueNaBarra;
@@ -42,7 +43,7 @@ function abreCasa(ctx, id = 'casa', volta = false) {
     const minha = vez; setTimeout(() => {
       if (minha !== vez) return;
       if (que === 'atividade') abreAtividade(valor);
-      else if (que === 'jogo') { const l = LUGARES.find(l => l.id === lugar.id); abreDoMundo(valor, { nome: lugar.volta, abre: () => abreNoPalco({ ...l, abre: c => abreCasa(c, l.id, true) }, 'vila') }); }
+      else if (que === 'jogo') { const l = LUGARES.find(l => l.id === lugar.id); abreDoMundo(valor, { nome: lugar.volta, abre: () => abreNoPalco({ ...l, abre: c => abreCasa(c, l.id, valor) }, 'vila') }); }
       else if (que === 'gente') abreGente();
       else if (que === 'rotina') abreRotinaDeVerdade();
     });
