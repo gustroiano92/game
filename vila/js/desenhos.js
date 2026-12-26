@@ -12,7 +12,8 @@ const FIGURAS = {
   lua: '<path d="M52 66A30 30 0 1 1 46 11a25 25 0 0 0 6 55Z" fill="#7b6fd6"/><path d="m60 22 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#ffc62e"/>'
 };
 const NOMES_FIGURA = { pao: 'pão', gato: 'gato', flor: 'flor', peixe: 'peixe', estrela: 'estrela', bola: 'bola', maca: 'maçã', lua: 'lua' };
-const figura = (k, extra = '') => `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true" ${extra}>${FIGURAS[k]}</svg>`;
+const nomeFigura = k => NOMES_FIGURA[k] || ADESIVOS[k][1].toLowerCase();
+const figura = (k, extra = '') => `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true" ${extra}>${FIGURAS[k] || ADESIVOS[k][3]}</svg>`;
 
 const listras = (x0, y, n, l, a, b) => Array.from({ length: n }, (_, i) =>
   `<path d="M${x0 + i * l} ${y}h${l}v18a${l / 2} ${l / 2} 0 0 1-${l} 0Z" fill="${i % 2 ? b : a}"/>`).join('');

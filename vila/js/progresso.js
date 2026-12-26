@@ -20,6 +20,7 @@ const Vila = (() => {
     limite: 0,               // minutos por dia; 0 é livre
     dias: {},                // 'aaaa-mm-dd': { seg, extra, feitos: { lugar: vezes } }
     niveis: {}, pintura: {},
+    novidade: { dia: '', pacote: null, feitos: {}, recusado: '', desenhos: {}, adesivos: {} }, // app Hoje
     papel: 'dia',            // papel de parede do celular; usa os mesmos céus da vila
     contatos: [],            // { nome, numero, tipo: 'tel' ou 'facetime', foto }
     rotina: [['acordar', 'Acordar'], ['dentes', 'Escovar os dentes'], ['comer', 'Comer'], ['brincar', 'Brincar'], ['banho', 'Banho'], ['dormir', 'Dormir']].map(([p, nome]) => ({ p, nome }))
@@ -30,7 +31,7 @@ const Vila = (() => {
   function carrega() {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (s && typeof s === 'object') e = { ...novo(), ...s, gosto: { ...GOSTO, ...s.gosto }, adesivos: { ...novo().adesivos, ...s.adesivos }, liz: { ...novo().liz, ...s.liz } };
+      if (s && typeof s === 'object') e = { ...novo(), ...s, gosto: { ...GOSTO, ...s.gosto }, adesivos: { ...novo().adesivos, ...s.adesivos }, liz: { ...novo().liz, ...s.liz }, novidade: { ...novo().novidade, ...s.novidade } };
     } catch (_) { /* sem armazenamento, vale só enquanto a página está aberta */ }
   }
   function salva() { try { localStorage.setItem(CHAVE, JSON.stringify(e)); } catch (_) {} }

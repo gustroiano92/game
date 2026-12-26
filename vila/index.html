@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
-<link rel="stylesheet" href="css/vila.css?v=36">
+<link rel="stylesheet" href="css/vila.css?v=38">
 </head>
 <body data-ceu="dia">
 <div id="papel" aria-hidden="true"></div>
@@ -67,6 +67,10 @@
       <form id="formLiz"><label for="codigoLiz">Código da família</label><input id="codigoLiz" type="password" autocomplete="off" autocapitalize="off"><button class="botao claro">Guardar o código</button></form>
       <p id="estadoLiz" role="status"></p><button type="button" id="tiraLiz" class="botao claro">Desligar a Liz</button>
       <p>Quando a Liz pede para chamar um adulto, o dia e a hora ficam anotados. <a href="/liz/avisos">Ver os avisos</a></p></div>
+      <div id="hojeAdultos"><h2>Novidade de hoje</h2>
+      <p>O app Hoje traz por dia uma história, três perguntas, um desenho para pintar e uma missão fora da tela. Quem escreve é uma inteligência artificial (Claude), e outra leitura automática revisa. Mesmo assim pode haver erro: confira aqui.</p>
+      <ul id="hojeTextos"></ul><p id="hojeEstado" role="status"></p>
+      <button type="button" id="trocaHoje" class="botao claro">Trocar a de hoje</button></div>
       <div id="rotinaAdultos"><h2>Rotina de hoje</h2>
       <p>A criança só marca o passo de agora, dentro do horário dele. O que passou da hora fica como está, e você pode marcar aqui.</p>
       <p id="relogioErrado" class="alerta" role="alert" hidden></p>
@@ -100,31 +104,32 @@
     </div>
   </div>
 </section>
-<script src="../js/som.js?v=36"></script>
-<script src="js/progresso.js?v=36"></script>
-<script src="js/banco.js?v=36"></script>
-<script src="js/voz.js?v=36"></script>
-<script src="js/desenhos.js?v=36"></script>
-<script src="js/lugares.js?v=36"></script>
-<script src="js/apps.js?v=36"></script>
-<script src="js/figuras-prontas.js?v=36"></script>
-<script src="js/jogos.js?v=36"></script>
-<script src="js/pares.js?v=36"></script>
-<script src="js/pintar.js?v=36"></script>
-<script src="js/jardim.js?v=36"></script>
-<script src="js/rotina.js?v=36"></script>
-<script src="js/comida.js?v=36"></script>
-<script src="js/hora.js?v=36"></script>
-<script src="js/relogio.js?v=36"></script>
-<script src="js/calculadora.js?v=36"></script>
-<script src="js/musica.js?v=36"></script>
-<script src="js/ligar.js?v=36"></script>
-<script src="js/camera.js?v=36"></script>
-<script src="js/rotina-adultos.js?v=36"></script>
-<script src="js/liz.js?v=36"></script>
-<script src="js/adesivos.js?v=36"></script>
-<script src="js/ajustes.js?v=36"></script>
-<script src="js/vila.js?v=36"></script>
-<script src="js/celular.js?v=36"></script>
+<script src="../js/som.js?v=38"></script>
+<script src="js/progresso.js?v=38"></script>
+<script src="js/banco.js?v=38"></script>
+<script src="js/voz.js?v=38"></script>
+<script src="js/desenhos.js?v=38"></script>
+<script src="js/lugares.js?v=38"></script>
+<script src="js/apps.js?v=38"></script>
+<script src="js/figuras-prontas.js?v=38"></script>
+<script src="js/jogos.js?v=38"></script>
+<script src="js/pares.js?v=38"></script>
+<script src="js/pintar.js?v=38"></script>
+<script src="js/jardim.js?v=38"></script>
+<script src="js/rotina.js?v=38"></script>
+<script src="js/comida.js?v=38"></script>
+<script src="js/hora.js?v=38"></script>
+<script src="js/relogio.js?v=38"></script>
+<script src="js/calculadora.js?v=38"></script>
+<script src="js/musica.js?v=38"></script>
+<script src="js/ligar.js?v=38"></script>
+<script src="js/camera.js?v=38"></script>
+<script src="js/rotina-adultos.js?v=38"></script>
+<script src="js/liz.js?v=38"></script>
+<script src="js/adesivos.js?v=38"></script>
+<script src="js/ajustes.js?v=38"></script>
+<script src="js/vila.js?v=38"></script>
+<script src="js/hoje.js?v=38"></script>
+<script src="js/celular.js?v=38"></script>
 </body>
 </html>

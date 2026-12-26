@@ -11,7 +11,10 @@ function abrePares(ctx) {
   const nivel = Vila.e.niveis.pares || 0;
   const n = TAMANHOS_PARES[Math.min(nivel, TAMANHOS_PARES.length - 1)];
   const embaralha = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
-  const tipos = embaralha([...new Set([...Object.keys(FIGURAS), ...Object.keys(FIGURAS_PRONTAS)])]).slice(0, n);
+  // o desenho do dia sempre aparece, e nunca junto de outro com o mesmo nome
+  const prontas = Object.keys(FIGURAS_PRONTAS).filter(k => FIGURAS_PRONTAS[k][0] !== (NOMES_FIGURA.dia || '').toLowerCase());
+  const tipos = embaralha([...Object.keys(FIGURAS).filter(k => k !== 'dia'), ...prontas]).slice(0, n);
+  if (FIGURAS.dia) tipos[0] = 'dia';
   const desenhoDe = k => FIGURAS[k] ? figura(k) : `<svg viewBox="0 0 32 32">${FIGURAS_PRONTAS[k][1]}</svg>`;
   const L = 129, A = 150; // a carta em tamanho cheio; na tela ela só diminui
 

@@ -65,7 +65,7 @@ function abrePintar(ctx, direto) {
     async function escolher() {
       const meu = ++sorteio;
       j.passos(0, 0);
-      const ids = Object.keys(DESENHOS), L = 160, A = 192;
+      const ids = desenhosParaPintar(), L = 160, A = 192;
       const fundo = await j.imagem(`<svg viewBox="0 0 ${L} ${A}"><rect width="${L}" height="${A}" rx="22" fill="#fff"/></svg>`, L, A);
       const quadros = await Promise.all(ids.map(id => j.imagem(desenho(id), 140)));
       if (!j.vivo || meu !== sorteio) return;
@@ -184,7 +184,7 @@ function abrePintar(ctx, direto) {
         if (quantas() === total) termina();
       });
       function termina() {
-        acabou = true;
+        acabou = true; viraAdesivo(id);
         j.espera(750, () => {
           SOM.pronto(); fala('lindo');
           botao.setVisible(true); const tam = botao.scale;
