@@ -81,6 +81,17 @@ A Casa é um mundo em Phaser com quarto, banheiro, cozinha e sala. A criança an
 - Lugar novo no mundo: um item em `MUNDO` (cômodos, base, atividades, falas e desenhos), um conjunto em `ferramentas/moveis.mjs`, e um item em `js/lugares.js` que abre com `abreCasa(c, '<id>')`.
 - Tudo foi feito com recursos prontos de licença livre, listados em `vila/casa/LICENCAS.txt`.
 
+### Cinema
+
+O cinema fica em `vila/cinema/`. A criança liga a tela no controle remoto, troca de canal, escolhe um filme e assiste. Só aparece o que um adulto liberou, sem Shorts, sem busca e sem reprodução automática.
+
+- `cinema.js`: `abreCinema(ctx)` é a tela, e `Cinema` tem `pronto()`, `resta()` (filmes que faltam hoje) e `comecado()`. `comeco.js` traz os dois primeiros canais; `adultos.js`, a parte de Adultos.
+- Os ajustes ficam em `Vila.e.cinema` (canais, filmes tirados, filmes por dia, duração máxima), e o que foi visto, em `dias[...].cine`. Trocar de canal não gasta nada; dar o play gasta. Filme pela metade pode ser terminado no mesmo dia sem gastar outro.
+- Cada canal mostra quatro filmes por dia, e a pipoca acaba junto com o filme. No fim o player é removido, para não oferecer outro vídeo.
+- Termos do YouTube: nada por cima do player, nem bloqueio de anúncio ou link, nem prêmio por assistir. Por isso o cinema nunca chama `Vila.concluiu`.
+- Outros canais: Worker `celular-cinema`, em `cinema-servidor/`, com D1 (`esquema.sql`) e a chave da YouTube Data API no segredo `YOUTUBE_KEY`, chamado pelo Worker `celular` em `/cinema/*` (binding `CINEMA`). Sem ele, valem os filmes de `comeco.js`. Testes: `node --test cinema-servidor/servidor.test.mjs`.
+- Falas em `vila/falas/cinema/`: ligue, escolha, toque, fim e amanha.
+
 ## A loja inteira (fora do menu por enquanto)
 
 Para voltar ao menu, mude `LOJA_INTEIRA` para `true` em `js/jogo.js`.

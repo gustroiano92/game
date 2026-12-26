@@ -390,3 +390,36 @@ input{width:100%;min-height:54px;padding:4px 16px;border:3px solid #bba98f;borde
 .cOpcoes label{display:block;font-size:22px;font-weight:800;margin-bottom:6px}.cOpcoes input{font-size:26px;font-weight:700}.erroGrava{color:#ad2529}.cTirar{display:block;margin:22px auto 0;min-height:48px;color:#ad2529;text-decoration:underline;font-size:18px}
 @media(orientation:landscape) and (max-height:500px){#area.t-mundo.arrumando{padding-bottom:158px}.barraCasa.alta{height:158px}.barraCasa.alta .cTopo{margin-bottom:2px}#area.t-editor{display:grid;grid-template:auto 1fr/auto 1fr;column-gap:16px}.cModelo{grid-row:1/3;flex-direction:column}}
 .copias li{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.copias small{display:block}.copias button{flex:none;min-height:44px;padding:0 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #bba98f;font-size:16px}#nuvem .botao{margin:6px 0}
+
+/* ---------- cinema ---------- */
+#palco:has(.a-cinema){background:#5a2436;color:#fff}
+#palco:has(.a-cinema.escuro){background:#17121c}
+#area.a-cinema{width:calc(100% + 28px);max-width:none;margin:0 -14px;justify-content:flex-start;padding-bottom:env(safe-area-inset-bottom)}
+.telao{flex:none;position:relative;width:min(100%,calc((100*var(--a1) - 130px)*16/9));min-width:min(100%,356px);aspect-ratio:16/9;margin:0 auto;background:#0b090d;display:grid;place-items:center;overflow:hidden}
+.telao iframe,#filmeYT{display:block;width:100%;height:100%;border:0}#filmeYT{display:grid;place-items:center}
+.telao .aviso{padding:0 20px;text-align:center;font-size:28px;font-weight:800;color:#cfc3d6}.telao .fimFilme{font-size:64px;color:#ffd34d}
+.vinheta{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center;background:var(--cor)}
+.vinheta b{font-size:38px;font-weight:800;line-height:1.05}.vinheta span{font-size:21px;font-weight:700}
+.plateia{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 14px;width:100%;max-width:620px;margin:0 auto}
+.plateia .botao{max-width:340px;margin:0}
+.dica{min-height:1.35em;font-size:21px;font-weight:700}
+.ingressos{display:flex;gap:8px}.ingressos svg{display:block;width:44px;height:36px}.ingressos .usado{opacity:.28}
+.capas{flex:1;min-height:0;width:100%;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:8px}
+.capas button{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#fff9ec;color:var(--tinta)}
+.capas button:disabled{opacity:.35}.capas button:active{filter:brightness(.92)}
+.capas img{flex:1;min-height:0;width:100%;object-fit:cover}
+.capas b{flex:none;width:100%;padding:2px 6px;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.milhos{display:flex;gap:4px}.milhos svg{display:block;width:36px;height:36px}.milhos i{transition:opacity .6s,transform .6s}.milhos .comido{opacity:.12;transform:scale(.7)}
+.controle{flex:none;width:calc(100% - 20px);max-width:420px;margin:0 auto 8px;padding:10px;border-radius:26px;background:#2b2733;box-shadow:inset 0 -5px 0 #19161f}
+.canais{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.canais::-webkit-scrollbar{display:none}.canais:empty,.escuro .canais{display:none}
+.canais button{flex:1 0 auto;min-width:44%;min-height:50px;padding:4px 12px;border-radius:16px;background:var(--cor);color:#fff;font-size:18px;font-weight:800;text-shadow:0 1px 2px #0006}
+.canais [aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff}
+.teclasTv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.escuro .teclasTv{margin-top:0}
+.teclasTv button{height:58px;border-radius:18px;background:#4d4759;color:#fff;box-shadow:inset 0 -4px 0 #38333f}.teclasTv svg{display:block;width:34px;margin:-3px auto 0}
+.teclasTv [data-c=liga]{background:#c9484c;box-shadow:inset 0 -4px 0 #9c3236}.teclasTv button:disabled{opacity:.3}
+.teclasTv .ligaJa{animation:ligaJa 1.6s ease-in-out infinite}@keyframes ligaJa{50%{transform:scale(1.1)}}
+.opcoesCine{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.opcoesCine button{min-height:48px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #bba98f;font-size:15px}.opcoesCine [aria-pressed=true]{background:var(--tinta);color:#fff;box-shadow:none}
+#cinemaAdultos h3{margin:18px 0 0;font-size:19px}#cinemaCanais{list-style:none}#cinemaCanais summary{padding:12px 0;font-size:20px}#cinemaCanais small{display:block;font-size:15px;font-weight:600}#cinemaCanais .chave:disabled{opacity:.5}#cinemaAdultos a{color:inherit}
+@media(prefers-reduced-motion:reduce){.teclasTv .ligaJa{animation:none}.milhos i{transition:none}}
+@media(orientation:landscape) and (max-height:500px){.capas{height:100%}.vinheta b{font-size:28px}#area.a-cinema{display:grid;grid-template:1fr auto/auto minmax(210px,1fr);align-items:center}.telao{grid-row:1/3;width:calc(100vw - 260px);min-width:0;max-height:100%}.capas b{display:none}.milhos svg{width:22px}.plateia .botao{min-height:44px;font-size:18px}}

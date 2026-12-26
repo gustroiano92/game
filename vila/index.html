@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
-<link rel="stylesheet" href="css/vila.css?v=43">
+<link rel="stylesheet" href="css/vila.css?v=45">
 </head>
 <body data-ceu="dia">
 <div id="papel" aria-hidden="true"></div>
@@ -73,6 +73,16 @@
       <p>O app Hoje traz por dia uma história, três perguntas, um desenho para pintar e uma missão fora da tela. Quem escreve é uma inteligência artificial (Claude), e outra leitura automática revisa. Mesmo assim pode haver erro: confira aqui.</p>
       <ul id="hojeTextos"></ul><p id="hojeEstado" role="status"></p>
       <button type="button" id="trocaHoje" class="botao claro">Trocar a de hoje</button></div>
+      <div id="cinemaAdultos"><h2>Cinema</h2>
+      <p>O cinema mostra só vídeos dos canais desta lista, sem Shorts e sem busca. Um filme começado conta no dia e pode ser terminado depois. <span id="cinemaHoje"></span></p>
+      <h3>Filmes por dia</h3><div id="cinemaPorDia"></div>
+      <button type="button" id="cinemaTesta" class="botao claro">Experimentar o cinema</button>
+      <button type="button" id="cinemaMais" class="botao claro">Liberar mais 1 filme hoje</button>
+      <h3>Duração máxima de cada filme</h3><div id="cinemaMaximo"></div>
+      <h3>Canais liberados</h3><p>Toque em um canal para ver os filmes e tirar os que não quiser. Com a busca de canais ligada, os vídeos novos entram sozinhos.</p><ul id="cinemaCanais"></ul>
+      <form id="formCinema"><label for="cinemaLink">Link de um canal ou de uma lista do YouTube</label><input id="cinemaLink" autocomplete="off" autocapitalize="off" inputmode="url"><button class="botao claro">Procurar</button></form>
+      <p id="cinemaDiz" role="status"></p><div id="cinemaAchado"></div>
+      <p>Quem mostra o vídeo é o player do YouTube, que pode exibir anúncios e, na pausa, outros vídeos e links para o YouTube. O celular não consegue tirar isso: fique por perto. Ao usar o cinema, valem os <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termos do YouTube</a> e a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade do Google</a>. O que foi visto fica só neste aparelho e na nuvem da família.</p></div>
       <div id="rotinaAdultos"><h2>Rotina de hoje</h2>
       <p>A criança só marca o passo de agora, dentro do horário dele. O que passou da hora fica como está, e você pode marcar aqui.</p>
       <p id="relogioErrado" class="alerta" role="alert" hidden></p>
@@ -106,47 +116,50 @@
     </div>
   </div>
 </section>
-<script src="../js/som.js?v=43"></script>
-<script src="js/progresso.js?v=43"></script>
-<script src="js/banco.js?v=43"></script>
-<script src="js/voz.js?v=43"></script>
-<script src="js/desenhos.js?v=43"></script>
-<script src="js/lugares.js?v=43"></script>
-<script src="js/apps.js?v=43"></script>
-<script src="js/figuras-prontas.js?v=43"></script>
-<script src="js/jogos.js?v=43"></script>
-<script src="js/pares.js?v=43"></script>
-<script src="js/pintar.js?v=43"></script>
-<script src="js/jardim.js?v=43"></script>
-<script src="js/rotina.js?v=43"></script>
-<script src="js/comida.js?v=43"></script>
-<script src="js/hora.js?v=43"></script>
-<script src="js/relogio.js?v=43"></script>
-<script src="js/calculadora.js?v=43"></script>
-<script src="js/musica.js?v=43"></script>
-<script src="js/ligar.js?v=43"></script>
-<script src="js/camera.js?v=43"></script>
-<script src="js/rotina-adultos.js?v=43"></script>
-<script src="js/liz.js?v=43"></script>
-<script src="js/adesivos.js?v=43"></script>
-<script src="js/ajustes.js?v=43"></script>
-<script src="casa/avatar.js?v=43"></script>
-<script src="casa/figuras.js?v=43"></script>
-<script src="casa/moveis.js?v=43"></script>
-<script src="casa/aberto-moveis.js?v=43"></script>
-<script src="casa/escola-moveis.js?v=43"></script>
-<script src="casa/gente.js?v=43"></script>
-<script src="casa/dados.js?v=43"></script>
-<script src="casa/atividades.js?v=43"></script>
-<script src="casa/escola.js?v=43"></script>
-<script src="casa/higiene.js?v=43"></script>
-<script src="casa/vida.js?v=43"></script>
-<script src="casa/mundo.js?v=43"></script>
-<script src="casa/casa.js?v=43"></script>
-<script src="js/vila.js?v=43"></script>
-<script src="js/hoje.js?v=43"></script>
-<script src="js/celular.js?v=43"></script>
-<script src="js/tinybase-10.1.0.min.js?v=43"></script>
-<script src="js/nuvem.js?v=43"></script>
+<script src="../js/som.js?v=45"></script>
+<script src="js/progresso.js?v=45"></script>
+<script src="js/banco.js?v=45"></script>
+<script src="js/voz.js?v=45"></script>
+<script src="js/desenhos.js?v=45"></script>
+<script src="js/lugares.js?v=45"></script>
+<script src="js/apps.js?v=45"></script>
+<script src="js/figuras-prontas.js?v=45"></script>
+<script src="js/jogos.js?v=45"></script>
+<script src="js/pares.js?v=45"></script>
+<script src="js/pintar.js?v=45"></script>
+<script src="js/jardim.js?v=45"></script>
+<script src="js/rotina.js?v=45"></script>
+<script src="js/comida.js?v=45"></script>
+<script src="js/hora.js?v=45"></script>
+<script src="js/relogio.js?v=45"></script>
+<script src="js/calculadora.js?v=45"></script>
+<script src="js/musica.js?v=45"></script>
+<script src="js/ligar.js?v=45"></script>
+<script src="js/camera.js?v=45"></script>
+<script src="js/rotina-adultos.js?v=45"></script>
+<script src="js/liz.js?v=45"></script>
+<script src="js/adesivos.js?v=45"></script>
+<script src="js/ajustes.js?v=45"></script>
+<script src="casa/avatar.js?v=45"></script>
+<script src="casa/figuras.js?v=45"></script>
+<script src="casa/moveis.js?v=45"></script>
+<script src="casa/aberto-moveis.js?v=45"></script>
+<script src="casa/escola-moveis.js?v=45"></script>
+<script src="casa/gente.js?v=45"></script>
+<script src="casa/dados.js?v=45"></script>
+<script src="casa/atividades.js?v=45"></script>
+<script src="casa/escola.js?v=45"></script>
+<script src="casa/higiene.js?v=45"></script>
+<script src="casa/vida.js?v=45"></script>
+<script src="casa/mundo.js?v=45"></script>
+<script src="casa/casa.js?v=45"></script>
+<script src="cinema/comeco.js?v=45"></script>
+<script src="cinema/cinema.js?v=45"></script>
+<script src="js/vila.js?v=45"></script>
+<script src="cinema/adultos.js?v=45"></script>
+<script src="js/hoje.js?v=45"></script>
+<script src="js/celular.js?v=45"></script>
+<script src="js/tinybase-10.1.0.min.js?v=45"></script>
+<script src="js/nuvem.js?v=45"></script>
 </body>
 </html>

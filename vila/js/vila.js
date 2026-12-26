@@ -199,7 +199,7 @@ function mostraPainel() {
   $('tempoHoje').textContent = e.limite ? `Hoje: ${Math.round(h.seg / 60)} de ${e.limite + h.extra} min.` : `Hoje: ${Math.round(h.seg / 60)} min.`;
   $('saldoAdulto').textContent = `Saldo: ${moedas(e.moedas)}.`;
   $('appsAbertos').innerHTML = APPS.filter(a => !a.fixo && (!a.pronta || a.pronta())).map(a => chave('l-' + a.id, a.nome, !e.escondidos[a.id])).join('');
-  mostraNuvemAdultos(); mostraLizAdultos(); mostraHojeAdultos(); mostraContatos(); mostraRotinaAdultos(); confereRelogio(); mostraFrases();
+  mostraNuvemAdultos(); mostraLizAdultos(); mostraHojeAdultos(); mostraCinemaAdultos(); mostraContatos(); mostraRotinaAdultos(); confereRelogio(); mostraFrases();
   $('semana').innerHTML = Object.keys(e.dias).sort().reverse().map(k => {
     const [a, m, d] = k.split('-'), dia = e.dias[k], n = Vila.totalDe(dia);
     const quais = LUGARES.filter(l => dia.feitos[l.id]).map(l => `${l.nome} ${dia.feitos[l.id]}×`).join(', ');

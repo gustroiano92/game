@@ -19,10 +19,12 @@ const Vila = (() => {
     comidas: [],             // comidas que a criança criou: { id, nome, foto }; o que comeu fica em dias[...].comi
     liz: { codigo: '', acabou: '' }, // código da família e dia em que as conversas acabaram
     limite: 0,               // minutos por dia; 0 é livre
-    dias: {},                // 'aaaa-mm-dd': { seg, extra, feitos: { lugar: vezes } }
+    dias: {},                // 'aaaa-mm-dd': { seg, extra, feitos: { lugar: vezes }, cine: { filme: segundo }, cineMais }
     niveis: {}, pintura: {},
     casa: { gente: [], moveis: {}, tem: {}, cor: {}, visto: { dia: '', n: 0 } }, // o que a criança criou na Casa (vila/casa/dados.js)
     novidade: { dia: '', pacote: null, feitos: {}, recusado: '', desenhos: {}, adesivos: {} }, // app Hoje
+    // o que o adulto liberou no cinema: canais ou listas do YouTube, filmes tirados, filmes por dia e minutos de cada um (vila/cinema/)
+    cinema: { canais: [{ id: 'UCKe6w0exI94U-RzqAyoY1VA', nome: 'Maria Clara e JP' }, { id: 'UCMQGjL7ft6aNLKPp5xN-P3A', nome: 'Mileninha' }], fora: {}, porDia: 2, maximo: 25 },
     papel: 'dia',            // papel de parede do celular; usa os mesmos céus da vila
     contatos: [],            // { nome, numero, tipo: 'tel' ou 'facetime', foto }
     rotina: [['acordar', 'Acordar'], ['dentes', 'Escovar os dentes'], ['comer', 'Comer'], ['brincar', 'Brincar'], ['banho', 'Banho'], ['dormir', 'Dormir']].map(([p, nome]) => ({ p, nome }))
@@ -33,7 +35,7 @@ const Vila = (() => {
   function carrega() {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (s && typeof s === 'object') e = { ...novo(), ...s, gosto: { ...GOSTO, ...s.gosto }, adesivos: { ...novo().adesivos, ...s.adesivos }, liz: { ...novo().liz, ...s.liz }, novidade: { ...novo().novidade, ...s.novidade }, casa: { ...novo().casa, ...s.casa } };
+      if (s && typeof s === 'object') e = { ...novo(), ...s, gosto: { ...GOSTO, ...s.gosto }, adesivos: { ...novo().adesivos, ...s.adesivos }, liz: { ...novo().liz, ...s.liz }, novidade: { ...novo().novidade, ...s.novidade }, casa: { ...novo().casa, ...s.casa }, cinema: { ...novo().cinema, ...s.cinema } };
     } catch (_) { /* sem armazenamento, vale só enquanto a página está aberta */ }
   }
   let aoSalvar = () => {}; // a nuvem (nuvem.js) fica sabendo por aqui que algo mudou
