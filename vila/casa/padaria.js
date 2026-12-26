@@ -43,7 +43,8 @@ const soFigura = (k, l) => [l, l, `<svg width="${l}" height="${l}" viewBox="0 0 
 const PECAS_BOLO = { morango: soFigura('morango', 38), cereja: soFigura('cereja', 38), vela: soFigura('vela', 50), coracao: soFigura('coracao', 32), estrela: soFigura('estrela', 34), confeito: soFigura('confeito', 34), pirulito: soFigura('pirulito', 46) };
 const svgPecaBolo = p => { const [l, a, d] = PECAS_BOLO[p]; return `<svg viewBox="0 0 ${l} ${a}">${d}</svg>`; };
 const BOLO_NOVO = { cor: COBERTURAS[0], pecas: [['morango', -34, -60], ['morango', 0, -54], ['morango', 34, -60]] };
-const boloDela = () => { const b = casa().bolo; return b && Array.isArray(b.pecas) ? b : BOLO_NOVO; };
+// a nuvem guarda a cor e as peças em separado, então uma pode chegar sem a outra
+const boloDela = () => { const b = casa().bolo; return b ? { cor: COBERTURAS.includes(b.cor) ? b.cor : COBERTURAS[0], pecas: Array.isArray(b.pecas) ? b.pecas : [] } : BOLO_NOVO; };
 // o bolo dela no pedestal
 function svgPedestal() {
   const b = boloDela();
