@@ -25,7 +25,7 @@ const FIXOS = ['porta', 'comoda', 'espelho', 'caixa', 'pia', 'balcao', 'mesa', '
 const PAREDE = ['espelho', 'espelhopia', 'papel', 'armario', 'coifa', 'quadro', 'retrato', 'prateleira', 'cortina', 'cabide', 'lousa', 'relogioparede', 'mural', 'pintado', 'telao', 'placa'];
 const TAPETES = ['tapeteamarelo', 'tapeteazul', 'tapeterosa', 'tapetexadrez', 'tapetelistrado', 'tapete', 'capacho'];
 // Não atrapalham o caminho e podem ficar em cima de outro móvel.
-const PEQUENOS = ['abajur', 'luz', 'urso', 'livros', 'almofada', 'despertador', 'computador', 'pato', 'toalhas', 'panela', 'torradeira', 'chaleira', 'radio', 'flores', 'jiboia', 'cacto', 'lapis', 'bola', 'mochila', 'telefone', 'itens', 'registradora', 'peso', 'protetor', 'balde', 'concha', 'caranguejo'];
+const PEQUENOS = ['abajur', 'luz', 'urso', 'livros', 'almofada', 'despertador', 'computador', 'pato', 'toalhas', 'panela', 'torradeira', 'chaleira', 'radio', 'flores', 'jiboia', 'cacto', 'lapis', 'bola', 'mochila', 'telefone', 'itens', 'registradora', 'peso', 'protetor', 'balde', 'concha', 'caranguejo', 'rolo', 'tigela', 'farinha', 'sino'];
 // o que não vem na casa: preço em moedas da vila (0 já é dela)
 const LOJA = {
   livros: 0, almofada: 0, tapeteazul: 0, jiboia: 0, pufe: 0, retrato: 0, chaleira: 5, cacto: 5, toalhas: 5, luz: 10, despertador: 10, tapetelistrado: 10, prateleira: 10, quadro: 10, mesalado: 10, iuca: 10, espada: 10, cortina: 10,
@@ -80,10 +80,10 @@ const MUNDO = {
 // (de LUGARES ou de APPS, em js/) no objeto; ele abre com abreDoMundo, em js/vila.js, e na volta ela está de novo ali.
 const JOGOS_DO_MUNDO = {
   escrivaninha: ['pintar', 'calculadora'], carteira: ['pintar', 'calculadora'], computador: ['calculadora'], caixa: ['pares'], estante: ['hoje'], estantebaixa: ['hoje'], livros: ['hoje'],
-  monstera: ['jardim'], flores: ['jardim'], arvorona: ['jardim'], telefone: ['ligar', 'liz'], radio: ['musica'], retrato: ['fotos'], pintado: ['pintar'], telao: ['cinema'], padaria: ['correria']
+  monstera: ['jardim'], flores: ['jardim'], arvorona: ['jardim'], telefone: ['ligar', 'liz'], radio: ['musica'], retrato: ['fotos'], pintado: ['pintar'], telao: ['cinema'], padaria: ['correria'], cardapio: ['correria']
 };
 // o que só existe dentro do mundo, sem lugar na vila nem app
-const SO_NO_MUNDO = [{ id: 'correria', nome: 'Padaria', url: '../?vila' }, { id: 'cinema', nome: 'Cinema', pronta: () => Cinema.pronto(), abre: c => abreCinema(c) }];
+const SO_NO_MUNDO = [{ id: 'correria', nome: 'Correria', url: '../?vila' }, { id: 'cinema', nome: 'Cinema', pronta: () => Cinema.pronto(), abre: c => abreCinema(c) }];
 // 'aberto', 'amanha' (os filmes de hoje acabaram) ou 'fechado' (nada liberado pelo adulto)
 // CINEMA_NA_CASA: com false, a criança vê a sala com o telão apagado, e o adulto ainda pode experimentar os filmes em Adultos
 const CINEMA_NA_CASA = true;

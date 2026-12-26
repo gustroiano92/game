@@ -1,6 +1,6 @@
 // A vida do lugar: quem mora ali segue a hora do dia, os móveis abrem, a luz apaga, dá para comer e brincar junto.
 // Quem monta é mundo.js; o que cada lugar tem está em dados.js e escola.js (`vida`, `abre` e `jogos`).
-const DE_COMER = ['leite', 'queijo', 'maca', 'banana', 'uva', 'morango', 'suco', 'biscoito', 'paozinho', 'bolinho', 'sopa', 'melancia', 'cenoura', 'pipoca', 'sorvete', 'raspadinha', 'cocoverde'];
+const DE_COMER = ['leite', 'queijo', 'maca', 'banana', 'uva', 'morango', 'suco', 'biscoito', 'paozinho', 'bolinho', 'sopa', 'melancia', 'cenoura', 'pipoca', 'sorvete', 'raspadinha', 'cocoverde', 'rosquinha', 'croissant', 'baguete', 'bolo'];
 const GOSTA_DE = { gato: 'peixe', pinguim: 'peixe', cachorro: 'osso', poodle: 'osso', coelho: 'cenoura', cavalo: 'cenoura', tartaruga: 'melancia', ourico: 'maca', pato: 'paozinho', papagaio: 'uva' };
 // o que a casa faz em cada passo da Rotina; sem passo na hora, vale o relógio
 const FASE_DO_PASSO = {
@@ -340,7 +340,7 @@ async function poeVida(m) {
   // ---------- os objetos ----------
   function reage(o) {
     const t = o.tipo; if (o.i.visible === false && !o.partes) return true;
-    if (lugar.reage && lugar.reage(o, { aperta, sobe, avisa, topo, ultimo, eu, agora, oferece, naMao, come, abreRoda, comAdulto, aoIr, nada, desce, levanta, j })) return true;
+    if (lugar.reage && lugar.reage(o, { aperta, sobe, avisa, topo, ultimo, eu, agora, oferece, naMao, pega, come, abreRoda, comAdulto, aoIr, nada, desce, levanta, j })) return true;
     if (t === 'porta') { nota(660, 0, .25, 'sine', .09); nota(523, .28, .35, 'sine', .09); aperta(o); j.espera(700, () => aoIr('gente')); return true; } // quem vem e quem vai
     if (t === 'telao') { sessao(); return true; }
     if (t === 'pipoqueira') { pipoqueira(o); return true; }

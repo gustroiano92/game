@@ -9,6 +9,7 @@ const LUGARES = [
   { id: 'escola', nome: 'Escola', x: 195, y: 250, t: .74, abre: c => abreCasa(c, 'escola') },
   { id: 'mercado', nome: 'Mercado', x: 72, y: 268, t: .84, abre: c => abreCasa(c, 'mercado') },
   { id: 'parque', nome: 'Parque', x: 66, y: 385, t: .72, abre: c => abreCasa(c, 'parque') },
+  { id: 'padaria', nome: 'Padaria', x: 326, y: 377, t: .7, abre: c => abreCasa(c, 'padaria') },
   { id: 'pares', nome: 'Pares', x: 318, y: 268, t: .84, fala: 'pares', abre: c => abrePares(c) },
   { id: 'pintar', nome: 'Pintar', x: 72, y: 516, t: .84, fala: 'pintar', abre: c => abrePintar(c) },
   { id: 'jardim', nome: 'Jardim', x: 318, y: 516, t: .84, fala: 'jardim', abre: c => abreJardim(c) }

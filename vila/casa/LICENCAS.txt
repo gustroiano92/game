@@ -1,6 +1,6 @@
-Recursos prontos usados na Casa, na Escola, no Mercado e no Parque:
+Recursos prontos usados na Casa, na Escola, no Mercado, no Parque e na Padaria:
 
-- Móveis (moveis.webp, aberto.webp, escola.webp, mercado.webp e parque.webp): Tiny Treats Collection 1, de Isa Lousberg (www.isalousberg.com); KayKit Furniture Bits e
+- Móveis (moveis.webp, aberto.webp, escola.webp, mercado.webp, parque.webp e padaria.webp): Tiny Treats Collection 1, de Isa Lousberg (www.isalousberg.com); KayKit Furniture Bits e
   Restaurant Bits, de Kay Lousberg (www.kaylousberg.com); Kenney Furniture Kit, de Kenney (www.kenney.nl).
   Todos em CC0 1.0 (domínio público): https://creativecommons.org/publicdomain/zero/1.0/
   Modelos do pacote npm @nice2dev/assets-3d, fotografados por ../ferramentas/moveis.mjs.
