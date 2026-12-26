@@ -1,0 +1,8 @@
+{
+  "name": "celular-cinema",
+  "main": "servidor.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "d1_databases": [{ "binding": "BANCO", "database_name": "celular-cinema", "database_id": "preencher ao criar" }]
+  // segredo: YOUTUBE_KEY
+}
