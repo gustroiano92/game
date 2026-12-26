@@ -89,17 +89,17 @@ async function poeVida(m) {
     if (cine) avisa('Agora, escolha uma poltrona!'); else avisa('Agora, leve para a mesa!', 'casa/paramesa');
   }
   const semBalao = () => { while (naMesa.length) naMesa.pop().c.destroy(); };
-  // come em quatro mordidas; sentada à mesa, a comida fica na frente dela
+  // come de verdade, em quatro mordidas (mordida.js); à mesa, o prato vazio fica um pouco
   function come(g, o = null) {
-    const k = g.mao, i = g.coisa; if (!i) return; g.mao = ''; g.coisa = null; if (g === eu) semBalao();
-    if (o) { g.c.remove(i); i.setPosition(g.x, o.y - o.i.displayHeight * .74).setDepth(o.i.depth + 1); }
-    let n = 0; const s = i.scale;
-    const mordida = () => {
-      if (!i.active) return; if (++n > 4) { i.destroy(); g.alegre = agora() + 1.800; if (g === eu || perto(g.x)) sobe('coracao', g.x, g.y - g.alto, 2); if (g === eu) SOM.pronto(); return; }
-      if (g === eu) nota(260 + n * 40, 0, .05, 'triangle', .07);
-      j.move({ targets: i, scale: s * (1 - n * .2), angle: n % 2 ? 8 : -8, duration: 200 }); j.espera(g === eu ? 850 : 2200, mordida);
-    };
-    j.espera(600, mordida); (g.aoSair ||= []).push(() => { if (i.active) i.destroy(); }); return k;
+    const k = g.mao, i = g.coisa; if (!i) return; g.mao = ''; g.coisa = null; if (g === eu) semBalao(); if (g.come) return i.destroy();
+    const para = comeDeVerdade(j, g, k, o, i, { ela: g === eu, som: () => g === eu || perto(g.x), fim: () => { g.alegre = agora() + 1.800; if (perto(g.x)) sobe('coracao', g.x, g.y - g.alto, 2); if (g === eu) SOM.pronto(); } });
+    g.espera = Math.max(g.espera || 0, 13); (g.aoSair ||= []).push(para); g.paraDeComer = para;
+    if (g === eu && o) chamaParaComer(o, k); return k;
+  }
+  // quando ela come à mesa, quem está por perto vem comer junto
+  function chamaParaComer(o, k) {
+    const g = gente.filter(q => q !== eu && q.p.t !== 'bicho' && !q.pose && !q.preso && !q.dorme && !q.come && Math.abs(q.x - o.x) < 700).sort((a, b) => Math.abs(a.x - o.x) - Math.abs(b.x - o.x))[0]; if (!g || !vagas(o)) return;
+    larga(g); g.espera = 20; vai(g, naFrente(o), () => { if (!sentaMesa(o, g)) return; g.espera = 16; naMao(g, k, 26).then(() => { if (j.vivo && g.pose) come(g, o); }); });
   }
 
   // ---------- portas e gavetas ----------
@@ -216,11 +216,21 @@ async function poeVida(m) {
     }
   }
   async function daComida(g, k) {
-    if (g.p.t !== 'bicho') { g.alegre = agora() + 1; await naMao(g, k); if (!j.vivo) return; prende(g, 10); return come(g); }
+    if (g.p.t !== 'bicho') { g.alegre = agora() + 1; await naMao(g, k); if (!j.vivo) return; prende(g, 12); return come(g); }
     const lado = Math.sign(g.x - eu.x) || 1, t = await figura(k, 26); if (!j.vivo) return;
-    prende(g, 6); const i = j.poe(t, g.x - lado * 22, g.y + 2).setDepth(g.y + 3), s = i.scale; g.vira = -lado; som.pula();
-    [1, 2, 3].forEach(n => j.espera(n * 750, () => { if (!i.active) return; nota(240 + n * 30, 0, .05, 'triangle', .06); i.setScale(s * (1 - n * .28)); g.i.setScale(g.i.scaleX, g.i.scaleX * .9); j.espera(150, () => g.i.setScale(g.i.scaleX)); }));
+    prende(g, 6); const i = j.poe(t, g.x - lado * 22, g.y + 2).setDepth(g.y + 3); g.vira = -lado; som.pula();
+    const fases = await Promise.all([1, 2, 3].map(n => j.imagem(svgComida(k, n), 26))); if (!j.vivo) return;
+    [1, 2, 3].forEach(n => j.espera(n * 750, () => { if (!i.active) return; nota(240 + n * 30, 0, .05, 'triangle', .06); i.setTexture(fases[n - 1]); g.i.setScale(g.i.scaleX, g.i.scaleX * .9); j.espera(150, () => g.i.setScale(g.i.scaleX)); }));
     j.espera(3000, () => { i.destroy(); sobe('coracao', g.x, g.y - g.alto, 3); });
+  }
+  // quem vai embora sai do lugar, mas continua guardado em Personagens, do mesmo jeito
+  const tchauDe = g => ({ fig: 'mao', nome: 'Tchau', faz: () => tchau(g) });
+  function tchau(g) {
+    SOM.toca(); tiraDaqui(g.p); Vila.salva(); g.alegre = agora() + 1.200; eu.alegre = agora() + 1.200; prende(g, 60); avisa('Tchau! Até logo!');
+    j.espera(1100, () => {
+      const p = objetos.get('porta'), lado = Math.sign(g.x - eu.x) || 1;
+      vai(g, p ? naFrente(p) : { x: g.x + lado * 420, y: g.y }, () => j.move({ targets: [g.c, g.sombra], alpha: 0, duration: 400, onComplete: () => { levanta(g); larga(g); g.c.setVisible(false); const i = gente.indexOf(g); if (i > 0) gente.splice(i, 1); } })); g.corre = 2.200;
+    });
   }
   function encontra(g) {
     fechaRoda();
@@ -232,9 +242,9 @@ async function poeVida(m) {
       if (eu.mao) { const k = eu.mao; larga(eu); semBalao(); return daComida(g, k); }
       if (!g.dorme) apresenta(g); else { SOM.toca(); if (perto(g.x)) sobe('sono', g.x, g.y - g.alto, 1, 26); }
       const op = g.dorme ? [{ fig: 'coracao', nome: 'Carinho', faz: () => abraca(g) }, { fig: 'sol', nome: 'Acordar', faz: () => { g.acordado = agora() + 180; levanta(g); g.alegre = agora() + 2; SOM.pronto(); prende(g, 3); } }]
-        : bicho ? [{ fig: 'coracao', nome: 'Carinho', faz: () => { abraca(g); prende(g, 2); g.i.setAngle(8); } }, { fig: GOSTA_DE[g.p.bicho] || 'maca', nome: 'Comida', faz: () => daComida(g, GOSTA_DE[g.p.bicho] || 'maca') }, { fig: 'bola', nome: 'Bola', faz: () => joga(g) }]
-          : g.pose ? [{ fig: 'abraco', nome: 'Abraço', faz: () => abraca(g) }, { fig: 'musica', nome: 'Dançar', faz: danca }]
-            : [{ fig: 'abraco', nome: 'Abraço', faz: () => abraca(g) }, { fig: 'musica', nome: 'Dançar', faz: danca }, { fig: 'bola', nome: 'Bola', faz: () => joga(g) }];
+        : bicho ? [{ fig: 'coracao', nome: 'Carinho', faz: () => { abraca(g); prende(g, 2); g.i.setAngle(8); } }, { fig: GOSTA_DE[g.p.bicho] || 'maca', nome: 'Comida', faz: () => daComida(g, GOSTA_DE[g.p.bicho] || 'maca') }, { fig: 'bola', nome: 'Bola', faz: () => joga(g) }, tchauDe(g)]
+          : g.pose ? [{ fig: 'abraco', nome: 'Abraço', faz: () => abraca(g) }, { fig: 'musica', nome: 'Dançar', faz: danca }, tchauDe(g)]
+            : [{ fig: 'abraco', nome: 'Abraço', faz: () => abraca(g) }, { fig: 'musica', nome: 'Dançar', faz: danca }, { fig: 'bola', nome: 'Bola', faz: () => joga(g) }, tchauDe(g)];
       abreRoda(g.x, Math.min(g.y - g.alto, eu.y - eu.alto) - 20, op, g.pose ? null : g);
     });
   }
@@ -281,7 +291,7 @@ async function poeVida(m) {
     const f = g.acordado > agora() ? 'brincar' : fase;
     if (g.dorme && f === 'dormir') { g.espera = 14; if (g.cochila || g.p.t === 'bicho') emCasa(g, 'sono', g.x + 14, g.y - g.alto, 1, 22); return; }
     if (g.p.t === 'bicho') return bicho(g, f);
-    larga(g); levanta(g); g.espera = 3;
+    if (g.come) { g.espera = 2; return; } larga(g); levanta(g); g.espera = 3;
     const v = lugar.vida, l = [...(v[g.p.id] || (g.p.t === 'adulto' && v.adulto) || v[f] || v.sempre)];
     if (f !== 'dormir') l.sort(() => Math.random() - .5);
     for (const item of l) if (tenta(g, item)) return;
@@ -322,6 +332,7 @@ async function poeVida(m) {
   function reage(o) {
     const t = o.tipo; if (o.i.visible === false && !o.partes) return true;
     if (lugar.reage && lugar.reage(o, { aperta, sobe, avisa, topo, ultimo, eu, agora, oferece, naMao, j })) return true;
+    if (t === 'porta') { nota(660, 0, .25, 'sine', .09); nota(523, .28, .35, 'sine', .09); aperta(o); j.espera(700, () => aoIr('gente')); return true; } // quem vem e quem vai
     if (t === 'telao') { sessao(); return true; }
     if (t === 'pipoqueira') { pipoqueira(o); return true; }
     if (t === 'poltrona' && noCinema(o) && eu.mao === 'pipoca' && estadoDoCinema() === 'aberto') { sessao(o); return true; }
@@ -365,7 +376,7 @@ async function poeVida(m) {
     },
     para() {
       fechaRoda(); semBalao(); for (const o of objetos.values()) fecha(o); some(() => true); if (facho) lanterna();
-      for (const g of gente) { larga(g); g.preso = false; g.gesto = null; g.dorme = g.cochila = false; g.c.setAngle(0); } for (const l of luzes.values()) apaga(l, false);
+      for (const g of gente) { if (g.paraDeComer) g.paraDeComer(); larga(g); g.preso = false; g.gesto = null; g.dorme = g.cochila = false; g.c.setAngle(0); } for (const l of luzes.values()) apaga(l, false);
     }
   };
 }

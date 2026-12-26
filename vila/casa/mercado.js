@@ -49,7 +49,7 @@ const BURACO = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#f
 
 MUNDO.mercado = {
   nome: 'Mercado', imagem: 'mercado', medidas: MEDIDAS_MERCADO, comodos: COMODOS_MERCADO, base: BASE_MERCADO, atividades: ATIVIDADES_MERCADO, lembretes: {}, produtos: true,
-  chama: 'Chamar para o mercado', tira: 'Tirar do mercado', volta: 'Voltar para o mercado',
+  aqui: 'No mercado', volta: 'Voltar para o mercado',
   proxima: () => (casa().carrinho || []).length ? ['pagar', 'Agora, vá até o caixa', 'mercado/vaaocaixa'] : null,
   falas: ['oi', 'lista', 'foradalista', 'vaaocaixa', 'passe', 'pague', 'pago', 'frutas', 'quem'].map(f => 'mercado/' + f).concat('casa/nome', 'casa/sozinha', Object.keys(PRODUTOS).map(p => 'comida/' + p)),
   vida: {
@@ -61,11 +61,11 @@ MUNDO.mercado = {
     ...Object.fromEntries(Object.entries(ITENS).map(([m, [l, a]]) => [m, [svgItens(m), l, a]])), carrinho: [figCasa('carrinho'), 104, 104], registradora: [REGISTRADORA, 74, 66], peso: [BALANCINHA, 60, 56],
     placa1: [svgPlaca(['pao', 'croissant'], '#e08a3c'), 96, 56], placa2: [svgPlaca(['sacola'], '#58b880'), 96, 56]
   }),
-  // na primeira visita chegam a pessoa do caixa, que ela pode mudar, e todos que ela já criou para a casa, menos os bichos
+  // na primeira visita chegam a pessoa do caixa, que ela pode mudar, e até duas pessoas da casa; ela escolhe quem mais vem
   chega() {
     const c = casa(); if (c.mercado) return;
     c.mercado = true;
-    for (const p of c.gente) if (p.t !== 'bicho' && p !== c.gente[0] && (p.em || ['casa']).includes('casa')) p.em = [...(p.em || ['casa']), 'mercado'];
+    for (const p of c.gente.filter(p => p.t !== 'bicho' && p !== c.gente[0] && (p.em || ['casa']).includes('casa')).slice(0, 2)) p.em = [...(p.em || ['casa']), 'mercado'];
     if (c.gente.length < GENTE_MAX) c.gente.push({ ...pessoaNova('adulto'), id: 'atendente', papel: 'Caixa', cabelo: 'shortFlat', corC: '#2c1b18', pele: PELES[3], roupa: 'listras', corR: '#58b880', baixo: 'calca', corB: '#4b4f63', corT: '#33251f', em: ['mercado'], pos: { mercado: ['caixas', 110, 285] } });
     Vila.salva();
   },

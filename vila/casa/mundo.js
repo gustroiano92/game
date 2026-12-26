@@ -300,7 +300,7 @@ async function montaMundo(j, aoIr) {
   function toque(q) {
     acordaSom();
     if (vida.toque(q)) return;
-    const b = !vida.comAlgo() && baloes.find(b => Math.abs(q.x - b.c.x) < b.c.width / 2 && Math.abs(q.y - b.c.y) < b.c.height / 2 + 4);
+    const b = !vida.comAlgo() && baloes.find(b => b.c.visible && Math.abs(q.x - b.c.x) < b.c.width / 2 && Math.abs(q.y - b.c.y) < b.c.height / 2 + 4);
     if (b && !b.id) { SOM.toca(); return vai(eu, naFrente(b.o), () => reage(b.o)); }
     if (b) { SOM.toca(); return vai(eu, naFrente(b.o), () => { fechando = true; aoIr('atividade', b.id); }); }
     const g = [...gente].sort((a, b) => b.y - a.y).find(g => q.x > g.x - Math.max(22, g.largo / 2) && q.x < g.x + Math.max(22, g.largo / 2) && q.y > g.y - g.alto && q.y < g.y + 4);
@@ -365,7 +365,7 @@ async function montaMundo(j, aoIr) {
     if (!camLivre && !arrumando) alvoCam = prende(eu.x - larguraVista / 2);
     if (!foco && (!ini || !ini.andou)) cam.scrollX += (alvoCam - cam.scrollX) * Math.min(1, dt * 5);
     for (const b of baloes) {
-      b.c.setVisible(!arrumando && !vida.comAlgo()).setPosition(b.o.x + ({ vestir: -40, mesa: 66 }[b.id] || 0), Math.max(34, topo(b.o) - 16) + (j.calmo ? 0 : Math.sin(agora * 2 + b.fase) * 3)).setDepth(945);
+      b.c.setVisible(!arrumando && !vida.comAlgo() && !(b.o.tipo === 'mesa' && (b.o.donos || []).some(Boolean))).setPosition(b.o.x + ({ vestir: -40, mesa: 66 }[b.id] || 0), Math.max(34, topo(b.o) - 16) + (j.calmo ? 0 : Math.sin(agora * 2 + b.fase) * 3)).setDepth(945);
       if (b.hora && !j.calmo) b.c.setScale(1 + Math.sin(agora * 3) * .06);
     }
     if (placa) { placa.c.setPosition(placa.g.x, placa.g.y - placa.g.alto - 18); if (agora > placa.ate) { placa.c.destroy(); placa = null; } }

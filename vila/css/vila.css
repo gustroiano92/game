@@ -384,7 +384,7 @@ input{width:100%;min-height:54px;padding:4px 16px;border:3px solid #bba98f;borde
 .heroi{height:min(200px,28*var(--a1));width:auto}
 #area.t-gente,#area.t-editor{padding:0 14px}
 .elenco,.criar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.elenco button,.criar button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:140px;padding:8px 4px;border-radius:20px;background:var(--papel)}
-.elenco svg,.criar svg{height:96px;max-width:100%}.elenco b,.criar b{font-size:18px;line-height:1.3;min-height:1.3em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.criar button{background:#cfe6f7}
+.elenco svg,.criar svg{height:96px;max-width:100%}.elenco b,.criar b{font-size:18px;line-height:1.3;min-height:1.3em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.criar button{background:#cfe6f7}.pessoa{display:flex;flex-direction:column;border-radius:20px;background:var(--papel);opacity:.8}.pessoa.aqui{opacity:1;box-shadow:inset 0 0 0 4px #58b880}.elenco .quem{width:100%;background:none}.elenco .vem{min-height:46px;margin:0 8px 8px;padding:4px;border-radius:14px;background:#cfe6f7;font-size:18px;font-weight:800;line-height:1.100}.elenco .aqui .vem{background:#bfe8cd}.rola>.botao{margin:14px 0 4px}
 .t-gente h2{margin:16px 0 8px;font-size:24px;font-weight:800}
 .cModelo{flex:none;display:flex;align-items:center;justify-content:center;gap:18px;padding-bottom:8px}.cModelo svg{height:min(190px,30*var(--a1));width:auto}.cModelo .botao{width:auto;margin:0}
 .t-editor .cAbas{justify-content:center;flex:none;margin-bottom:8px}.t-editor .cAbas button{font-size:18px;min-height:46px}

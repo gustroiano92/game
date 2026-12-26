@@ -19,7 +19,7 @@ const ATIVIDADES_ESCOLA = {
 };
 MUNDO.escola = {
   nome: 'Escola', imagem: 'escola', medidas: MEDIDAS_ESCOLA, comodos: COMODOS_ESCOLA, base: BASE_ESCOLA, atividades: ATIVIDADES_ESCOLA, lembretes: {},
-  chama: 'Chamar para a escola', tira: 'Tirar da escola', volta: 'Voltar para a escola',
+  aqui: 'Na escola', volta: 'Voltar para a escola',
   falas: ['oi', 'mochila', 'emcasa', 'fechemochila', 'letras', 'sede', 'banheiro', 'dificil', 'mao', 'podeir', 'ajudo', 'fila', 'vez', 'quem'].map(f => 'escola/' + f).concat('casa/nome', 'casa/verdade', 'casa/sozinha'),
   // na escola, o que fazem não depende da hora
   vida: {
@@ -27,11 +27,11 @@ MUNDO.escola = {
     adulto: ['perto:lousa:letras', 'perto:lousa:letras', 'perto:mesaprof:livroazul', 'perto:estante:livros', 'visita', 'perto:tapete:coracao']
   },
   desenhos: () => ({ lousa: [svgLousa(), 220, 116], relogioparede: [svgRelogio(), 50, 50], mural: [svgMural(), 120, 92], mochila: [figCasa('mochila'), 62, 62], bola: [figCasa('bola'), 36, 36] }),
-  // na primeira visita chegam uma professora, que ela pode mudar, e as crianças que ela já criou
+  // na primeira visita chegam uma professora, que ela pode mudar, e até duas crianças da casa; ela escolhe quem mais vem
   chega() {
     const c = casa(); if (c.escola) return;
     c.escola = true;
-    for (const p of c.gente) if (p.t === 'crianca' && p !== c.gente[0]) p.em = [...(p.em || ['casa']), 'escola'];
+    for (const p of c.gente.filter(p => p.t === 'crianca' && p !== c.gente[0] && (p.em || ['casa']).includes('casa')).slice(0, 2)) p.em = [...(p.em || ['casa']), 'escola'];
     c.gente.push({ ...pessoaNova('adulto'), id: 'professora', papel: 'Professora', cabelo: 'straight02', corC: '#724133', pele: PELES[2], oculos: 'round', roupa: 'flor', corR: '#5db3e4', baixo: 'saia', corB: '#8674cf', corT: '#4b4f63', em: ['escola'], pos: { escola: ['classe', 60, 300] } });
     Vila.salva();
   }

@@ -114,20 +114,24 @@ function abreCasa(ctx, id = 'casa', volta = '') {
   }
 
   // ---------- personagens ----------
-  function abreGente() {
-    troca('gente'); ctx.titulo('Personagens');
-    // na casa e na escola aparecem os personagens que estão ali; os outros podem ser chamados
-    const l = casa().gente, daqui = l.filter(vemAqui), fora = l.filter(p => !vemAqui(p));
-    const nomeDela = p => texto(p.nome || (p === l[0] ? 'Eu' : p.papel || (p.t === 'bicho' ? BICHOS[p.bicho] : '')));
-    area.innerHTML = `<div class="rola"><div class="elenco">${daqui.map(p => `<button type="button" data-p="${p.id}">${svgPessoa(p)}<b>${nomeDela(p)}</b></button>`).join('')}</div>
-      ${fora.length ? `<h2>${lugar.chama}</h2><div class="criar">${fora.map(p => `<button type="button" data-vem="${p.id}">${svgPessoa(p)}<b>${nomeDela(p)}</b></button>`).join('')}</div>` : ''}
+  // todos que ela criou, e quem está neste lugar. Criar alguém não põe ninguém aqui: ela chama e se despede quando quiser
+  function abreGente(primeira = true) {
+    const rolou = !primeira && q('.rola') ? q('.rola').scrollTop : 0; troca('gente'); ctx.titulo('Personagens');
+    const l = casa().gente, nomeDela = p => texto(p.nome || (p === l[0] ? 'Eu' : p.papel || (p.t === 'bicho' ? BICHOS[p.bicho] : ''))), outros = l.slice(1).filter(p => vemAqui(p) && !p.papel);
+    area.innerHTML = `<div class="rola"><div class="elenco">${l.map((p, i) => `<div class="pessoa${vemAqui(p) ? ' aqui' : ''}"><button type="button" class="quem" data-p="${p.id}" aria-label="Mudar ${nomeDela(p) || 'personagem'}">${svgPessoa(p)}<b>${nomeDela(p)}</b></button>${i ? `<button type="button" class="vem" data-vem="${p.id}" aria-pressed="${vemAqui(p)}">${vemAqui(p) ? lugar.aqui : 'Chamar'}</button>` : ''}</div>`).join('')}</div>
+      ${outros.length > 1 ? '<button type="button" class="botao claro" data-so="1">Ficar só eu</button>' : ''}
       ${l.length < GENTE_MAX ? `<h2>Criar</h2><div class="criar">${[['crianca', 'Criança', svgPessoa({ ...pessoaNova(), cabelo: 'curly' })], ['adulto', 'Adulto', svgPessoa(pessoaNova('adulto'))], ['bicho', 'Bichinho', svgPessoa(pessoaNova('bicho'))]].map(([t, n, s]) => `<button type="button" data-cria="${t}">${s}<b>${n}</b></button>`).join('')}</div>` : ''}</div>`;
-    fala(lugar.id + '/quem');
+    q('.rola').scrollTop = rolou; if (primeira) fala(lugar.id + '/quem');
     area.onclick = ev => {
-      const b = ev.target.closest('button'); if (!b) return; acordaSom(); SOM.toca();
-      if (b.dataset.p) return abreEditor(l.find(p => p.id === b.dataset.p));
-      if (b.dataset.vem) { const p = l.find(p => p.id === b.dataset.vem); p.em = [...(p.em || ['casa']), lugar.id]; Vila.salva(); return abreGente(); }
-      const p = { ...pessoaNova(b.dataset.cria), em: [lugar.id] }; poeEm(p, [ondeEsta(l[0])[0] || COMODOS[0].id, 60 + l.length * 97 % 280, 350 + l.length % 3 * 45]); l.push(p); Vila.salva(); abreEditor(p);
+      const b = ev.target.closest('button'); if (!b) return; acordaSom(); SOM.toca(); const d = b.dataset;
+      if (d.p) return abreEditor(l.find(p => p.id === d.p));
+      if (d.so) { outros.forEach(tiraDaqui); Vila.salva(); return abreGente(false); }
+      if (d.vem) {
+        const p = l.find(p => p.id === d.vem);
+        if (vemAqui(p)) tiraDaqui(p); else { p.em = [...(p.em || ['casa']), lugar.id]; const [c, x] = BASE.porta || [COMODOS[0].id, 160]; poeEm(p, [c, Math.max(40, x - 60 + l.indexOf(p) * 47 % 120), 300 + l.indexOf(p) % 3 * 40]); som.pula(); }
+        Vila.salva(); return abreGente(false);
+      }
+      if (!d.cria) return; const p = { ...pessoaNova(d.cria), em: [] }; l.push(p); Vila.salva(); abreEditor(p);
     };
   }
   const ABAS = { rosto: 'Rosto', cabelo: 'Cabelo', roupa: 'Roupa', nome: 'Nome' };
@@ -150,7 +154,7 @@ function abreCasa(ctx, id = 'casa', volta = '') {
       nome: () => `<label for="nomeGente">Nome</label><input id="nomeGente" maxlength="16" autocomplete="off" autocapitalize="words" value="${texto(p.nome)}">
         <button type="button" class="botao${gravando ? '' : ' claro'}" data-a="grava">${gravando ? 'Parar' : Voz.tem(id) ? 'Gravar de novo' : 'Gravar o nome com a voz'}</button>
         ${Voz.tem(id) && !gravando ? '<button type="button" class="botao claro" data-a="ouve">Ouvir</button>' : ''}<p class="erroGrava" role="alert"></p>
-        ${p === casa().gente[0] ? '' : `<button type="button" class="cTirar" data-a="tira">${lugar.tira}</button>`}`
+        ${p === casa().gente[0] ? '' : `<button type="button" class="cTirar" data-a="tira">Apagar este personagem</button>`}`
     };
     const o = q('.cOpcoes'), rolou = o.dataset.aba === aba ? o.scrollTop : 0; o.innerHTML = telas[aba](); o.dataset.aba = aba; o.scrollTop = rolou;
     const n = q('#nomeGente'); if (n) n.oninput = () => { p.nome = n.value.trim().slice(0, 16); Vila.salva(); ctx.titulo(p.nome || 'Criar'); };
@@ -161,7 +165,7 @@ function abreCasa(ctx, id = 'casa', volta = '') {
     if (gravando) { if (d.a === 'grava') Voz.para(); return; }
     if (d.aba) { SOM.toca(); aba = d.aba; mostraEditor(); if (aba === 'nome') fala('casa/nome'); return; }
     if (d.campo) { SOM.toca(); p[d.campo] = d.v; Vila.salva(); return mostraEditor(); }
-    if (d.a === 'prontinho') { SOM.pronto(); return abreMundo(); }
+    if (d.a === 'prontinho') { SOM.pronto(); return vemAqui(p) ? abreMundo() : abreGente(); }
     if (d.a === 'ouve') return Voz.toca(id);
     if (d.a === 'grava') {
       gravando = true; mostraEditor(); let erro = '';
@@ -169,10 +173,8 @@ function abreCasa(ctx, id = 'casa', volta = '') {
       gravando = false; if (minha !== vez) return; mostraEditor(); q('.erroGrava').textContent = erro; if (!erro) Voz.toca(id); return;
     }
     if (d.a === 'tira') {
-      if (!d.certeza) { d.certeza = 1; b.textContent = 'Toque de novo para tirar'; return; }
-      // quem também está em outro lugar só sai deste
-      const outros = (p.em || ['casa']).filter(l => l !== lugar.id);
-      if (outros.length) p.em = outros; else { casa().gente = casa().gente.filter(x => x !== p); Voz.apaga(id).catch(() => {}); }
+      if (!d.certeza) { d.certeza = 1; b.textContent = 'Apagar para sempre? Toque de novo'; return; }
+      casa().gente = casa().gente.filter(x => x !== p); Voz.apaga(id).catch(() => {});
       Vila.salva(); SOM.toca(); abreGente();
     }
   }

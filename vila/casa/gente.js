@@ -20,7 +20,7 @@ const ESTAMPAS = {
 };
 const BAIXOS = { short: 'Short', calca: 'Calça', saia: 'Saia' };
 const PIJAMA = { roupa: 'lua', corR: '#8674cf', baixo: 'calca', corB: '#8674cf', corT: '#f7a8c8' };
-const GENTE_MAX = 12;
+const GENTE_MAX = 20;
 
 const pessoaNova = (t = 'crianca') => t === 'bicho' ? { id: 'g' + Date.now().toString(36), nome: '', t, bicho: 'gato' }
   : { id: 'g' + Date.now().toString(36), nome: '', t, pele: PELES[1], cabelo: t === 'adulto' ? 'shortFlat' : 'bob', corC: CORES_CABELO[1], boca: 'smile', oculos: '', barba: '', roupa: 'lisa', corR: '#58b880', baixo: 'calca', corB: '#3f6fd0', corT: '#e94b4b' };
@@ -80,7 +80,7 @@ async function poePessoa(j, p, escala = 1) {
     eu.bracos = [-1, 1].map(s => j.poe(braco, s * (b.ombro - 4) * k, y(b.tronco[0] + 14)).setOrigin(.5, 14 / (b.braco + 28)));
     eu.tronco = j.poe(tronco, 0, y(b.tronco[1])).setOrigin(.5, (b.tronco[1] - 144) / (b.tronco[1] - 144 + 36));
     eu.cabeca = j.poe(aberta, 0, y(150)).setOrigin(.5, 150 / 284);
-    eu.olhos = f => eu.cabeca.setTexture(f ? fechada : aberta);
+    eu.olhos = f => eu.cabeca.setTexture(eu.cara || (f ? fechada : aberta));
     c.add([...eu.pernas, ...eu.bracos, eu.tronco, eu.cabeca]);
     eu.alto = (b.pe - 14) * k; eu.largo = 120 * k; eu.yT = eu.tronco.y; eu.yC = eu.cabeca.y; eu.yB = eu.bracos[0].y; eu.k = k; eu.z = z;
   }
@@ -100,6 +100,7 @@ function mexePessoa(eu, t, calmo) {
   const feliz = eu.alegre > t;
   eu.bracos[0].angle = feliz ? 150 + Math.sin(f * 12) * 14 : 13 - passo * a * .8;
   eu.bracos[1].angle = feliz ? -150 - Math.sin(f * 12) * 14 : -13 + passo * a * .8;
+  if (eu.levaMao) eu.bracos[1].angle = -13 + 157 * eu.levaMao; // a mão vai à boca (mordida.js)
   eu.tronco.y = eu.yT - pulo; eu.cabeca.y = eu.yC - pulo * 1.25; eu.bracos[0].y = eu.bracos[1].y = eu.yB - pulo;
   eu.cabeca.angle = eu.anda ? passo * 2 : 0;
   if (eu.gesto) {
