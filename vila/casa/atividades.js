@@ -173,14 +173,20 @@ async function fazDentes(j) {
   }
 }
 
+// uma fala depois da outra; a próxima fala da tela interrompe
+const falaJunto = async (...ids) => { for (const id of ids) if (!Vila.e.voz || !await Voz.traz(id) || !await Voz.toca(id)) return; };
+// o primeiro passo de quem vai cozinhar; devolve false se ela saiu no meio
+async function lavaAsMaos(j, k) {
+  const maos = await k.peca(`<svg viewBox="0 0 32 32">${FIG_CASA.maos.replaceAll('#FFC83D', euDaCasa().pele).replaceAll('#ffc83d', euDaCasa().pele)}</svg>`, 200, 200, .5, .42); if (!j.vivo) return false;
+  const sabonete = (await k.peca(figCasa('sabonete'), 96, 96, .5, .84)).setDepth(20); if (!j.vivo) return false;
+  const nasMaos = { x: .5, y: .44 }; k.diz('Lave as mãos', 'casa/maos');
+  await new Promise(ok => { k.solta(sabonete, nasMaos, ok); k.dica(sabonete, nasMaos); });
+  som.agua(); k.bolhas(j.l / 2, j.a * .42, 12); await new Promise(ok => j.espera(1500, ok)); if (!j.vivo) return false; k.tira(sabonete); k.tira(maos); return true;
+}
+
 // ---------- fazer um lanche ----------
 async function fazLanche(j) {
   const k = kit(j, 5); await carregaMoveis(j); if (!j.vivo) return;
-  const maos = await k.peca(`<svg viewBox="0 0 32 32">${FIG_CASA.maos.replaceAll('#FFC83D', euDaCasa().pele).replaceAll('#ffc83d', euDaCasa().pele)}</svg>`, 200, 200, .5, .42); if (!j.vivo) return;
-  const sabonete = (await k.peca(figCasa('sabonete'), 96, 96, .5, .84)).setDepth(20); if (!j.vivo) return;
-  const nasMaos = { x: .5, y: .44 }; k.diz('Lave as mãos', 'maos');
-  k.solta(sabonete, nasMaos, async () => { som.agua(); k.bolhas(j.l / 2, j.a * .42, 12); await new Promise(ok => j.espera(1500, ok)); if (!j.vivo) return; k.tira(sabonete); k.tira(maos); pao(); }); k.dica(sabonete, nasMaos);
-
   const noPrato = n => ({ x: .5, y: .4 - n * .036, e: 1.150 }), fatia = async (f, x, y, e) => (await k.peca(`<svg viewBox="0 0 150 72">${FATIAS[f]}</svg>`, 150, 72, x, y, e));
   let pilha = [], prato = null;
   async function pao() {
@@ -221,6 +227,7 @@ async function fazLanche(j) {
     await k.leva(tudo, .5, .84, .8); if (!j.vivo) return;
     k.diz('Leve para a mesa', 'leve'); const alvo = { x: .5, y: .33, e: .72 }; k.solta(tudo, alvo, () => k.termina(.5, .36), 130); k.dica(tudo, alvo);
   }
+  if (await lavaAsMaos(j, k)) pao();
 }
 
 // ---------- arrumar a mesa ----------
@@ -292,4 +299,45 @@ async function fazGuardar(j) {
     k.passo(++feitos); feitos === fila.length ? j.espera(700, () => k.termina(.5, .5)) : proxima();
   }, 105);
   proxima();
+}
+
+// ---------- montar do jeito dela: o castelo de areia, o bolo ----------
+// `pecas`: até 7, cada uma [largura, altura, ...]; `tinha`: o que ela já montou, [peça, x, y] a partir do meio; `area`: até onde
+// uma peça pode ir, [x, y, x, y]; `outro`: [figura, função] do botão ao lado do Pronto
+async function montaLivre(j, k, { pecas, svg, tinha, guarda: salvaLista, diz, onde, outro, area = null }) {
+  const MEIO = .52, MAX = 18, nomes = Object.keys(pecas), tex = {}, postas = []; for (const p of nomes) { const [l, a] = pecas[p]; tex[p] = await j.imagem(svg(p), l, a); } if (!j.vivo) return;
+  const bandeja = await k.peca('<svg viewBox="0 0 366 92"><rect y="5" width="366" height="87" rx="20" fill="#d9c6a0"/><rect width="366" height="86" rx="20" fill="#fffaf0"/></svg>', 366, 92, .5, .8); if (!j.vivo) return; bandeja.setDepth(200);
+  const guarda = () => { salvaLista(postas.map(o => [o.p, Math.round((o.x - j.l / 2) / k.u), Math.round((o.y - j.a * MEIO) / k.u)])); Vila.salva(); };
+  const tira = o => { postas.splice(postas.indexOf(o), 1); k.tira(o); }, prende = (v, a, b) => Math.max(a, Math.min(b, v));
+  const limpaDica = () => { if (postas.length) k.semDica(); };
+  function poe(p, x, y, som1 = true) { // x e y na tela
+    const o = j.poe(tex[p]).setOrigin(.5, 1); o.p = p; postas.push(o); const [l, a] = pecas[p];
+    const arruma = () => { let xx = prende(o.x, l / 2 * k.u, j.l - l / 2 * k.u), yy = prende(o.y, j.a * .1 + a * k.u, bandeja.y - 48 * k.u);
+      if (area) { xx = prende(xx, j.l / 2 + area[0] * k.u, j.l / 2 + area[2] * k.u); yy = prende(yy, j.a * MEIO + area[1] * k.u, j.a * MEIO + area[3] * k.u); }
+      k.lugar(o, xx / j.l, yy / j.a); o.setDepth(10 + o.y / 10); };
+    o.setPosition(x, y); arruma(); o.setInteractive({ draggable: true });
+    o.on('dragstart', () => { acordaSom(); o.setDepth(300); }); o.on('drag', (_, x, y) => o.setPosition(x, y));
+    o.on('dragend', () => { if (o.y > bandeja.y - 20 * k.u) { tira(o); som.pula(); } else { arruma(); SOM.toca(); } guarda(); });
+    if (som1) { som.pula(); const s = o.scaleX; j.move({ targets: o, scaleY: { from: s * .7, to: s }, duration: 220, ease: 'Back.easeOut' }); } return o;
+  }
+  for (const [p, x, y] of tinha) if (pecas[p]) poe(p, j.l / 2 + x * k.u, j.a * MEIO + y * k.u, false);
+  // tocar na peça põe uma no meio, uma ao lado da outra; arrastar põe onde ela quiser
+  let vez = 0, primeira = null;
+  for (const [i, p] of nomes.entries()) {
+    const [l, a] = pecas[p], e = Math.min(44 / l, 62 / a, 1), o = j.poe(tex[p]), casa0 = [.5, (i - 3) * 50]; k.lugar(o, casa0, .795, e).setDepth(210); o.setInteractive({ draggable: true }); primeira ||= o; let longe = 0;
+    o.on('dragstart', () => { acordaSom(); k.semDica(); longe = 0; o.setDepth(310).setScale(k.u / j.nitidez); });
+    o.on('drag', (_, x, y) => { longe = Math.max(longe, Math.hypot(x - k.px(casa0), y - j.a * .795)); o.setPosition(x, y); });
+    o.on('dragend', () => {
+      const { x, y } = o, cheio = postas.length >= MAX; k.lugar(o, casa0, .795, e).setDepth(210); if (cheio) { SOM.toca(); return aperta(pronto); }
+      if (longe < 12) { const [dx, dy] = onde[vez++ % onde.length]; poe(p, j.l / 2 + dx * k.u, j.a * MEIO + dy * k.u); } else if (y < bandeja.y - 40 * k.u) poe(p, x, y + a / 2 * k.u); else return; limpaDica(); guarda();
+    });
+  }
+  const aperta = b => { const s = b.scale; j.move({ targets: b, scale: s * 1.100, duration: 140, yoyo: true, repeat: 1 }); };
+  const botao = async (svg, l, x, faz) => { const b = (await k.peca(svg, l, 56, x, .935)).setDepth(220).setInteractive(); b.on('pointerup', () => { acordaSom(); faz(); }); return b; };
+  const pronto = await botao('<svg viewBox="0 0 190 56"><rect width="190" height="56" rx="18" fill="#9c3236"/><rect width="190" height="50" rx="18" fill="#c9484c"/></svg>', 190, [.5, 52], () => {
+    if (!postas.length) return k.dica(primeira, { x: .5, y: MEIO }); guarda(); pronto.disableInteractive(); k.aprendeu(); k.passo(1); j.brilha(j.l / 2, j.a * MEIO, 130, 12); k.termina(.5, MEIO);
+  }); if (!j.vivo) return;
+  k.lugar(j.escreve('Pronto', 0, 0, 24, '#fff'), [.5, 52], .93, 1, 1).setDepth(221);
+  const m = { postas, tira, guarda }, lado = await botao(`<svg viewBox="0 0 90 56"><rect width="90" height="56" rx="18" fill="#cdb98d"/><rect width="90" height="50" rx="18" fill="#fffaf0"/><svg x="25" y="5" width="40" height="40" viewBox="0 0 32 32">${FIG_CASA[outro[0]]}</svg></svg>`, 90, [.5, -102], () => outro[1](m, lado)); if (!j.vivo) return;
+  k.diz(...diz); if (!postas.length) k.dica(primeira, { x: .5, y: MEIO });
 }

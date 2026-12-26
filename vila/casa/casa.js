@@ -14,7 +14,7 @@ function abreCasa(ctx, id = 'casa', volta = '') {
   const { area } = ctx;
   let fecha = null, mundo = null, tela = '', vez = 0, painel = '', imagem = lugar.imagem, escolhido = '', editando = null, aba = 'rosto', gravando = false, game = null;
   casa(); if (lugar.chega) lugar.chega();
-  const q = s => area.querySelector(s), falaPassos = async (...ids) => { for (const id of ids) if (!Vila.e.voz || !await Voz.traz(id) || !await Voz.toca(id)) return; };
+  const q = s => area.querySelector(s), falaPassos = falaJunto;
   // as falas daqui não estão em lista.json: chegam quando a casa abre
   for (const f of lugar.falas) Voz.traz(f);
 

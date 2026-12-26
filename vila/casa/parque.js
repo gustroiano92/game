@@ -246,40 +246,13 @@ async function fazToboagua(j) {
 
 // ---------- montar um castelo do jeito dela ----------
 async function fazCastelo(j) {
-  const k = kit(j, 1), { cena } = j, MEIO = .52, MAX = 18, nomes = Object.keys(PECAS_CASTELO), tex = {}, postas = []; for (const p of nomes) { const [l, a] = PECAS_CASTELO[p]; tex[p] = await j.imagem(svgPecaCastelo(p), l, a); } if (!j.vivo) return;
-  (await k.peca('<svg viewBox="0 0 400 260"><ellipse cx="200" cy="130" rx="200" ry="130" fill="#eccf8f"/></svg>', 420, 210, .5, .6)).setDepth(0); const bandeja = await k.peca('<svg viewBox="0 0 366 92"><rect y="5" width="366" height="87" rx="20" fill="#d9c6a0"/><rect width="366" height="86" rx="20" fill="#fffaf0"/></svg>', 366, 92, .5, .8); if (!j.vivo) return; bandeja.setDepth(200);
-  const guarda = () => { casa().castelo = postas.map(o => [o.p, Math.round((o.x - j.l / 2) / k.u), Math.round((o.y - j.a * MEIO) / k.u)]); Vila.salva(); };
-  const limpaDica = () => { if (postas.length) k.semDica(); };
-  function poe(p, x, y, som1 = true) { // x e y na tela
-    const o = j.poe(tex[p]).setOrigin(.5, 1); o.p = p; postas.push(o); const [l, a] = PECAS_CASTELO[p];
-    const arruma = () => { const xx = Math.max(l / 2 * k.u, Math.min(j.l - l / 2 * k.u, o.x)), yy = Math.max(j.a * .1 + a * k.u, Math.min(bandeja.y - 48 * k.u, o.y)); k.lugar(o, xx / j.l, yy / j.a); o.setDepth(10 + o.y / 10); };
-    o.setPosition(x, y); arruma(); o.setInteractive({ draggable: true });
-    o.on('dragstart', () => { acordaSom(); o.setDepth(300); }); o.on('drag', (_, x, y) => o.setPosition(x, y));
-    o.on('dragend', () => { if (o.y > bandeja.y - 20 * k.u) { postas.splice(postas.indexOf(o), 1); k.tira(o); som.pula(); } else { arruma(); SOM.toca(); } guarda(); });
-    if (som1) { som.pula(); const s = o.scaleX; j.move({ targets: o, scaleY: { from: s * .7, to: s }, duration: 220, ease: 'Back.easeOut' }); } return o;
-  }
-  for (const [p, x, y] of casa().castelo || []) if (PECAS_CASTELO[p]) poe(p, j.l / 2 + x * k.u, j.a * MEIO + y * k.u, false);
-  // tocar na peça põe uma no meio, uma ao lado da outra; arrastar põe onde ela quiser
-  const ONDE = [[-70, 60], [70, 60], [0, 64], [-120, 90], [120, 90], [-40, 110], [40, 110], [0, 20]]; let vez = 0, primeira = null;
-  for (const [i, p] of nomes.entries()) {
-    const [l, a] = PECAS_CASTELO[p], e = Math.min(44 / l, 62 / a, 1), o = j.poe(tex[p]), casa0 = [.5, (i - 3) * 50]; k.lugar(o, casa0, .795, e).setDepth(210); o.setInteractive({ draggable: true }); primeira ||= o; let longe = 0;
-    o.on('dragstart', () => { acordaSom(); k.semDica(); longe = 0; o.setDepth(310).setScale(k.u / j.nitidez); });
-    o.on('drag', (_, x, y) => { longe = Math.max(longe, Math.hypot(x - k.px(casa0), y - j.a * .795)); o.setPosition(x, y); });
-    o.on('dragend', () => {
-      const { x, y } = o, cheio = postas.length >= MAX; k.lugar(o, casa0, .795, e).setDepth(210); if (cheio) { SOM.toca(); return aperta(pronto); }
-      if (longe < 12) { const [dx, dy] = ONDE[vez++ % ONDE.length]; poe(p, j.l / 2 + dx * k.u, j.a * MEIO + dy * k.u); } else if (y < bandeja.y - 40 * k.u) poe(p, x, y + a / 2 * k.u); else return; limpaDica(); guarda();
-    });
-  }
-  const aperta = b => { const s = b.scale; j.move({ targets: b, scale: s * 1.100, duration: 140, yoyo: true, repeat: 1 }); };
-  const botao = async (svg, l, x, faz) => { const b = (await k.peca(svg, l, 56, x, .935)).setDepth(220).setInteractive(); b.on('pointerup', () => { acordaSom(); faz(); }); return b; };
-  const pronto = await botao('<svg viewBox="0 0 190 56"><rect width="190" height="56" rx="18" fill="#9c3236"/><rect width="190" height="50" rx="18" fill="#c9484c"/></svg>', 190, [.5, 52], () => {
-    if (!postas.length) return k.dica(primeira, { x: .5, y: MEIO }); guarda(); pronto.disableInteractive(); k.aprendeu(); k.passo(1); j.brilha(j.l / 2, j.a * MEIO, 130, 12); k.termina(.5, MEIO);
-  }); if (!j.vivo) return;
-  k.lugar(j.escreve('Pronto', 0, 0, 24, '#fff'), [.5, 52], .93, 1, 1).setDepth(221);
-  // a onda leva tudo, para começar outro
-  const onda = await botao(`<svg viewBox="0 0 90 56"><rect width="90" height="56" rx="18" fill="#cdb98d"/><rect width="90" height="50" rx="18" fill="#fffaf0"/><svg x="25" y="5" width="40" height="40" viewBox="0 0 32 32">${FIG_CASA.onda}</svg></svg>`, 90, [.5, -102], async () => {
-    if (!postas.length || onda.indo) return; onda.indo = true; som.agua(); const w = j.poe(await j.imagem(figCasa('onda'), 260)).setDepth(320).setPosition(-160 * k.u, j.a * .5).setScale(1.200 * k.u / j.nitidez); if (!j.vivo) return;
-    j.move({ targets: w, x: j.l + 170 * k.u, duration: 1500, ease: 'Sine.easeInOut', onUpdate: () => { for (const o of [...postas]) if (o.x < w.x) { postas.splice(postas.indexOf(o), 1); k.tira(o); } }, onComplete: () => { w.destroy(); onda.indo = false; guarda(); } });
-  }); if (!j.vivo) return;
-  k.diz('Monte o seu castelo de areia', 'castelo'); if (!postas.length) k.dica(primeira, { x: .5, y: MEIO });
+  const k = kit(j, 1); (await k.peca('<svg viewBox="0 0 400 260"><ellipse cx="200" cy="130" rx="200" ry="130" fill="#eccf8f"/></svg>', 420, 210, .5, .6)).setDepth(0); if (!j.vivo) return;
+  await montaLivre(j, k, {
+    pecas: PECAS_CASTELO, svg: svgPecaCastelo, tinha: casa().castelo || [], guarda: l => { casa().castelo = l; }, diz: ['Monte o seu castelo de areia', 'castelo'], onde: [[-70, 60], [70, 60], [0, 64], [-120, 90], [120, 90], [-40, 110], [40, 110], [0, 20]],
+    // a onda leva tudo, para começar outro
+    outro: ['onda', async (m, onda) => {
+      if (!m.postas.length || onda.indo) return; onda.indo = true; som.agua(); const w = j.poe(await j.imagem(figCasa('onda'), 260)).setDepth(320).setPosition(-160 * k.u, j.a * .5).setScale(1.200 * k.u / j.nitidez); if (!j.vivo) return;
+      j.move({ targets: w, x: j.l + 170 * k.u, duration: 1500, ease: 'Sine.easeInOut', onUpdate: () => { for (const o of [...m.postas]) if (o.x < w.x) m.tira(o); }, onComplete: () => { w.destroy(); onda.indo = false; m.guarda(); } });
+    }]
+  });
 }
