@@ -61,15 +61,15 @@ const MUNDO = {
     // os desenhos que ela terminou em Pintar vão para a parede do quarto
     desenhos: () => ({ telao: [svgTelao(), 262, 142], pipoqueira: [PIPOQUEIRA, 92, 176], telefone: [figCasa('telefone'), 40, 40], ...Object.fromEntries((casa().quadros || []).filter(id => DESENHOS[id]).map((id, i) => ['pintado' + (i + 1), [svgPintado(id), 74, 74]])) }),
     chama: 'Chamar para a casa', tira: 'Tirar da casa', volta: 'Voltar para a casa',
-    falas: ['oi', 'molhe', 'pasta', 'escove', 'enxague', 'maos', 'pao', 'recheio', 'feche', 'leve', 'camiseta', 'baixo', 'tenis', 'lugar', 'guardar', 'quem', 'nome', 'moveis', 'verdade', 'comer', 'paramesa', 'fogao', 'bata', 'porta', 'calma', 'papel', 'descarga', 'seque', 'ajuda'].map(f => 'casa/' + f).concat('cinema/amanha'),
+    falas: ['oi', 'molhe', 'pasta', 'escove', 'enxague', 'maos', 'pao', 'recheio', 'feche', 'leve', 'camiseta', 'baixo', 'tenis', 'lugar', 'guardar', 'quem', 'nome', 'moveis', 'verdade', 'comer', 'paramesa', 'fogao', 'bata', 'porta', 'calma', 'papel', 'descarga', 'seque', 'ajuda', 'esfregue', 'aguanasmaos', 'limpinhas', 'qualnumero', 'maispapel', 'papellimpo', 'sozinha'].map(f => 'casa/' + f).concat('cinema/amanha'),
     // o que os moradores fazem em cada hora do dia: 'o que:em que móvel:com que figura'
     vida: {
-      manha: ['perto:pia:escova', 'perto:pia:bolhas', 'perto:comoda:camiseta', 'perto:espelho:coracao', 'mesa:mesa:leite', 'mesa:mesa:paozinho', 'senta:sofa', 'visita'],
-      comer: ['mesa:mesa:sopa', 'mesa:mesa:banana', 'mesa:mesa:sopa', 'senta:cadeiracozinha:biscoito', 'perto:balcao:maca', 'perto:piacozinha:bolhas', 'mesa:mesaredonda:leite', 'senta:sofa:biscoito'],
-      brincar: ['chao:tapeteamarelo:robo', 'chao:tapeteamarelo:boneca', 'chao:tapetexadrez:peca', 'chao:tapeteazul:ioio', 'perto:radio:musica', 'mesa:escrivaninha:pincel', 'senta:sofa:livroazul', 'perto:estante:livros', 'perto:monstera:gota', 'balanca:balanco', 'chao:areia:bola', 'visita', 'visita', 'passeia'],
+      manha: ['banheiro', 'perto:pia:escova', 'perto:pia:bolhas', 'perto:comoda:camiseta', 'perto:espelho:coracao', 'mesa:mesa:leite', 'mesa:mesa:paozinho', 'senta:sofa', 'visita'],
+      comer: ['banheiro', 'mesa:mesa:sopa', 'mesa:mesa:banana', 'mesa:mesa:sopa', 'senta:cadeiracozinha:biscoito', 'perto:balcao:maca', 'perto:piacozinha:bolhas', 'mesa:mesaredonda:leite', 'senta:sofa:biscoito'],
+      brincar: ['banheiro', 'chao:tapeteamarelo:robo', 'chao:tapeteamarelo:boneca', 'chao:tapetexadrez:peca', 'chao:tapeteazul:ioio', 'perto:radio:musica', 'mesa:escrivaninha:pincel', 'senta:sofa:livroazul', 'perto:estante:livros', 'perto:monstera:gota', 'balanca:balanco', 'chao:areia:bola', 'visita', 'visita', 'passeia'],
       banho: ['banho:banheira', 'perto:pia:bolhas', 'perto:comoda:camiseta', 'senta:sofa:livroverde', 'chao:tapetexadrez:peca', 'senta:poltrona:livrorosa', 'visita'],
       ler: ['mesa:escrivaninha:caderno', 'senta:sofa:livroazul', 'senta:poltrona:livrorosa', 'mesa:mesa:caderno', 'perto:estante:livros', 'chao:tapeteamarelo:livroverde', 'chao:tapetexadrez:livroazul'],
-      calma: ['senta:sofa:livrorosa', 'senta:poltrona:livroazul', 'senta:poltronaclara:livroverde', 'chao:tapeteamarelo:livroazul', 'chao:tapetexadrez:livroverde', 'perto:espelho:coracao', 'senta:poltrona:pipoca', 'visita'],
+      calma: ['banheiro', 'senta:sofa:livrorosa', 'senta:poltrona:livroazul', 'senta:poltronaclara:livroverde', 'chao:tapeteamarelo:livroazul', 'chao:tapetexadrez:livroverde', 'perto:espelho:coracao', 'senta:poltrona:pipoca', 'visita'],
       dormir: ['dorme:beliche', 'cochila:sofalaranja', 'cochila:sofa', 'cochila:poltrona', 'cochila:poltronaclara']
     }
   }

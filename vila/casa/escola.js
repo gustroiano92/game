@@ -20,7 +20,7 @@ const ATIVIDADES_ESCOLA = {
 MUNDO.escola = {
   nome: 'Escola', imagem: 'escola', medidas: MEDIDAS_ESCOLA, comodos: COMODOS_ESCOLA, base: BASE_ESCOLA, atividades: ATIVIDADES_ESCOLA, lembretes: {},
   chama: 'Chamar para a escola', tira: 'Tirar da escola', volta: 'Voltar para a escola',
-  falas: ['oi', 'mochila', 'emcasa', 'fechemochila', 'letras', 'sede', 'banheiro', 'dificil', 'mao', 'podeir', 'ajudo', 'fila', 'vez', 'quem'].map(f => 'escola/' + f).concat('casa/nome', 'casa/verdade'),
+  falas: ['oi', 'mochila', 'emcasa', 'fechemochila', 'letras', 'sede', 'banheiro', 'dificil', 'mao', 'podeir', 'ajudo', 'fila', 'vez', 'quem'].map(f => 'escola/' + f).concat('casa/nome', 'casa/verdade', 'casa/sozinha'),
   // na escola, o que fazem não depende da hora
   vida: {
     sempre: ['mesa:carteira:caderno', 'mesa:carteira:lapiz', 'mesa:carteira:livroazul', 'balanca:balanco', 'chao:areia:bola', 'chao:tapete:livrorosa', 'chao:tapete:peca', 'senta:banco:lancheira', 'mesa:piquenique:maca', 'perto:arvorona:coracao', 'perto:mural:coracao', 'visita', 'visita', 'passeia'],

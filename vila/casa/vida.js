@@ -131,10 +131,20 @@ async function poeVida(m) {
     NA_GELADEIRA.forEach(([k, x, y]) => mostra(k, p.x + x, p.y + y, d + .2, o));
     avisa('O que você quer comer?', 'casa/comer');
   }
-  function agua(o) {
+  // depois da descarga, a pia chama; lavar as mãos é sempre uma festa de bolhas
+  function chamaPia() {
+    const o = objetos.get('pia'); if (!o || naMesa.length) return;
+    figura('sabonete', 30).then(f => { if (j.vivo && !naMesa.length) naMesa.push({ o, c: cena.add.container(o.x, topo(o) - 22, [j.poe(balaoMesa), j.poe(f, 0, -4)]).setDepth(946) }); });
+    avisa('Lave as mãos', 'casa/maos');
+  }
+  function lavaMaos(o) {
+    semBalao(); agua(o); [400, 900, 1400].forEach(ms => j.espera(ms, () => sobe('bolhas', o.x, o.y - 60, 3, 26)));
+    j.espera(2300, () => { eu.alegre = agora() + 2; SOM.pronto(); j.brilha(eu.x, eu.y - 60, 60, 7); });
+  }
+  function agua(o, quieta = false) {
     if (o.jato) return; const p = topoDe(o), [x, y, y2] = TORNEIRA[o.tipo], a = o.i.displayHeight;
-    o.jato = cena.add.rectangle(p.x + x * o.i.displayWidth, p.y + y * a + 8, 6, (y2 - y) * a, 0x9fdcf7, .95).setOrigin(.5, 0).setDepth(o.i.depth + .3); som.agua(); sobe('bolhas', o.x, p.y + y2 * a, 3, 22);
-    j.espera(700, som.agua); j.espera(2200, () => { o.jato.destroy(); o.jato = null; });
+    o.jato = cena.add.rectangle(p.x + x * o.i.displayWidth, p.y + y * a + 8, 6, (y2 - y) * a, 0x9fdcf7, .95).setOrigin(.5, 0).setDepth(o.i.depth + .3); if (!quieta) som.agua(); sobe('bolhas', o.x, p.y + y2 * a, 3, 22);
+    if (!quieta) j.espera(700, som.agua); j.espera(2200, () => { o.jato.destroy(); o.jato = null; });
   }
   // o fogão só liga com um adulto do lado; sem adulto na casa, ele não liga
   function vapor(x, y) { for (let i = 0; i < 4; i++) { const c = cena.add.circle(x + (i - 1.500) * 9, y, 7, 0xffffff, .7).setDepth(901); j.move({ targets: c, y: y - 46, scale: 1.800, alpha: 0, delay: i * 260, duration: 1300, onComplete: () => c.destroy() }); } }
@@ -243,6 +253,13 @@ async function poeVida(m) {
       const q = sorteia(gente.filter(q => q !== g && !q.pose && !q.anda && !q.preso && !q.gesto)); if (!q) return false; const lado = g.x < q.x ? -1 : 1;
       vai(g, { x: q.x + lado * 50, y: q.y }, () => { g.vira = -lado; demora(4); if (Math.hypot(q.x - g.x, q.y - g.y) > 90) return; q.vira = lado; g.alegre = agora() + 1.300; if (q !== eu && !q.pose) { q.alegre = agora() + 1.300; q.espera = Math.max(q.espera, 3); } emCasa(g, 'coracao', (g.x + q.x) / 2); }); return true;
     }
+    if (que === 'banheiro') { // quem dá a descarga vai direto para a pia
+      const v = objetos.get('vaso'), p = objetos.get('pia'); if (!v || !p || p.jato) return false;
+      vai(g, { x: v.x, y: v.y + 20 }, () => { emCasa(g, 'gota', v.x, topo(v) + 50, 2, 16); g.espera = 99; j.espera(1200, () => {
+        if (g.preso || g.pose || g.anda) { g.espera = 2; return; }
+        vai(g, { x: p.x + 40, y: p.y + 18 }, () => { if (perto(p.x)) agua(p, true); emCasa(g, 'bolhas', p.x, p.y - 60, 3, 24); g.espera = 4; j.espera(2300, () => { g.alegre = agora() + 1.300; }); });
+      }); }); return true;
+    }
     if (que === 'chao' && !tipo) { noChao(g); demora(9); return true; }
     const o = sorteia([...objetos.values()].filter(o => o.tipo === tipo && (['perto', 'chao'].includes(que) || vagas(o) > 0))); if (!o) return false;
     if (que === 'perto') {
@@ -312,12 +329,13 @@ async function poeVida(m) {
     if (t === 'geladeira') { if (eu.mao) { larga(eu); semBalao(); } abreGeladeira(o); return true; }
     if (ABRE[t]) {
       const n = parteEm(o, ultimo); if (n >= 0) { abreParte(o, n); return true; }
+      if (t === 'pia') { lavaMaos(o); return true; }
       if (TORNEIRA[t]) { agua(o); return true; }
       if (t !== 'escrivaninha') { const k = (o.partes || []).findIndex(p => !p), i = o.partes ? (k < 0 && o.partes.length < ABRE[t].length ? o.partes.length : k) : 0; if (i < 0) fecha(o); else abreParte(o, i); return true; }
     }
     if (['escrivaninha', 'carteira', 'mesa', 'mesaredonda', 'mesaprof'].includes(t)) { som.pula(); if (t !== 'mesaprof') sentaMesa(o); oferece(o); return true; }
     if (t === 'torradeira') { nota(700, 0, .06, 'square', .04); aperta(o); some(e => e.dono === o); mostra('paozinho', o.x, topo(o) - 6, o.i.depth + .5, o, 32); j.espera(12000, () => some(e => e.dono === o)); return true; }
-    if (t === 'vaso') { aperta(o); [520, 430, 350, 280, 230].forEach((f, i) => nota(f, i * .13, .25, 'sine', .06)); sobe('gota', o.x, topo(o) + 50, 3, 18); return true; }
+    if (t === 'vaso') { aperta(o); [520, 430, 350, 280, 230].forEach((f, i) => nota(f, i * .13, .25, 'sine', .06)); sobe('gota', o.x, topo(o) + 50, 3, 18); j.espera(900, chamaPia); return true; }
     if (t === 'caixa') { aperta(o); SOM.toca(); ['bola', 'robo', 'boneca', 'ioio'].forEach((k, i) => j.espera(i * 170, () => sobe(k, o.x + (i - 1.500) * 26, topo(o) + 20, 1, 30))); oferece(o); return true; }
     if (t === 'telefone') { nota(880, 0, .1, 'sine', .07); nota(700, .12, .1, 'sine', .07); nota(880, .24, .1, 'sine', .07); aperta(o); oferece(o); return true; }
     oferece(o); return false;

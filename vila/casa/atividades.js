@@ -20,8 +20,9 @@ const PASTA = '<rect x="24" y="2" width="22" height="16" rx="4" fill="#d5dce8"/>
 
 function kit(j, total) {
   const { cena } = j, postos = [], z = 1 / j.nitidez;
-  const placa = cena.add.graphics().setDepth(79), ordem = j.escreve('', 0, 0, 25).setDepth(80), dica = { t: null, i: null, tempo: null };
-  let u = 1;
+  const placa = cena.add.graphics().setDepth(79), ordem = j.escreve('', 0, 0, 25).setDepth(80), dica = { t: null, i: null, tempo: null, pulso: null };
+  // quem já fez um passo sem ajuda espera mais pela dica na próxima vez: a ajuda vai sumindo aos poucos
+  let u = 1, passoAgora = null, mostrou = false, ajudou = false;
   function escrita() {
     const f = Math.min(1, u * 1.200); // com o aparelho deitado, a faixa também diminui
     ordem.setScale(Math.min(f, (j.l - 44) / Math.max(1, ordem.width))).setPosition(j.l / 2, 4 + 26 * f); placa.clear();
@@ -35,7 +36,13 @@ function kit(j, total) {
   });
   const k = {
     get u() { return u; },
-    diz(t, id) { ordem.setText(t); escrita(); if (id) fala(lugar.id + '/' + id); },
+    // `deLado`: um recado no meio do passo, que chama um adulto e não muda o passo
+    diz(t, id, deLado) { ordem.setText(t); escrita(); if (!id) return; const f = id.includes('/') ? id : lugar.id + '/' + id; if (deLado) ajudou = true; else if (f !== passoAgora) { passoAgora = f; mostrou = false; } fala(f); },
+    // o passo terminou: guarda se foi sem a mão mostrar
+    aprendeu() {
+      if (!passoAgora) return; const c = casa(), sabe = c.sabe || (c.sabe = {}), n = sabe[passoAgora] || 0, novo = mostrou ? Math.max(0, n - 1) : Math.min(4, n + 1);
+      if (novo !== n) { sabe[passoAgora] = novo; Vila.salva(); } passoAgora = null;
+    },
     // `z` é a escala natural da imagem: 1/nitidez para desenho, metade disso para móvel
     lugar(o, x, y, e = 1, zz = z) { let p = postos.find(p => p.o === o); if (!p) postos.push(p = { o }); Object.assign(p, { x, y, e, z: p.z || zz }); arruma(p); return o; },
     posto: o => postos.find(p => p.o === o),
@@ -50,7 +57,7 @@ function kit(j, total) {
     solta(o, alvo, chegou, raio = 95) {
       let ini = null, acabou = false;
       o.setInteractive({ draggable: true });
-      const fim = () => { acabou = true; o.disableInteractive(); k.semDica(); SOM.toca(); chegou(); };
+      const fim = () => { acabou = true; o.disableInteractive(); k.semDica(); k.aprendeu(); SOM.toca(); chegou(); };
       o.on('dragstart', () => { acordaSom(); k.semDica(); ini = { x: o.x, y: o.y, longe: 0 }; o.setDepth(60); });
       o.on('drag', (p, x, y) => { if (!ini) return; ini.longe = Math.max(ini.longe, Math.hypot(x - ini.x, y - ini.y)); o.setPosition(x, y); });
       o.on('dragend', async () => {
@@ -60,21 +67,31 @@ function kit(j, total) {
         else { const c = k.posto(o); j.move({ targets: o, x: c.x * j.l, y: c.y * j.a, duration: 320, ease: 'Sine.easeOut', onComplete: () => o.setDepth(20) }); k.dica(o, alvo); }
       });
     },
-    // depois de um tempinho parada, uma mão mostra o caminho
-    async dica(o, alvo) {
-      k.semDica(); const meu = dica.tempo = j.espera(5000, async () => {
-        const t = await j.imagem(figCasa('dedo'), 54); if (!j.vivo || dica.tempo !== meu || !o.active) return;
-        const i = dica.i = j.poe(t).setDepth(90).setAlpha(0), de = { x: o.x + 14, y: o.y + 24 };
-        dica.t = j.move({ targets: i, x: { from: de.x, to: alvo.x * j.l + 14 }, y: { from: de.y, to: alvo.y * j.a + 24 }, alpha: { from: 1, to: .7 }, duration: 1500, hold: 300, repeat: 2, repeatDelay: 900, ease: 'Sine.easeInOut', onComplete: () => k.dica(o, alvo) });
+    // ela tenta primeiro. Depois de um tempinho parada, a peça se mexe; só mais tarde uma mão mostra o caminho.
+    // com `alvo.toca`, a mão mostra onde tocar em vez de para onde levar
+    dica(o, alvo) {
+      k.semDica(); const espera = 4000 + 2000 * ((casa().sabe || {})[passoAgora] || 0), px = x => Array.isArray(x) ? x[0] * j.l + x[1] * u : x * j.l;
+      dica.tempo = j.espera(espera, () => {
+        if (!o.active) return; const s = o.scale;
+        dica.pulso = { o, s, t: j.move({ targets: o, scale: s * 1.080, duration: 380, yoyo: true, repeat: 3, repeatDelay: 120, ease: 'Sine.easeInOut' }) };
+        const meu = dica.tempo = j.espera(5000, async () => {
+          const t = await j.imagem(figCasa('dedo'), 54); if (!j.vivo || dica.tempo !== meu || !o.active) return;
+          mostrou = ajudou = true; const ate = { x: px(alvo.x) + 14, y: alvo.y * j.a + 24 }, de = alvo.toca ? { x: ate.x + 16, y: ate.y + 26 } : { x: o.x + 14, y: o.y + 24 }, i = dica.i = j.poe(t).setDepth(90).setAlpha(0);
+          dica.t = j.move({ targets: i, x: { from: de.x, to: ate.x }, y: { from: de.y, to: ate.y }, alpha: { from: 1, to: .7 }, duration: alvo.toca ? 700 : 1500, hold: 300, repeat: alvo.toca ? 4 : 2, repeatDelay: alvo.toca ? 300 : 900, ease: 'Sine.easeInOut', onComplete: () => k.dica(o, alvo) });
+        });
       });
     },
-    semDica() { if (dica.tempo) dica.tempo.remove(); if (dica.t) dica.t.stop(); if (dica.i) dica.i.destroy(); dica.t = dica.i = dica.tempo = null; },
+    semDica() {
+      if (dica.tempo) dica.tempo.remove(); if (dica.t) dica.t.stop(); if (dica.i) dica.i.destroy();
+      if (dica.pulso) { dica.pulso.t.stop(); if (dica.pulso.o.active) dica.pulso.o.setScale(dica.pulso.s); }
+      dica.t = dica.i = dica.tempo = dica.pulso = null;
+    },
     async bolhas(x, y, n = 6) {
       const t = await j.imagem(figCasa('bolhas'), 40); if (!j.vivo) return;
       for (let i = 0; i < n; i++) { const b = j.poe(t, x + (Math.random() - .5) * 120 * u, y + (Math.random() - .5) * 60 * u).setDepth(70).setAlpha(0); j.move({ targets: b, y: b.y - 60, alpha: { from: 1, to: 0 }, delay: i * 90, duration: 1100, onComplete: () => b.destroy() }); }
     },
     passo: n => j.passos(n, total),
-    async termina(x = .5, y = .45) { k.semDica(); k.diz(''); j.passos(total, total); SOM.perfeito(2); j.brilha(x * j.l, y * j.a, 120, 9); j.espera(1500, j.fim); }
+    async termina(x = .5, y = .45) { k.semDica(); if (ajudou) k.diz(''); else k.diz('Você fez tudo sozinha!', 'casa/sozinha'); j.passos(total, total); SOM.perfeito(2); j.brilha(x * j.l, y * j.a, 120, 9); j.espera(ajudou ? 1500 : 2300, j.fim); }
   };
   j.passos(0, total);
   return k;
