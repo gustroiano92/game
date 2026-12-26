@@ -30,7 +30,7 @@ Nos enfeites, comece com `cheio` (pintado de escuro, para olhos e nariz), `branc
 - Varie de um dia para o outro: não comece com alguém acordando nem termine com todos dormindo à noite, a não ser que o assunto peça. Use lugares, amigos e finais diferentes.
 
 ## Contagem
-Uma `figura` da lista e `quantos`, de 1 a 5. Varie.
+Uma `figura` da lista e `quantos`, de 1 a 20: use o número pedido.
 
 ## Pergunta sobre a história
 Pergunta de até 10 palavras cuja resposta é uma figura: `certa` apareceu na história e responde à pergunta sem dúvida; `errada` não apareceu e não serve de resposta.
