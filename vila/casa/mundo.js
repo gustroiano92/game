@@ -3,7 +3,7 @@
 const CEL = 14, PE_MIN = CHAO + 14, PE_MAX = FUNDO - 14;
 // onde cada pessoa fica no móvel, a partir do meio dele
 const LUGARES_DE = { sofa: [-34, 34], sofalaranja: [-52, 0, 52], banco: [-28, 28], mesa: [-40, 40], piquenique: [-24, 24], piscina: [-130, -45, 40, 120] };
-const SENTA = { sofa: 44, sofalaranja: 40, poltrona: 42, poltronaclara: 40, pufe: 30, balanco: 42, cadeira: 42, cadeiracozinha: 40, banco: 44, cadeiraprof: 42, piquenique: 30, espreguicadeira: 40 };
+const SENTA = { sofa: 44, sofalaranja: 40, poltrona: 42, poltronaclara: 40, pufe: 30, balanco: 42, cadeira: 42, cadeiracozinha: 40, banco: 44, cadeiraprof: 42, piquenique: 30, espreguicadeira: 40, cavalinho: 78 };
 const som = {
   agua() { for (let i = 0; i < 6; i++) nota(500 + (i * 37 % 5) * 90, i * .09, .12, 'sine', .05); },
   luz() { nota(880, 0, .06, 'sine', .08); }, pula() { nota(330, 0, .1, 'sine', .1); nota(495, .08, .12, 'sine', .1); },
@@ -150,7 +150,8 @@ async function montaMundo(j, aoIr) {
   }
   function sentaMesa(o, g = eu) { // atrás da mesa, de frente para ela
     const dx = pegaLugar(g, o); if (dx === null) return false;
-    g.volta = { x: g.x, y: g.y }; g.pose = 'sentada'; g.x = o.x + dx; g.y = o.y - o.i.displayHeight * (g.p.idade || g.p.alt ? .56 - (alturaDe(g.p) - 118.440) * .00435 : g.p.t === 'adulto' ? .4 : .56); // quem é menor senta mais alto g.fundo = o.i.depth - .5;
+    g.volta = { x: g.x, y: g.y }; g.pose = 'sentada'; g.x = o.x + dx; g.y = o.y - o.i.displayHeight * (g.p.idade || g.p.alt ? .56 - (alturaDe(g.p) - 118.440) * .00435 : g.p.t === 'adulto' ? .4 : .56); // quem é menor senta mais alto
+    g.fundo = o.i.depth - .5;
     encolhe(g); return true;
   }
   function balanca(o, g = eu) { // o balanço do pátio: vai e vem

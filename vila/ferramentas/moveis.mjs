@@ -3,7 +3,7 @@
 //
 // Para usar, em uma pasta fora do repositório:
 //   npm i three sharp free-tex-packer-core playwright @nice2dev/assets-3d
-//   node <repositório>/vila/ferramentas/moveis.mjs <essa pasta> <casa, aberto, escola, mercado, parque ou padaria>
+//   node <repositório>/vila/ferramentas/moveis.mjs <essa pasta> <casa, aberto, escola, mercado, parque, padaria ou shopping>
 // Para acrescentar um móvel, ponha uma linha no lugar dele: nome: [modelo, giro em graus, escala].
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -53,6 +53,11 @@ const LUGARES = {
     porta: [R + 'door-b', 0, .8], capacho: [T + 'doormat', 0, 1.2], monstera: [T + 'monstera'], lixeira: [T + 'outdoor-bin', 0, .8], gondola: [T + 'bookcase', 0, 1.15], cardapio: [R + 'menu-board', 0, 2.3],
     forno: [R + 'pizza-oven', 0, .75], bancada: [R + 'prep-table-b-large', 0, .8], rolo: [R + 'rolling-pin', 0, .55], piacozinha: [T + 'kitchen-sink'], balcao: [T + 'kitchen-drawers'],
     mesa: [R + 'round-table-cloth-green', 0, .85], flores: [T + 'flower-vase', 0, 1.2], radio: [Y + 'radio', 0, 1.3], mesalado: [T + 'side-table']
+  }],
+  shopping: ['shopping', 'MEDIDAS_SHOPPING', {
+    porta: [R + 'door-a', 0, .8], capacho: [T + 'doormat', 0, 1.2], monstera: [T + 'monstera'], vasinho: [T + 'yucca'], lixeira: [T + 'outdoor-bin', 0, .8], banco: [T + 'garden-bench', 0, .8], gondola: [T + 'bookcase', 0, 1.15],
+    caixinha: [T + 'kitchen-drawers'], ursao: [T + 'teddy-bear', 0, 2.6], tapetexadrez: [T + 'rug-large', 0, .75], tapete: [K + 'rug-oval-b', 0, .8], espelho: [T + 'bathroom-mirror', 0, 1.1], pufe: [T + 'pouf', 0, 1.1], poltrona: [T + 'club-chair'],
+    mesa: [R + 'round-table-cloth-red', 0, .85]
   }]
 };
 const [ARQUIVO, NOME, MOVEIS] = LUGARES[process.argv[3] || 'casa'];

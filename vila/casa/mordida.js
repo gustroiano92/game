@@ -3,7 +3,7 @@
 const DE_BEBER = { leite: '#ffffff', suco: '#ff9a3d', cocoverde: '#e9f7ee' };
 const MORDIDAS = [[], [[27, 6, 8]], [[27, 6, 9], [25, 17, 8], [16, 3, 7]], [[27, 6, 10], [25, 18, 10], [15, 5, 9], [4, 3, 7], [27, 28, 7]]];
 // não se corta: cada um recebe uma porção menor
-const PORCAO = ['sorvete', 'raspadinha', 'pipoca', 'uva', 'morango'];
+const PORCAO = ['sorvete', 'raspadinha', 'pipoca', 'uva', 'morango', 'batata'];
 // onde fica o pedaço `i` de `t` na figura: metades, terços (o do meio é mais estreito, para dar a mesma quantidade) ou quartos
 const PEDACO = (i, t) => t === 4 ? [i % 2 * 16, (i >> 1) * 16, 16, 16] : t === 3 ? [[0, 0, 12.200, 32], [12.200, 0, 7.600, 32], [19.800, 0, 12.200, 32]][i] : [i * 16, 0, 16, 32];
 // o pedaço de quem dividiu, no meio do quadro, com as mordidas de cima para baixo
