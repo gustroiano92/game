@@ -13,6 +13,8 @@ export default {
     }
     // o progresso guardado mora no Worker celular-guarda (nuvem/), ligado pelo binding GUARDA
     if (liz.pathname.startsWith('/guarda/')) return env.GUARDA.fetch(pedido);
+    // a lista dos canais do cinema vem do Worker celular-cinema (cinema-servidor/), ligado pelo binding CINEMA
+    if (liz.pathname.startsWith('/cinema/') && env.CINEMA) return env.CINEMA.fetch(pedido);
     if (pedido.method !== 'GET' && pedido.method !== 'HEAD') return new Response('Método não aceito', { status: 405 });
     const url = new URL(pedido.url);
     // a raiz abre o celular; com ?vila ela é o Correria no Mix, aberto pelo Mercado
