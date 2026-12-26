@@ -8,6 +8,8 @@
     "MODELO_REVISAO": "claude-haiku-5-5", "CONVERSAS_POR_DIA": "2",
     "REGISTRAR_AVISOS": "sim" },
   "kv_namespaces": [{ "binding": "CONTADOR", "id": "5ba0a89c897a44d7badb4cf3c6b2b5ac" }],
+  "durable_objects": { "bindings": [{ "name": "TRAVA", "class_name": "Trava" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Trava"] }],
   "ratelimits": [
     { "name": "FREIO_INICIO", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } },
     { "name": "FREIO_CONVERSA", "namespace_id": "7302", "simple": { "limit": 30, "period": 60 } }
