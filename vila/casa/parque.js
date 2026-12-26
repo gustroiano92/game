@@ -123,7 +123,7 @@ MUNDO.parque = {
       if (eu.pose) return true; nota(300, 0, .08, 'triangle', .08); eu.volta = { x: eu.x, y: eu.y }; eu.pose = 'cabine'; eu.c.list.forEach(i => i.setVisible(false)); m.sobe(eu.p.baixo === 'saia' ? 'maio' : 'short', o.x, m.topo(o) + 30, 2, 26);
       j.espera(1700, () => { if (eu.pose !== 'cabine') return; m.levanta(eu); eu.alegre = m.agora() + 1.800; SOM.pronto(); }); return true;
     }
-    if (t === 'quiosque') { m.abreRoda(o.x, m.topo(o) + 20, [['sorvete', 'Sorvete'], ['raspadinha', 'Gelinho'], ['cocoverde', 'Coco']].map(([fig, nome]) => ({ fig, nome, faz: async () => { SOM.toca(); await m.naMao(eu, fig, 34); if (j.vivo) j.espera(700, () => { if (eu.mao === fig) m.come(eu); }); } }))); return true; }
+    if (t === 'quiosque') { m.abreRoda(o.x, m.topo(o) + 20, [['sorvete', 'Sorvete'], ['raspadinha', 'Gelinho'], ['cocoverde', 'Coco']].map(([fig, nome]) => ({ fig, nome, faz: async () => { SOM.toca(); await m.naMao(eu, fig, 34); if (j.vivo) j.espera(500, () => { if (eu.mao === fig && !eu.anda) m.querComer(); }); } }))); return true; }
     if (t === 'balde') { m.aperta(o); som.pato(); m.sobe('pato', o.x, m.topo(o), 2, 28); return true; }
     if (t === 'caranguejo') { som.pula(); j.move({ targets: o.i, x: o.x + 46, duration: 260, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' }); return true; }
     if (['castelo', 'concha', 'toalhas', 'protetor', 'guardasol', 'palmeira', 'vasinho', 'cadeirasalva'].includes(t)) { m.aperta(o); som.pula(); m.sobe({ concha: 'musica', castelo: 'estrela', protetor: 'sol', guardasol: 'sol', cadeirasalva: 'boia' }[t] || 'coracao', o.x, m.topo(o) + 6, 1, 28); return true; }

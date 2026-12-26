@@ -76,30 +76,64 @@ async function poeVida(m) {
     const t = await j.imagem('<svg viewBox="0 0 200 200"><defs><radialGradient id="g"><stop offset="0" stop-color="#fff6c9" stop-opacity=".95"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="100" fill="url(#g)"/></svg>', 200);
     if (j.vivo && !facho) facho = j.poe(t, eu.x, eu.y - 50).setDepth(941).setAlpha(.6);
   }
-  async function naMao(g, k, l = 30) {
-    larga(g); g.mao = k; const t = await figura(k, l); if (!j.vivo || g.mao !== k) return;
+  async function naMao(g, k, l = 30, parte = null) {
+    larga(g); g.mao = k; g.parte = parte; const t = await (parte ? j.imagem(svgComida(k, 0, parte), l) : figura(k, l)); if (!j.vivo || g.mao !== k) return;
     g.coisa = j.poe(t, g.bracos[1].x + 7, g.yB + CORPO[g.p.t].braco * g.k); g.c.add(g.coisa); if (g.pose === 'dorme' || g.pose === 'banho') g.coisa.setVisible(false);
   }
-  function larga(g) { if (g.coisa) g.coisa.destroy(); g.coisa = null; g.mao = ''; }
+  function larga(g) { if (g.coisa) g.coisa.destroy(); g.coisa = null; g.mao = ''; g.parte = null; }
   const naMesa = []; // o balão que mostra para onde levar a comida
   async function pega(k) {
     SOM.toca(); await naMao(eu, k, 34); if (!j.vivo) return;
-    const cine = k === 'pipoca', alvo = cine ? 'poltrona' : 'mesa';
+    const cine = k === 'pipoca', alvo = cine ? 'poltrona' : objetos.get('mesa') ? 'mesa' : 'piquenique';
     for (const o of objetos.values()) if (o.tipo === alvo && (!cine || noCinema(o)) && !naMesa.length) { const f = await figura(k, 30); if (!j.vivo || !eu.mao) return; naMesa.push({ o, c: cena.add.container(o.x, topo(o) - 22, [j.poe(balaoMesa), j.poe(f, 0, -4)]).setDepth(945) }); }
     if (cine) avisa('Agora, escolha uma poltrona!'); else avisa('Agora, leve para a mesa!', 'casa/paramesa');
   }
   const semBalao = () => { while (naMesa.length) naMesa.pop().c.destroy(); };
   // come de verdade, em quatro mordidas (mordida.js); à mesa, o prato vazio fica um pouco
   function come(g, o = null) {
-    const k = g.mao, i = g.coisa; if (!i) return; g.mao = ''; g.coisa = null; if (g === eu) semBalao(); if (g.come) return i.destroy();
-    const para = comeDeVerdade(j, g, k, o, i, { ela: g === eu, som: () => g === eu || perto(g.x), fim: () => { g.alegre = agora() + 1.800; if (perto(g.x)) sobe('coracao', g.x, g.y - g.alto, 2); if (g === eu) SOM.pronto(); } });
+    const k = g.mao, i = g.coisa, parte = g.parte; if (!i) return; g.mao = ''; g.coisa = g.parte = null; if (g === eu) semBalao(); if (g.come) return i.destroy();
+    const para = comeDeVerdade(j, g, k, o, i, { parte, ela: g === eu, som: () => g === eu || perto(g.x), fim: () => { g.alegre = agora() + 1.800; if (perto(g.x)) sobe('coracao', g.x, g.y - g.alto, 2); if (g === eu) SOM.pronto(); } });
     g.espera = Math.max(g.espera || 0, 13); (g.aoSair ||= []).push(para); g.paraDeComer = para;
-    if (g === eu && o) chamaParaComer(o, k); return k;
+    if (g === eu && o && !parte) chamaParaComer(o, k); return k;
   }
   // quando ela come à mesa, quem está por perto vem comer junto
   function chamaParaComer(o, k) {
     const g = gente.filter(q => q !== eu && q.p.t !== 'bicho' && !q.pose && !q.preso && !q.dorme && !q.come && Math.abs(q.x - o.x) < 700).sort((a, b) => Math.abs(a.x - o.x) - Math.abs(b.x - o.x))[0]; if (!g || !vagas(o)) return;
     larga(g); g.espera = 20; vai(g, naFrente(o), () => { if (!sentaMesa(o, g)) return; g.espera = 16; naMao(g, k, 26).then(() => { if (j.vivo && g.pose) come(g, o); }); });
+  }
+
+  // ---------- dividir a comida ----------
+  const MESAS = ['mesa', 'mesaredonda', 'carteira'];
+  let dividindo = false;
+  const amigosPerto = () => gente.filter(q => q !== eu && q.p.t !== 'bicho' && !q.dorme && !q.preso && !q.come && (!q.pose || q.pose === 'sentada') && Math.abs(q.x - eu.x) < 520).sort((a, b) => Math.abs(a.x - eu.x) - Math.abs(b.x - eu.x)).slice(0, 3);
+  // com amigos por perto, ela escolhe: comer ou dividir. Se não escolher, come
+  function querComer(o = null) {
+    const k = eu.mao, dela = eu.coisa, amigos = amigosPerto(); if (!k || dividindo) return; if (!amigos.length) return come(eu, o);
+    semBalao(); abreRoda(eu.x, eu.y - eu.alto - 14, [{ svg: figCasa(k), nome: 'Comer', faz: () => come(eu, o) }, { svg: svgDividida(k), nome: 'Dividir', faz: () => divide(amigosPerto()) }]);
+    j.espera(9500, () => { if (dela && eu.coisa === dela && !dividindo && !eu.anda && (!o || eu.movel === o)) come(eu, o); });
+  }
+  // quem vai receber chega perto, a comida vira partes iguais, contadas em voz alta, e ela é a última a pegar a sua
+  async function divide(amigos) {
+    const k = eu.mao, movel = eu.pose === 'sentada' ? eu.movel : null, naMesaDela = movel && MESAS.includes(movel.tipo), dorme = ms => new Promise(ok => j.espera(ms, ok)); if (!k || dividindo) return; if (!amigos.length) return come(eu, naMesaDela ? movel : null);
+    dividindo = true; semBalao(); SOM.toca(); avisa('Um pouco para cada um!'); const meio = movel ? movel.x : eu.x, folga = movel ? movel.w / 2 : 0, y = movel ? Math.min(PE_MAX, movel.y + 8) : eu.y; let vez = 0;
+    const lados = Math.abs(amigos[0].x - meio) < 1 || amigos[0].x > meio ? [1, -1, 2] : [-1, 1, -2];
+    const chegam = amigos.map(g => new Promise(ok => {
+      if (movel && g.movel === movel) { g.espera = 40; return ok(); } larga(g);
+      const emPe = () => { const s = lados[vez++], lado = Math.sign(s); prende(g, 40); vai(g, { x: Math.max(30, Math.min(LARGURA - 30, meio + lado * ((folga ? folga + 50 : 80) + (Math.abs(s) - 1) * 64))), y }, () => { g.vira = g.x > eu.x ? -1 : 1; ok(); }); g.corre = 2.200; };
+      if (!movel || vagas(movel) - amigos.filter(q => q.vemSentar).length <= 0) return emPe();
+      g.vemSentar = true; prende(g, 40); vai(g, naFrente(movel), () => { g.vemSentar = false; g.preso = false; if (!(naMesaDela ? sentaMesa : senta)(movel, g)) return emPe(); g.espera = 40; ok(); }); g.corre = 2.200;
+    }));
+    await Promise.race([Promise.all(chegam), dorme(6000)]); if (!j.vivo) return; amigos = amigos.filter(g => gente.includes(g)); amigos.forEach(g => { g.vemSentar = false; });
+    const acaba = () => { dividindo = false; for (const g of amigos) if (g.preso) g.presoAte = agora() + 11; }; if (eu.mao !== k) return acaba();
+    const todos = [...amigos, eu], t = todos.length, figs = await Promise.all(todos.map((_, i) => j.imagem(svgComida(k, 0, [i, t]), 46))); if (!j.vivo) return; if (eu.mao !== k) return acaba();
+    larga(eu); som.pula(); const cx = eu.x, cy = Math.max(vista()[2] + 80, eu.y - eu.alto - 26), partes = figs.map((f, i) => { const p = j.poe(f, cx + (i - (t - 1) / 2) * 8, cy).setDepth(946); j.move({ targets: p, x: cx + (i - (t - 1) / 2) * 44, duration: 420, ease: 'Back.easeOut' }); return p; });
+    await dorme(750); if (!j.vivo) return;
+    for (const [i, g] of todos.entries()) {
+      nota(440 + i * 60, 0, .1, 'sine', .08); fala('contas/n' + (i + 1)); j.move({ targets: partes[i], x: g.x + 8, y: g.y - g.alto * .4, scale: partes[i].scale * .7, duration: 380, ease: 'Sine.easeInOut' });
+      await dorme(400); if (!j.vivo) return; partes[i].destroy(); await naMao(g, k, 34, [i, t]); if (!j.vivo) return; g.alegre = agora() + 1; await dorme(380); if (!j.vivo) return;
+    }
+    acaba(); sobe('coracao', eu.x, eu.y - eu.alto, 3);
+    todos.forEach(g => { come(g, g.pose === 'sentada' && g.movel && MESAS.includes(g.movel.tipo) ? g.movel : null); if (g !== eu && g.preso) g.presoAte = agora() + 11; });
   }
 
   // ---------- portas e gavetas ----------
@@ -232,6 +266,12 @@ async function poeVida(m) {
     [1, 2, 3].forEach(n => j.espera(n * 750, () => { if (!i.active) return; nota(240 + n * 30, 0, .05, 'triangle', .06); i.setTexture(fases[n - 1]); g.i.setScale(g.i.scaleX, g.i.scaleX * .9); j.espera(150, () => g.i.setScale(g.i.scaleX)); }));
     j.espera(3000, () => { i.destroy(); sobe('coracao', g.x, g.y - g.alto, 3); });
   }
+  // bicho só come a comida dele: com a de gente, vira o rosto com carinho e mostra do que gosta. A dela continua na mão
+  const comidaDele = g => GOSTA_DE[g.p.bicho] || 'maca';
+  function soDeGente(g) {
+    const lado = Math.sign(g.x - eu.x) || 1; prende(g, 4); g.vira = lado; SOM.toca(); avisa('Bicho come a comida dele'); sobe('coracao', g.x, g.y - g.alto, 1);
+    j.espera(900, () => sobe(comidaDele(g), g.x, g.y - g.alto, 1, 30)); j.espera(2200, () => { if (g.preso) g.vira = -lado; });
+  }
   // quem vai embora sai do lugar, mas continua guardado em Personagens, do mesmo jeito
   const tchauDe = g => ({ fig: 'mao', nome: 'Tchau', faz: () => tchau(g) });
   function tchau(g) {
@@ -242,16 +282,21 @@ async function poeVida(m) {
     });
   }
   function encontra(g) {
-    fechaRoda();
+    fechaRoda(); if (dividindo) return;
+    if (g === eu && eu.mao) { SOM.toca(); return querComer(); }
     if (g === eu) { apresenta(eu); return abreRoda(eu.x, eu.y - eu.alto - 34, [{ fig: 'musica', nome: 'Dançar', faz: danca }]); }
     const bicho = g.p.t === 'bicho'; if (!g.pose) prende(g);
     const lado = eu.x < g.x ? -1 : 1, base = g.pose ? g.volta : g;
     vai(eu, { x: base.x + lado * (Math.min(70, g.largo) / 2 + 26), y: base.y }, () => {
       if (!g.pose) { g.vira = lado; prende(g); } eu.vira = -lado;
-      if (eu.mao) { const k = eu.mao; larga(eu); semBalao(); return daComida(g, k); }
+      if (eu.mao) { // dividir com quem ela tocou, ou dar tudo
+        if (bicho && eu.mao !== comidaDele(g)) return soDeGente(g);
+        const k = eu.mao, da = () => { if (eu.mao !== k) return; larga(eu); semBalao(); daComida(g, k); }; if (bicho || g.dorme || !DE_COMER.includes(k)) return da();
+        return abreRoda(g.x, Math.min(g.y - g.alto, eu.y - eu.alto) - 20, [{ svg: svgDividida(k), nome: 'Dividir', faz: () => divide([g]) }, { svg: figCasa(k), nome: 'Dar tudo', faz: da }], g.pose ? null : g);
+      }
       if (!g.dorme) apresenta(g); else { SOM.toca(); if (perto(g.x)) sobe('sono', g.x, g.y - g.alto, 1, 26); }
       const op = g.dorme ? [{ fig: 'coracao', nome: 'Carinho', faz: () => abraca(g) }, { fig: 'sol', nome: 'Acordar', faz: () => { g.acordado = agora() + 180; levanta(g); g.alegre = agora() + 2; SOM.pronto(); prende(g, 3); } }]
-        : bicho ? [{ fig: 'coracao', nome: 'Carinho', faz: () => { abraca(g); prende(g, 2); g.i.setAngle(8); } }, { fig: GOSTA_DE[g.p.bicho] || 'maca', nome: 'Comida', faz: () => daComida(g, GOSTA_DE[g.p.bicho] || 'maca') }, { fig: 'bola', nome: 'Bola', faz: () => joga(g) }, tchauDe(g)]
+        : bicho ? [{ fig: 'coracao', nome: 'Carinho', faz: () => { abraca(g); prende(g, 2); g.i.setAngle(8); } }, { fig: comidaDele(g), nome: 'Comida', faz: () => daComida(g, comidaDele(g)) }, { fig: 'bola', nome: 'Bola', faz: () => joga(g) }, tchauDe(g)]
           : g.pose ? [{ fig: 'abraco', nome: 'Abraço', faz: () => abraca(g) }, { fig: 'musica', nome: 'Dançar', faz: danca }, tchauDe(g)]
             : [{ fig: 'abraco', nome: 'Abraço', faz: () => abraca(g) }, { fig: 'musica', nome: 'Dançar', faz: danca }, { fig: 'bola', nome: 'Bola', faz: () => joga(g) }, tchauDe(g)];
       abreRoda(g.x, Math.min(g.y - g.alto, eu.y - eu.alto) - 20, op, g.pose ? null : g);
@@ -340,13 +385,13 @@ async function poeVida(m) {
   // ---------- os objetos ----------
   function reage(o) {
     const t = o.tipo; if (o.i.visible === false && !o.partes) return true;
-    if (lugar.reage && lugar.reage(o, { aperta, sobe, avisa, topo, ultimo, eu, agora, oferece, naMao, pega, come, abreRoda, comAdulto, aoIr, nada, desce, levanta, j })) return true;
+    if (lugar.reage && lugar.reage(o, { aperta, sobe, avisa, topo, ultimo, eu, agora, oferece, naMao, pega, querComer, abreRoda, comAdulto, aoIr, nada, desce, levanta, j })) return true;
     if (t === 'porta') { nota(660, 0, .25, 'sine', .09); nota(523, .28, .35, 'sine', .09); aperta(o); j.espera(700, () => aoIr('gente')); return true; } // quem vem e quem vai
     if (t === 'telao') { sessao(); return true; }
     if (t === 'pipoqueira') { pipoqueira(o); return true; }
     if (t === 'poltrona' && noCinema(o) && eu.mao === 'pipoca' && estadoDoCinema() === 'aberto') { sessao(o); return true; }
-    if (eu.mao && (SENTA[t] || ['mesa', 'mesaredonda', 'carteira'].includes(t))) {
-      const m = t === 'mesa' || t === 'mesaredonda' || t === 'carteira' ? o : null; if (m ? sentaMesa(o) : senta(o)) come(eu, m); return true;
+    if (eu.mao && !dividindo && (SENTA[t] || MESAS.includes(t))) {
+      const m = t === 'mesa' || t === 'mesaredonda' || t === 'carteira' ? o : null; if (m ? sentaMesa(o) : senta(o)) querComer(m); return true;
     }
     if (t === 'geladeira') { if (eu.mao) { larga(eu); semBalao(); } abreGeladeira(o); return true; }
     if (ABRE[t]) {
@@ -368,7 +413,7 @@ async function poeVida(m) {
   gente.forEach((g, i) => { if (g !== eu) g.espera = .3 + i * .35; });
 
   return {
-    escuro, reage, antes, voltou: jogo => { if (jogo === 'cinema') j.espera(900, outraCoisa); }, encontra, escolhe, comAlgo: () => !!eu.mao,
+    escuro, reage, antes, voltou: jogo => { if (jogo === 'cinema') j.espera(900, outraCoisa); }, encontra, escolhe, comAlgo: () => !!eu.mao || dividindo,
     toque(q) {
       ultimo = q;
       if (roda) { const o = roda.op.find(o => Math.abs(q.x - o.b.x) < 37 && q.y > o.b.y - 36 && q.y < o.b.y + 56); fechaRoda(); if (o) { o.faz(); return true; } }
