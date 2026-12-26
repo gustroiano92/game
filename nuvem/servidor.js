@@ -1,6 +1,7 @@
 // Guarda o progresso do celular, para continuar em qualquer aparelho (Cloudflare Worker com D1 e KV).
 // Só o Worker `celular` chama este, em /guarda/*. O código da família é conferido pelo Worker da Liz.
 // Nada do que é guardado aparece em log.
+const FORMATO = 2; // o mesmo de vila/js/nuvem.js
 const DIA = 864e5, HORA = 36e5;
 const ERROS_POR_HORA = 10;           // códigos errados, somando todos os lugares
 const MAX_CORPO = 1_800_000;         // o D1 aceita até 2 MB por linha
@@ -78,30 +79,20 @@ const ROTAS = {
     if (r[0].meta.changes) ctx.waitUntil(limpa(env).catch((e) => console.error("limpa", e.name)));
     return json({ versao: c.versao + 1 });
   },
-  // começa uma série nova; a que estava aqui vira cópia. `serie` e `versao` são as que o adulto viu na tela
-  async trocar(env, c) {
+  // o primeiro aparelho da família
+  async criar(env, c) {
     if (!valido(c)) return json({ erro: "dados" }, 400);
-    const agora = Date.now(), serie = aleatorio(8);
-    const r = await env.BANCO.batch(c.serie ? [
-      env.BANCO.prepare("INSERT INTO copias (motivo, corpo, resumo, quando) SELECT 'troca', corpo, resumo, ? FROM atual WHERE serie = ? AND versao = ?").bind(agora, c.serie, c.versao),
-      env.BANCO.prepare("UPDATE atual SET serie = ?, versao = 1, corpo = ?, resumo = ?, quando = ? WHERE serie = ? AND versao = ?").bind(serie, c.corpo, c.resumo, agora, c.serie, c.versao),
-    ] : [env.BANCO.prepare("INSERT OR IGNORE INTO atual (id, serie, versao, corpo, resumo, quando) VALUES (1, ?, 1, ?, ?, ?)").bind(serie, c.corpo, c.resumo, agora)]);
-    if (!r.at(-1).meta.changes) return json({ erro: "mudou" }, 409);
+    const serie = aleatorio(8);
+    const r = await env.BANCO.prepare("INSERT OR IGNORE INTO atual (id, serie, versao, corpo, resumo, quando) VALUES (1, ?, 1, ?, ?, ?)").bind(serie, c.corpo, c.resumo, Date.now()).run();
+    if (!r.meta.changes) return json({ erro: "mudou" }, 409);
     await env.BANCO.batch(marcaSoltos(env, c.arquivos));
     return json({ serie, versao: 1 });
   },
-  // o que havia em um aparelho antes de ele passar a usar o da nuvem
+  // o que um aparelho novo tinha antes de se juntar; só para socorro, sem aparecer no celular
   async copiar(env, c) {
     if (!valido(c)) return json({ erro: "dados" }, 400);
     await env.BANCO.prepare("INSERT INTO copias (motivo, corpo, resumo, quando) VALUES ('aparelho', ?, ?, ?)").bind(c.corpo, c.resumo, Date.now()).run();
     return json({ ok: true });
-  },
-  async copias(env) {
-    return json({ copias: (await env.BANCO.prepare("SELECT id, motivo, resumo, quando FROM copias ORDER BY quando DESC LIMIT 40").all()).results });
-  },
-  async copia(env, c) {
-    const r = await env.BANCO.prepare("SELECT corpo FROM copias WHERE id = ?").bind(Number(c.id) || 0).first();
-    return r ? json(r) : json({ erro: "copia" }, 404);
   },
   async sair(env, c, ctx, passe) {
     await env.BANCO.prepare("DELETE FROM aparelhos WHERE passe = ?").bind(passe).run();
@@ -150,7 +141,10 @@ export default {
       if (rota === "arquivo" && /^[0-9a-f]{64}$/.test(hash)) return await arquivo(env, pedido, hash);
       if (pedido.method !== "POST" || !Object.hasOwn(ROTAS, rota)) return json({ erro: "rota" }, 404);
       if (Number(pedido.headers.get("content-length") || 0) > MAX_CORPO) return json({ erro: "tamanho" }, 413);
-      return await ROTAS[rota](env, (await pedido.json()) || {}, ctx, passe);
+      const c = (await pedido.json()) || {};
+      // um celular de versão antiga entenderia mal os dados novos: espera ser atualizado
+      if (["ler", "gravar", "criar"].includes(rota) && c.formato !== FORMATO) return json({ erro: "versao" }, 426);
+      return await ROTAS[rota](env, c, ctx, passe);
     } catch (e) {
       console.error("erro", rota.slice(0, 20), e.name);
       return json({ erro: "servidor" }, 502);

@@ -22,7 +22,7 @@ function ambiente() {
     LIZ: { fetch: async (_, o) => new Response("{}", { status: JSON.parse(o.body).codigo === "certo-123" ? 200 : 401 }) },
   };
   const pede = async (rota, corpo, passe, metodo = "POST") => {
-    const r = await servidor.fetch(new Request("https://x/guarda/" + rota, { method: metodo, headers: { authorization: `Bearer ${passe}` }, body: metodo === "GET" ? undefined : corpo instanceof Uint8Array ? corpo : JSON.stringify(corpo) }), env, { waitUntil: (p) => p });
+    const r = await servidor.fetch(new Request("https://x/guarda/" + rota, { method: metodo, headers: { authorization: `Bearer ${passe}` }, body: metodo === "GET" ? undefined : corpo instanceof Uint8Array ? corpo : JSON.stringify({ formato: 2, ...corpo }) }), env, { waitUntil: (p) => p });
     return { status: r.status, ...(metodo === "GET" ? { bytes: r.ok && new Uint8Array(await r.arrayBuffer()) } : await r.json()) };
   };
   return { db, kv, pede };
@@ -31,7 +31,7 @@ const dados = (corpo, arquivos = []) => ({ corpo, resumo: "{}", arquivos });
 
 test("sem passe nada abre, e o banco não guarda o passe", async () => {
   const { pede, db } = ambiente();
-  for (const rota of ["ler", "gravar", "trocar", "copias", "apagar", "constructor"]) assert.equal((await pede(rota, {}, "")).status, 401);
+  for (const rota of ["ler", "gravar", "criar", "copiar", "apagar", "constructor"]) assert.equal((await pede(rota, {}, "")).status, 401);
   const { passe } = await pede("entrar", { codigo: "certo-123" });
   assert.equal(passe.length, 64);
   assert.notEqual(db.prepare("SELECT passe FROM aparelhos").get().passe, passe);
@@ -48,20 +48,24 @@ test("depois de dez erros a entrada trava, e quem já entrou continua", async ()
   assert.equal((await pede("ler", {}, passe)).status, 200);
 });
 
-test("não grava por cima do que não viu, e a troca deixa cópia", async () => {
-  const { pede } = ambiente();
+test("não grava por cima do que não viu, há um começo só e uma cópia por dia", async () => {
+  const { pede, db } = ambiente();
   const { passe: a } = await pede("entrar", { codigo: "certo-123" });
-  const { serie } = await pede("trocar", dados("um"), a);
-  assert.equal((await pede("trocar", dados("outro começo"), a)).status, 409);
+  const { serie } = await pede("criar", dados("um"), a);
+  assert.equal((await pede("criar", dados("outro começo"), a)).status, 409);
   assert.equal((await pede("gravar", { serie, versao: 1, ...dados("dois") }, a)).versao, 2);
   assert.equal((await pede("gravar", { serie, versao: 1, ...dados("atrasado") }, a)).status, 409);
   assert.equal((await pede("ler", {}, a)).corpo, "dois");
   assert.equal((await pede("ler", { serie, versao: 2 }, a)).igual, true);
-  assert.equal((await pede("trocar", { serie, versao: 1, ...dados("três") }, a)).status, 409);
-  await pede("trocar", { serie, versao: 2, ...dados("três") }, a);
-  const { copias } = await pede("copias", {}, a);
-  const corpos = await Promise.all(copias.map(async (c) => (await pede("copia", { id: c.id }, a)).corpo));
-  assert.deepEqual(corpos.sort(), ["dois", "um"]);
+  await pede("gravar", { serie, versao: 2, ...dados("três") }, a);
+  assert.deepEqual(db.prepare("SELECT corpo FROM copias").all().map((c) => c.corpo), ["um"]);
+});
+
+test("celular de versão antiga espera a atualização, sem perder o passe", async () => {
+  const { pede } = ambiente();
+  const { passe } = await pede("entrar", { codigo: "certo-123" });
+  for (const rota of ["ler", "gravar", "criar"]) assert.equal((await pede(rota, { formato: undefined }, passe)).status, 426);
+  assert.equal((await pede("ler", {}, passe)).status, 200);
 });
 
 test("arquivo confere o hash, e apagar tudo não deixa nada", async () => {
@@ -72,7 +76,7 @@ test("arquivo confere o hash, e apagar tudo não deixa nada", async () => {
   assert.equal((await pede("arquivo/" + h, foto, passe, "PUT")).status, 200);
   assert.deepEqual((await pede("arquivo/" + h, null, passe, "GET")).bytes, foto);
   assert.equal((await pede("arquivo/" + h, null, "", "GET")).status, 401);
-  await pede("trocar", dados("um", [h]), passe);
+  await pede("criar", dados("um", [h]), passe);
   await pede("apagar", { certeza: "apagar tudo" }, passe);
   assert.equal(kv.size, 0);
   for (const t of ["atual", "copias", "arquivos", "aparelhos"]) assert.equal(db.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n, 0);
@@ -82,6 +86,7 @@ test("arquivo confere o hash, e apagar tudo não deixa nada", async () => {
 function itens() {
   const c = vm.createContext({ console, URL, Date, crypto, TextEncoder, setInterval: () => 0, localStorage: { getItem: () => null, setItem() {} }, document: { currentScript: { src: "https://x/a.js?v=1" }, hidden: true } });
   for (const f of ["tinybase-10.1.0.min", "progresso"]) vm.runInContext(ler(`../vila/js/${f}.js`), c);
+  vm.runInContext(ler("../vila/casa/gente.js").match(/const EU_NOVO = .*/)[0], c);
   vm.runInContext(ler("../vila/js/nuvem.js").split("// ---------- ligação com o servidor")[0] + "\nglobalThis.I = Itens; globalThis.V = Vila;", c);
   return c;
 }
@@ -139,4 +144,41 @@ test("a marca do que foi apagado sobrevive a guardar e abrir; a de dias antigos 
   assert.ok(!corpo.includes("2020-01-01"));
   s.merge(c.I.abre(velho));
   assert.ok(!("itens|banco" in c.I.le(s)));
+});
+
+const pessoa = (id, mais) => ({ id, nome: id, t: "crianca", c: "sala", x: 1, y: 2, ...mais });
+const nomes = (x) => Array.from(x.e.casa.gente, (p) => p.nome).sort();
+
+test("pessoas criadas, mudadas e apagadas em aparelhos diferentes convivem", async () => {
+  const c = itens(), a = aparelho(c, "a"); a.e.casa.gente = [pessoa("eu"), pessoa("g1"), pessoa("g2")]; a.junta();
+  const b = aparelho(c, "b", c.I.fecha(a.s));
+  igual(b.e.casa.gente, a.e.casa.gente);
+  a.e.casa.gente.push(pessoa("g3")); a.e.casa.gente[1].corR = "azul"; a.junta(); await new Promise((ok) => setTimeout(ok, 5));
+  b.e.casa.gente.push(pessoa("g4")); b.e.casa.gente[1].x = 99; b.e.casa.gente.splice(2, 1); b.e.casa.moveis.cama = 0;
+  a.recebe(b); b.recebe(a);
+  for (const x of [a, b]) {
+    assert.deepEqual(nomes(x), ["eu", "g1", "g3", "g4"]); assert.equal(x.e.casa.gente[0].id, "eu");
+    const g1 = x.e.casa.gente.find((p) => p.id === "g1"); assert.equal(g1.corR, "azul"); assert.equal(g1.x, 99); assert.equal(x.e.casa.moveis.cama, 0);
+  }
+});
+
+test("aparelho novo com dados se junta sem perguntar e sem perder nada", () => {
+  const c = itens(), a = aparelho(c, "a");
+  a.e.moedas = 50; a.e.gosto.cor = "azul"; a.e.casa.gente = [pessoa("eu"), pessoa("g1")]; a.e.contatos = [{ nome: "Tia", numero: "1" }]; a.e.pintura.peixe = { 0: 1 }; a.junta();
+  const n = c.V.novo();
+  n.moedas = 7; n.gosto.cor = "rosa"; n.casa.gente = [pessoa("eu", { nome: "outra" }), pessoa("g2")]; n.contatos = [{ nome: "Tia", numero: "1" }, { nome: "Tio", numero: "2" }]; n.pintura = { peixe: { 1: 2 }, sol: { 0: 3 } }; n.itens = { gato: true };
+  igual(c.I.une(a.s, n, "n", true), [["gente-eu", "gente-eun"]]); a.mostra();
+  assert.equal(a.e.moedas, 57); assert.equal(a.e.gosto.cor, "azul"); assert.deepEqual(nomes(a), ["eu", "g1", "g2", "outra"]);
+  assert.equal(a.e.contatos.length, 2); igual(a.e.pintura, { peixe: { 0: 1 }, sol: { 0: 3 } }); igual(a.e.itens, { gato: true });
+  igual(a.e.casa.gente.find((p) => p.nome === "outra").em, []);
+  c.I.une(a.s, n, "n", false); a.mostra(); assert.equal(a.e.moedas, 57);
+});
+
+test("a casa que ia inteira se separa, e quem um aparelho já apagou não volta", () => {
+  const c = itens(), casa = (...ids) => JSON.stringify({ ...c.V.novo().casa, gente: ids.map((i) => pessoa(i)), tem: { sofa: true } });
+  const s = c.I.nova(); s.setValue("casa", casa("eu", "g1", "g2")); c.I.separaCasa(s, casa("eu", "g3"));
+  const a = { e: c.V.novo(), s }; a.e = c.I.monta(c.I.le(s), a.e);
+  assert.deepEqual(nomes(a), ["eu", "g1", "g2", "g3"]); igual(a.e.casa.tem, { sofa: true });
+  s.delValue("casa|gente|g1"); c.I.separaCasa(s, casa("eu", "g1")); a.e = c.I.monta(c.I.le(s), a.e);
+  assert.deepEqual(nomes(a), ["eu", "g2", "g3"]);
 });
