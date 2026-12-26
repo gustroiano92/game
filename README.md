@@ -26,7 +26,7 @@ Em `vila/` fica a tela inicial: um celular de brinquedo, com tela de bloqueio, r
 
 - Apps: Vila, Rotina, Relógio (com espera que se vê diminuir), Contas, Ajustes, Ligar, Câmera, Fotos e Música. Cada um é um item de `vila/js/apps.js`, com o desenho em `ICONES`, e abre no mesmo palco, com o mesmo botão de voltar.
 - Adultos: segure o cadeado e responda à conta. Lá ficam contatos, rotina, apps abertos, tempo de vila por dia, recompensas, sons, falas e o resumo dos últimos dias.
-- Contatos, rotina, fotos e falas gravadas ficam só no aparelho. Quem faz a ligação é o iPhone (`tel:` e `facetime:`).
+- Contatos, rotina, fotos e falas gravadas ficam no aparelho e, se um adulto ligar a nuvem, também nela (veja Nuvem). Quem faz a ligação é o iPhone (`tel:` e `facetime:`).
 
 - Ajustes é o app de configurações da criança: papel de parede, adesivos, cores e ícones, ordem dos apps, sons, relógio e brilho (`vila/js/ajustes.js`).
 - Atualizar: quando `versao.txt` traz uma versão nova já publicada, um ícone aparece no alto da tela de início; sem versão nova, ele não existe. Ao publicar, troque também `NOVIDADES`, em `vila/js/ajustes.js`, que ela vê depois de atualizar.
@@ -36,8 +36,21 @@ Em `vila/` fica a tela inicial: um celular de brinquedo, com tela de bloqueio, r
 - Hoje: a novidade do dia (`vila/js/hoje.js`), com história de quatro cenas, três perguntas, um desenho para pintar que vira adesivo e uma missão fora da tela. O lugar das partes não muda, só o conteúdo. Sem pacote do servidor, entra um dos três da `RESERVA`, com falas em `vila/falas/hoje/`. Em Adultos dá para ler tudo e trocar o do dia.
 - Gerador da novidade: `amiga/novidades.js`, dentro do Worker `amiga-teste`. Roda de madrugada por agendamento, pede um pacote ao Claude, confere campo por campo, passa por uma segunda leitura (`novidades-revisao.txt`) e grava as falas no Azure. O celular só lê `/liz/novidades`; nenhum pedido dele chama o Claude. `NOVIDADES_TETO_USD` limita o gasto do mês (padrão 5 dólares). Para ligar, `servidor.js` importa `agendado` e `rota`.
 - Aparelho mínimo: iOS 15.8, tela de 375x667 (iPhone 6s). O Safari dele não tem `cqw`, `cqh` nem `@container`: use `--l1` e `--a1` (1% da largura e da altura da área), medidos em `vila/js/celular.js`. A galeria mostra miniaturas e abre uma foto inteira por vez, por causa da memória.
+- Contas (`vila/js/calculadora.js`): calcula como uma calculadora comum e mostra a conta com figuras. Até 20 elas aparecem uma a uma e são contadas em voz alta; tocar em uma figura também conta. De 21 a 99 viram barras de dez. "Quanto dá?" propõe contas pequenas, que crescem devagar com os acertos. Áudios em `vila/falas/contas/`.
 - Adesivos: a criança cola, arrasta, gira e aumenta nas telas de início e de bloqueio (em Ajustes) e nas fotos (em Fotos, que guarda uma cópia). Para criar um, acrescente um item em `ADESIVOS`, em `vila/js/adesivos.js`; preço 0 já vem livre.
 - Hora falada: tocar em qualquer relógio diz a hora, e o desenho acompanha a fala (`vila/js/hora.js`, áudios em `vila/falas/horas/`). O celular mostra 12 horas, para o número ser igual ao que a voz diz.
+
+### Nuvem
+
+Em Adultos, "Continuar em outro aparelho" guarda tudo em um banco de dados, para o celular ser igual em qualquer iPhone. Sem isso ligado, nada sai do aparelho.
+
+- `vila/js/nuvem.js` compara `Vila.e` com a última versão juntada e põe só as mudanças em um `MergeableStore` do TinyBase 10.1.0 (licença MIT), que resolve o encontro de dois aparelhos: em cada item vale a mudança mais recente. Moedas, minutos e atividades são somados por aparelho, para nada se perder.
+- Campo novo em `novo()`, no `progresso.js`, já vai junto. Se ele não puder ser misturado campo a campo, acrescente em `BLOCO`. `liz` e o pacote do dia ficam só no aparelho.
+- Sem internet tudo funciona igual; as mudanças ficam guardadas e vão depois. O que chega entra só nas telas de início e de bloqueio, nunca no meio de uma atividade.
+- Ao ligar um aparelho que já tem progresso, o adulto escolhe qual continua. O outro vira uma cópia, guardada por 30 dias. Há também uma cópia por dia, dos últimos 7.
+- Servidor em `nuvem/`: Worker `celular-guarda`, com D1 (progresso, cópias) e KV (fotos e falas), chamado pelo Worker `celular` em `/guarda/*`. O código da família é conferido no Worker da Liz; cada aparelho recebe um passe próprio, e o banco só guarda o resumo dele. As tabelas estão em `nuvem/esquema.sql`.
+- `nuvem/celular.mjs` é o Worker `celular`, que atende o endereço do celular e repassa `/liz/*` e `/guarda/*`.
+- Testes: `node --test nuvem/servidor.test.mjs`.
 
 ### Vila
 
@@ -60,7 +73,7 @@ Para voltar ao menu, mude `LOJA_INTEIRA` para `true` em `js/jogo.js`.
 - Lívia e Cecilia: toque nelas e todos os clientes recuperam a paciência.
 - No computador, as teclas 1 a 4 atendem os postos e Esc pausa.
 
-O progresso fica salvo no próprio aparelho.
+O progresso do Correria no Mix fica salvo no próprio aparelho.
 
 ## Arquivos
 

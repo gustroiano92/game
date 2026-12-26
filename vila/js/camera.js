@@ -1,4 +1,4 @@
-// Câmera e Fotos. As fotos ficam só neste aparelho e não vão para o app Fotos do iPhone.
+// Câmera e Fotos. As fotos ficam neste aparelho e, com a nuvem ligada em Adultos, nos outros da família (nuvem.js); não vão para o app Fotos do iPhone.
 const LADO_FOTO = 1280, LADO_MINI = 240;
 async function emJpeg(fonte, l, a, lado, espelha) {
   const e = Math.min(1, lado / Math.max(l, a)), c = document.createElement('canvas');

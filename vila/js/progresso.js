@@ -1,6 +1,7 @@
 // Progresso e ajustes do celular e da vila: moedas, estrelas do dia, enfeites e ajustes dos adultos.
 // Este arquivo é a ponte com os jogos: qualquer página do mesmo endereço pode carregá-lo
 // e chamar Vila.concluiu('id do lugar') quando a criança termina uma atividade.
+// Com a nuvem ligada, tudo o que está em novo() vai para o servidor, menos `liz`: veja nuvem.js.
 const Vila = (() => {
   // o mesmo número do ?v= no index.html e de versao.txt
   const VERSAO = new URL(document.currentScript.src).searchParams.get('v') || '';
@@ -35,7 +36,8 @@ const Vila = (() => {
       if (s && typeof s === 'object') e = { ...novo(), ...s, gosto: { ...GOSTO, ...s.gosto }, adesivos: { ...novo().adesivos, ...s.adesivos }, liz: { ...novo().liz, ...s.liz }, novidade: { ...novo().novidade, ...s.novidade }, casa: { ...novo().casa, ...s.casa } };
     } catch (_) { /* sem armazenamento, vale só enquanto a página está aberta */ }
   }
-  function salva() { try { localStorage.setItem(CHAVE, JSON.stringify(e)); } catch (_) {} }
+  let aoSalvar = () => {}; // a nuvem (nuvem.js) fica sabendo por aqui que algo mudou
+  function salva() { try { localStorage.setItem(CHAVE, JSON.stringify(e)); } catch (_) {} aoSalvar(); }
 
   const chaveDia = (d = new Date()) =>
     [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
@@ -76,6 +78,10 @@ const Vila = (() => {
     // 1 é o volume de sempre; vale para os sons e as falas, aqui e nos jogos
     volume: () => ([0, .4, .7, 1][e.gosto.volume] ?? .7) / .7,
     conta(sim) { naVila = sim; },
+    novo,
+    aoSalvar(faz) { aoSalvar = faz; },
+    // põe no lugar o que veio da nuvem; falha se não couber no aparelho
+    troca(estado) { localStorage.setItem(CHAVE, JSON.stringify(estado)); carrega(); },
     // apaga o que a criança conquistou; ajustes, contatos e rotina ficam
     apaga() {
       const { moedas, itens, ceu, ceus, dias, niveis, pintura, papel, casa } = novo();

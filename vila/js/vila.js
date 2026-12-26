@@ -193,14 +193,14 @@ function mostraPainel() {
   $('tempoHoje').textContent = e.limite ? `Hoje: ${Math.round(h.seg / 60)} de ${e.limite + h.extra} min.` : `Hoje: ${Math.round(h.seg / 60)} min.`;
   $('saldoAdulto').textContent = `Saldo: ${moedas(e.moedas)}.`;
   $('appsAbertos').innerHTML = APPS.filter(a => !a.fixo && (!a.pronta || a.pronta())).map(a => chave('l-' + a.id, a.nome, !e.escondidos[a.id])).join('');
-  mostraLizAdultos(); mostraHojeAdultos(); mostraContatos(); mostraRotinaAdultos(); confereRelogio(); mostraFrases();
+  mostraNuvemAdultos(); mostraLizAdultos(); mostraHojeAdultos(); mostraContatos(); mostraRotinaAdultos(); confereRelogio(); mostraFrases();
   $('semana').innerHTML = Object.keys(e.dias).sort().reverse().map(k => {
     const [a, m, d] = k.split('-'), dia = e.dias[k], n = Vila.totalDe(dia);
     const quais = LUGARES.filter(l => dia.feitos[l.id]).map(l => `${l.nome} ${dia.feitos[l.id]}×`).join(', ');
     return `<li><b>${k === Vila.chaveDia() ? 'Hoje' : new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</b><span>${Math.round(dia.seg / 60)} min, ${n === 1 ? '1 atividade' : n + ' atividades'}${quais ? `<small>${quais}</small>` : ''}</span></li>`;
   }).join('');
   $('versao').textContent = `Versão ${Vila.VERSAO}. Atualizar não apaga nada do que está neste aparelho.`;
-  $('apaga').textContent = 'Apagar todo o progresso'; delete $('apaga').dataset.certeza;
+  $('apaga').textContent = `Apagar todo o progresso${Nuvem.ligada() ? ', em todos os aparelhos' : ''}`; delete $('apaga').dataset.certeza;
 }
 
 // ---------- toques ----------

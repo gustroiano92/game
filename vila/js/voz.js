@@ -106,6 +106,8 @@ const Voz = (() => {
     return recusados;
   }
   async function apaga(id) { await Banco.tira('falas', id); gravadas.delete(id); }
+  // fala gravada em outro aparelho, que chegou da nuvem; sem som, ela foi apagada lá
+  function recebe(id, som) { if (som) gravadas.set(id, som); else gravadas.delete(id); }
   const pronto = carrega();
-  return { pronto, daqui: id => gravadas.has(id), tem: id => gravadas.has(id) || doSite.has(id), traz, toca, cala, grava, para, importa, apaga };
+  return { pronto, recebe, daqui: id => gravadas.has(id), tem: id => gravadas.has(id) || doSite.has(id), traz, toca, cala, grava, para, importa, apaga };
 })();

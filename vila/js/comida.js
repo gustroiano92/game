@@ -1,5 +1,5 @@
 // O que eu comi: em cada refeição a criança escolhe pelas figuras, quantas quiser, e pode mudar depois.
-// É um diário, não uma tarefa: sem certo ou errado, sem contagem e sem moedas. Fica só neste aparelho.
+// É um diário, não uma tarefa: sem certo ou errado, sem contagem e sem moedas.
 // Para uma comida nova, acrescente um item em COMIDAS e a fala em vila/falas/comida/<id>.mp3.
 const copo = (cor, extra = '') => `<path d="M20 14h40l-5 56H25Z" fill="#fff" stroke="#8fa9c4" stroke-width="4" stroke-linejoin="round"/><path d="M24 30h32l-3.500 36h-25Z" fill="${cor}"/>${extra}`;
 const tigela = (cheio, cor = '#5b8fd0') => `${cheio}<path d="M8 40h64q-2 28-32 28T8 40Z" fill="${cor}"/><path d="M8 40h64" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>`;

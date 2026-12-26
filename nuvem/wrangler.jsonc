@@ -1,0 +1,9 @@
+{
+  "name": "celular-guarda",
+  "main": "servidor.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "services": [{ "binding": "LIZ", "service": "amiga-teste" }],
+  "d1_databases": [{ "binding": "BANCO", "database_name": "celular-guarda", "database_id": "0e4c818a-17f6-4611-8c51-f51aeb2614f0" }],
+  "kv_namespaces": [{ "binding": "ARQUIVOS", "id": "3c7291fe34604b2bb0619010fb7df2b5" }]
+}
