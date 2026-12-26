@@ -1,4 +1,4 @@
-// A tela da Casa: junta o mundo em Phaser (mundo.js), as atividades (atividades.js) e os menus em volta,
+// A tela da Casa e dos outros lugares do mundo: junta o mundo em Phaser (mundo.js), as atividades (atividades.js) e os menus em volta,
 // que são HTML: a barra dos cômodos, a caixa de móveis e o criador de personagens.
 const FIG_MENU = {
   pessoas: '<circle cx="22" cy="24" r="12" fill="#ffcf9e"/><path d="M10 22a12 12 0 0 1 24 0q-12-5-24 0Z" fill="#724133"/><path d="M4 62q0-22 18-22t18 22Z" fill="#ef5da0"/><circle cx="54" cy="20" r="13" fill="#d08b5b"/><path d="M41 18a13 13 0 0 1 26 0q-13-6-26 0Z" fill="#2c1b18"/><path d="M34 66q0-28 20-28t20 28Z" fill="#3f8fe0"/>',
@@ -8,13 +8,14 @@ const svg80 = d => `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">${d}
 // a figura do móvel é um recorte da imagem única
 const fotoMovel = (m, cabe = 62) => { const [, , , , , , x, y, l, a] = medida(m), e = cabe / Math.max(l, a); return `<i class="cFoto" style="width:${l * e}px;height:${a * e}px;background-position:${-x * e}px ${-y * e}px;background-size:${2047 * e}px auto"></i>`; };
 
-function abreCasa(ctx) {
+function abreCasa(ctx, id = 'casa') {
+  entraEm(id);
   const { area } = ctx;
-  let fecha = null, mundo = null, tela = '', vez = 0, painel = '', escolhido = '', editando = null, aba = 'rosto', gravando = false, game = null;
-  casa();
+  let fecha = null, mundo = null, tela = '', vez = 0, painel = '', imagem = lugar.imagem, escolhido = '', editando = null, aba = 'rosto', gravando = false, game = null;
+  casa(); if (lugar.chega) lugar.chega();
   const q = s => area.querySelector(s), falaPassos = async (...ids) => { for (const id of ids) if (!Vila.e.voz || !await Voz.traz(id) || !await Voz.toca(id)) return; };
   // as falas daqui não estão em lista.json: chegam quando a casa abre
-  for (const id of ['oi', 'molhe', 'pasta', 'escove', 'enxague', 'maos', 'pao', 'recheio', 'feche', 'leve', 'camiseta', 'baixo', 'tenis', 'lugar', 'guardar', 'quem', 'nome', 'moveis', 'verdade']) Voz.traz('casa/' + id);
+  for (const f of lugar.falas) Voz.traz(f);
 
   function troca(nova) {
     if (mundo) mundo.salvaLugares(); mundo = null;
@@ -25,11 +26,11 @@ function abreCasa(ctx) {
 
   // ---------- o mundo ----------
   function abreMundo(primeira) {
-    troca('mundo'); ctx.titulo('Casa'); painel = ''; const minha = vez;
+    troca('mundo'); ctx.titulo(lugar.nome); painel = ''; const minha = vez;
     fecha = Jogos.abre(async j => {
       const m = await montaMundo(j, aoIr); if (!m || !j.vivo || minha !== vez) return;
       mundo = m; game = m.game; barra();
-      if (primeira) fala('casa/oi');
+      if (primeira) fala(lugar.id + '/oi');
     }, { area, passos: () => {}, fim: () => {} });
     area.onclick = toqueNaBarra;
   }
@@ -50,7 +51,7 @@ function abreCasa(ctx) {
     if (painel) { b.classList.add('alta'); return painelMoveis(b); }
     b.classList.remove('alta');
     b.innerHTML = COMODOS.map(c => `<button type="button" data-comodo="${c.id}" aria-label="${c.nome}">${figCasa(c.fig)}</button>`).join('') +
-      `<button type="button" class="outra" data-a="gente" aria-label="Personagens">${svg80(FIG_MENU.pessoas)}</button><button type="button" class="outra" data-a="moveis" aria-label="Arrumar a casa">${svg80(FIG_MENU.moveis)}</button>`;
+      `<button type="button" class="outra" data-a="gente" aria-label="Personagens">${svg80(FIG_MENU.pessoas)}</button>${lugar.loja ? `<button type="button" class="outra" data-a="moveis" aria-label="Arrumar a casa">${svg80(FIG_MENU.moveis)}</button>` : ''}`;
   }
   const cor = (l, i) => { const c = comodo(mundo.ondeEstou()); return (casa().cor[c.id] || c.cor)[i]; };
   function painelMoveis(b) {
@@ -85,7 +86,7 @@ function abreCasa(ctx) {
       mundo.traz(d.movel); barra();
     }
   }
-  function fechaMoveis() { SOM.toca(); painel = ''; escolhido = ''; area.classList.remove('arrumando'); mundo.arruma(false); barra(); ctx.titulo('Casa'); }
+  function fechaMoveis() { SOM.toca(); painel = ''; escolhido = ''; area.classList.remove('arrumando'); mundo.arruma(false); barra(); ctx.titulo(lugar.nome); }
 
   // ---------- atividades ----------
   function abreAtividade(id) {
@@ -94,10 +95,10 @@ function abreCasa(ctx) {
   }
   function terminou(id) {
     const a = ATIVIDADES[id], passo = passoDaRotina(), deVerdade = !!passo && a.rotina.includes(passo.p) && rotinaAberta();
-    troca('fim'); const g = Vila.concluiu('casa'), noite = Vila.resta() <= 0;
+    troca('fim'); const g = Vila.concluiu(lugar.id), noite = Vila.resta() <= 0;
     area.innerHTML = `<div class="fim"><h2>Muito bem!</h2>${svgPessoa(euDaCasa(), 'class="heroi"')}<div class="ganhou">${Array.from({ length: Vila.ESTRELAS }, (_, i) => estrela(i < g.estrelas)).join('')}</div>
       <p class="mais">${MOEDA}<b>+${g.moedas}</b></p>${g.presente ? `<p class="presente">Presente do dia: ${MOEDA}<b>+${g.presente}</b></p>` : ''}
-      ${deVerdade ? `<button type="button" class="botao" data-a="rotina">Agora de verdade!</button><button type="button" class="botao claro" data-a="casa">Voltar para a casa</button>` : '<button type="button" class="botao" data-a="casa">Voltar para a casa</button>'}</div>`;
+      ${deVerdade ? `<button type="button" class="botao" data-a="rotina">Agora de verdade!</button><button type="button" class="botao claro" data-a="casa">${lugar.volta}</button>` : `<button type="button" class="botao" data-a="casa">${lugar.volta}</button>`}</div>`;
     g.presente ? SOM.festa() : SOM.pronto(); falaPassos(g.presente ? 'presente' : 'muitobem', ...(deVerdade ? ['casa/verdade'] : []));
     area.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; SOM.toca(); calaVoz(); if (b.dataset.a === 'rotina') abreRotinaDeVerdade(); else if (noite) fechaPalco(); else abreMundo(); };
   }
@@ -105,14 +106,18 @@ function abreCasa(ctx) {
   // ---------- personagens ----------
   function abreGente() {
     troca('gente'); ctx.titulo('Personagens');
-    const l = casa().gente;
-    area.innerHTML = `<div class="rola"><div class="elenco">${l.map(p => `<button type="button" data-p="${p.id}">${svgPessoa(p)}<b>${texto(p.nome || (p === l[0] ? 'Eu' : p.t === 'bicho' ? BICHOS[p.bicho] : ''))}</b></button>`).join('')}</div>
+    // na casa e na escola aparecem os personagens que estão ali; os outros podem ser chamados
+    const l = casa().gente, daqui = l.filter(vemAqui), fora = l.filter(p => !vemAqui(p));
+    const nomeDela = p => texto(p.nome || (p === l[0] ? 'Eu' : p.papel || (p.t === 'bicho' ? BICHOS[p.bicho] : '')));
+    area.innerHTML = `<div class="rola"><div class="elenco">${daqui.map(p => `<button type="button" data-p="${p.id}">${svgPessoa(p)}<b>${nomeDela(p)}</b></button>`).join('')}</div>
+      ${fora.length ? `<h2>${lugar.chama}</h2><div class="criar">${fora.map(p => `<button type="button" data-vem="${p.id}">${svgPessoa(p)}<b>${nomeDela(p)}</b></button>`).join('')}</div>` : ''}
       ${l.length < GENTE_MAX ? `<h2>Criar</h2><div class="criar">${[['crianca', 'Criança', svgPessoa({ ...pessoaNova(), cabelo: 'curly' })], ['adulto', 'Adulto', svgPessoa(pessoaNova('adulto'))], ['bicho', 'Bichinho', svgPessoa(pessoaNova('bicho'))]].map(([t, n, s]) => `<button type="button" data-cria="${t}">${s}<b>${n}</b></button>`).join('')}</div>` : ''}</div>`;
-    fala('casa/quem');
+    fala(lugar.id + '/quem');
     area.onclick = ev => {
       const b = ev.target.closest('button'); if (!b) return; acordaSom(); SOM.toca();
       if (b.dataset.p) return abreEditor(l.find(p => p.id === b.dataset.p));
-      const eu = l[0], p = { ...pessoaNova(b.dataset.cria), c: eu.c, x: 60 + l.length * 97 % 280, y: 350 + l.length % 3 * 45 }; l.push(p); Vila.salva(); abreEditor(p);
+      if (b.dataset.vem) { const p = l.find(p => p.id === b.dataset.vem); p.em = [...(p.em || ['casa']), lugar.id]; Vila.salva(); return abreGente(); }
+      const p = { ...pessoaNova(b.dataset.cria), em: [lugar.id] }; poeEm(p, [ondeEsta(l[0])[0] || COMODOS[0].id, 60 + l.length * 97 % 280, 350 + l.length % 3 * 45]); l.push(p); Vila.salva(); abreEditor(p);
     };
   }
   const ABAS = { rosto: 'Rosto', cabelo: 'Cabelo', roupa: 'Roupa', nome: 'Nome' };
@@ -135,7 +140,7 @@ function abreCasa(ctx) {
       nome: () => `<label for="nomeGente">Nome</label><input id="nomeGente" maxlength="16" autocomplete="off" autocapitalize="words" value="${texto(p.nome)}">
         <button type="button" class="botao${gravando ? '' : ' claro'}" data-a="grava">${gravando ? 'Parar' : Voz.tem(id) ? 'Gravar de novo' : 'Gravar o nome com a voz'}</button>
         ${Voz.tem(id) && !gravando ? '<button type="button" class="botao claro" data-a="ouve">Ouvir</button>' : ''}<p class="erroGrava" role="alert"></p>
-        ${p === casa().gente[0] ? '' : '<button type="button" class="cTirar" data-a="tira">Tirar da casa</button>'}`
+        ${p === casa().gente[0] ? '' : `<button type="button" class="cTirar" data-a="tira">${lugar.tira}</button>`}`
     };
     const o = q('.cOpcoes'), rolou = o.dataset.aba === aba ? o.scrollTop : 0; o.innerHTML = telas[aba](); o.dataset.aba = aba; o.scrollTop = rolou;
     const n = q('#nomeGente'); if (n) n.oninput = () => { p.nome = n.value.trim().slice(0, 16); Vila.salva(); ctx.titulo(p.nome || 'Criar'); };
@@ -155,7 +160,10 @@ function abreCasa(ctx) {
     }
     if (d.a === 'tira') {
       if (!d.certeza) { d.certeza = 1; b.textContent = 'Toque de novo para tirar'; return; }
-      casa().gente = casa().gente.filter(x => x !== p); Vila.salva(); Voz.apaga(id).catch(() => {}); SOM.toca(); abreGente();
+      // quem também está em outro lugar só sai deste
+      const outros = (p.em || ['casa']).filter(l => l !== lugar.id);
+      if (outros.length) p.em = outros; else { casa().gente = casa().gente.filter(x => x !== p); Voz.apaga(id).catch(() => {}); }
+      Vila.salva(); SOM.toca(); abreGente();
     }
   }
 
@@ -171,6 +179,6 @@ function abreCasa(ctx) {
   return () => {
     clearInterval(relogio); troca('');
     // a imagem dos móveis é grande: sai da memória quando ela deixa a casa
-    if (game && game.textures.exists('moveis')) game.textures.remove('moveis');
+    if (game && game.textures.exists(imagem)) game.textures.remove(imagem);
   };
 }

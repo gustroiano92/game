@@ -20,7 +20,7 @@ const ESTAMPAS = {
 };
 const BAIXOS = { short: 'Short', calca: 'Calça', saia: 'Saia' };
 const PIJAMA = { roupa: 'lua', corR: '#8674cf', baixo: 'calca', corB: '#8674cf', corT: '#f7a8c8' };
-const GENTE_MAX = 10;
+const GENTE_MAX = 12;
 
 const pessoaNova = (t = 'crianca') => t === 'bicho' ? { id: 'g' + Date.now().toString(36), nome: '', t, bicho: 'gato' }
   : { id: 'g' + Date.now().toString(36), nome: '', t, pele: PELES[1], cabelo: t === 'adulto' ? 'shortFlat' : 'bob', corC: CORES_CABELO[1], boca: 'smile', oculos: '', barba: '', roupa: 'lisa', corR: '#58b880', baixo: 'calca', corB: '#3f6fd0', corT: '#e94b4b' };

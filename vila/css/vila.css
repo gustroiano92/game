@@ -364,7 +364,7 @@ input{width:100%;min-height:54px;padding:4px 16px;border:3px solid #bba98f;borde
 #palco:has(.a-casa){background:#fbe7cf}
 #area.a-casa{position:relative;width:calc(100% + 28px);max-width:none;margin:0 -14px;padding-bottom:0;justify-content:flex-start}
 #area.t-mundo{padding-bottom:calc(76px + env(safe-area-inset-bottom))}#area.t-mundo.arrumando{padding-bottom:calc(172px + env(safe-area-inset-bottom))}
-#area.at-guardar{background:#f0d9b8}#area.at-lanche{background:#cbe8d6}#area.at-mesa{background:#dca46e}#area.at-dentes{background:#cdeef2}#area.at-vestir{background:#ffdfe8}
+#area.at-guardar{background:#f0d9b8}#area.at-lanche{background:#cbe8d6}#area.at-mesa{background:#dca46e}#area.at-dentes{background:#cdeef2}#area.at-vestir{background:#ffdfe8}#area.at-mochila{background:#ffe9b8}#area.at-nome{background:#d8f0dd}#area.at-pedir{background:#e2dcf8}#area.at-fila{background:#bfe4f5}
 .barraCasa{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:var(--papel);justify-content:center}
 .barraCasa>button{flex:1;max-width:84px;height:60px;padding:6px;border-radius:18px;background:#ffe3b0}.barraCasa>button.outra{background:#cfe6f7}.barraCasa>button:active{filter:brightness(.92)}
 .barraCasa>button svg{width:44px;height:44px;display:block;margin:auto}

@@ -1,10 +1,10 @@
-// Transforma os modelos 3D em figuras prontas para o Phaser: vila/casa/moveis.webp e moveis.js.
+// Transforma os modelos 3D em figuras prontas para o Phaser: uma imagem e um arquivo de medidas para cada lugar do mundo.
 // O aparelho mais antigo não aguenta 3D ao vivo, então a foto de cada móvel é tirada aqui, uma vez.
 //
 // Para usar, em uma pasta fora do repositório:
 //   npm i three sharp free-tex-packer-core playwright @nice2dev/assets-3d
-//   node <repositório>/vila/ferramentas/moveis.mjs <essa pasta>
-// Para acrescentar um móvel, ponha uma linha em MOVEIS: nome: [modelo, giro em graus, escala].
+//   node <repositório>/vila/ferramentas/moveis.mjs <essa pasta> <casa ou escola>
+// Para acrescentar um móvel, ponha uma linha no lugar dele: nome: [modelo, giro em graus, escala].
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import fs from 'node:fs';
@@ -16,19 +16,28 @@ const { chromium } = pede('playwright'), sharp = pede('sharp'), { packAsync } = 
 const T = 'tiny-treats/', K = 'kaykit-furniture/', R = 'kaykit-restaurant/', Y = 'kenney-furniture/';
 const METRO = 96, NITIDEZ = 2, ALTURA = 28; // pixels por metro, telas de alta densidade e graus acima do chão
 
-const MOVEIS = {
-  cama: [T + 'bed'], beliche: [Y + 'bunk-bed'], criado: [T + 'nightstand'], comoda: [T + 'chest-of-drawers'], espelho: [T + 'bathroom-mirror'], caixa: [R + 'crate', 0, .8],
-  abajur: [T + 'bedside-lamp', 0, 1.2], luminaria: [T + 'floor-lamp'], luz: [T + 'table-lamp', 0, 1.2], urso: [T + 'teddy-bear', 0, 1.2], livros: [T + 'book-stack', 0, 1.2], almofada: [T + 'cushion'], pufe: [T + 'pouf', 0, 1.1],
-  tapeteamarelo: [T + 'bedroom-rug'], tapeteazul: [T + 'rug-small', 0, 1.3], tapeterosa: [T + 'bath-mat'], tapetexadrez: [T + 'rug-large', 0, .75], tapetelistrado: [K + 'rug-oval-a', 0, .8],
-  escrivaninha: [T + 'desk'], cadeira: [T + 'desk-chair'], computador: [T + 'computer'], despertador: [T + 'alarm-clock', 0, 1.2], quadro: [K + 'picture-large-a'], retrato: [K + 'picture-medium'], cortina: [T + 'curtain'],
-  banheira: [T + 'bathtub'], pia: [T + 'vanity-unit'], vaso: [T + 'toilet'], papel: [T + 'toilet-roll-holder'], toalhas: [T + 'towel-stack'], prateleira: [T + 'bathroom-shelf'], pato: [T + 'rubber-duck', 0, 1.6], lixeira: [T + 'bathroom-bin'],
-  geladeira: [T + 'fridge'], fogao: [T + 'stove'], coifa: [T + 'extractor-hood'], balcao: [T + 'kitchen-drawers'], piacozinha: [T + 'kitchen-sink'], armario: [T + 'wall-cabinet'], panela: [T + 'cooking-pot'], torradeira: [T + 'toaster'], chaleira: [T + 'kettle'],
-  mesa: [T + 'kitchen-table', 0, 1.1], cadeiracozinha: [T + 'kitchen-chair'], mesaredonda: [R + 'round-table-cloth-red', 0, .75],
-  sofa: [T + 'sofa'], sofalaranja: [T + 'sofa-large', 0, .85], poltrona: [T + 'club-chair'], poltronaclara: [T + 'armchair'], balanco: [T + 'rocking-chair'], mesinha: [T + 'coffee-table', 0, .85], estante: [T + 'bookcase'], estantebaixa: [T + 'low-shelf'], relogio: [T + 'standing-clock', 0, .78], lareira: [T + 'fireplace'], radio: [Y + 'radio', 0, 1.3], mesalado: [T + 'side-table'],
-  monstera: [T + 'monstera'], espada: [T + 'snake-plant'], cacto: [T + 'cactus-pot'], iuca: [T + 'yucca'], flores: [T + 'flower-vase', 0, 1.2], jiboia: [T + 'pothos'],
-  escorregador: [T + 'slide', 0, .6], areia: [T + 'sandbox', 0, .6],
-  prato: [R + 'plate', 0, 1.6], tabua: [R + 'cutting-board', 0, 1.6]
+// lugar: [nome dos arquivos, nome das medidas no código, móveis]
+const LUGARES = {
+  casa: ['moveis', 'MEDIDAS', {
+    cama: [T + 'bed'], beliche: [Y + 'bunk-bed'], criado: [T + 'nightstand'], comoda: [T + 'chest-of-drawers'], espelho: [T + 'bathroom-mirror'], caixa: [R + 'crate', 0, .8],
+    abajur: [T + 'bedside-lamp', 0, 1.2], luminaria: [T + 'floor-lamp'], luz: [T + 'table-lamp', 0, 1.2], urso: [T + 'teddy-bear', 0, 1.2], livros: [T + 'book-stack', 0, 1.2], almofada: [T + 'cushion'], pufe: [T + 'pouf', 0, 1.1],
+    tapeteamarelo: [T + 'bedroom-rug'], tapeteazul: [T + 'rug-small', 0, 1.3], tapeterosa: [T + 'bath-mat'], tapetexadrez: [T + 'rug-large', 0, .75], tapetelistrado: [K + 'rug-oval-a', 0, .8],
+    escrivaninha: [T + 'desk'], cadeira: [T + 'desk-chair'], computador: [T + 'computer'], despertador: [T + 'alarm-clock', 0, 1.2], quadro: [K + 'picture-large-a'], retrato: [K + 'picture-medium'], cortina: [T + 'curtain'],
+    banheira: [T + 'bathtub'], pia: [T + 'vanity-unit'], vaso: [T + 'toilet'], papel: [T + 'toilet-roll-holder'], toalhas: [T + 'towel-stack'], prateleira: [T + 'bathroom-shelf'], pato: [T + 'rubber-duck', 0, 1.6], lixeira: [T + 'bathroom-bin'],
+    geladeira: [T + 'fridge'], fogao: [T + 'stove'], coifa: [T + 'extractor-hood'], balcao: [T + 'kitchen-drawers'], piacozinha: [T + 'kitchen-sink'], armario: [T + 'wall-cabinet'], panela: [T + 'cooking-pot'], torradeira: [T + 'toaster'], chaleira: [T + 'kettle'],
+    mesa: [T + 'kitchen-table', 0, 1.1], cadeiracozinha: [T + 'kitchen-chair'], mesaredonda: [R + 'round-table-cloth-red', 0, .75],
+    sofa: [T + 'sofa'], sofalaranja: [T + 'sofa-large', 0, .85], poltrona: [T + 'club-chair'], poltronaclara: [T + 'armchair'], balanco: [T + 'rocking-chair'], mesinha: [T + 'coffee-table', 0, .85], estante: [T + 'bookcase'], estantebaixa: [T + 'low-shelf'], relogio: [T + 'standing-clock', 0, .78], lareira: [T + 'fireplace'], radio: [Y + 'radio', 0, 1.3], mesalado: [T + 'side-table'],
+    monstera: [T + 'monstera'], espada: [T + 'snake-plant'], cacto: [T + 'cactus-pot'], iuca: [T + 'yucca'], flores: [T + 'flower-vase', 0, 1.2], jiboia: [T + 'pothos'],
+    escorregador: [T + 'slide', 0, .6], areia: [T + 'sandbox', 0, .6],
+    prato: [R + 'plate', 0, 1.6], tabua: [R + 'cutting-board', 0, 1.6]
+  }],
+  escola: ['escola', 'MEDIDAS_ESCOLA', {
+    porta: [R + 'door-a', 0, .8], cabide: [Y + 'coat-rack', 0, 1.6], armario: [K + 'cabinet-medium', 0, .9], banco: [T + 'garden-bench', 0, .8], capacho: [T + 'doormat', 0, 1.2], monstera: [T + 'monstera'],
+    carteira: [K + 'table', 0, .55], cadeira: [K + 'chair-a', 0, .8], mesaprof: [K + 'desk-large', 0, .7], cadeiraprof: [K + 'desk-chair-a', 0, .8], estante: [T + 'bookcase'], estantebaixa: [T + 'low-shelf'], livros: [K + 'book-set', 0, 1.1], lapis: [K + 'pencil-cup', 0, .8], tapete: [T + 'rug-large', 0, .75],
+    escorregador: [T + 'slide', 0, .65], balanco: [T + 'swing', 0, .75], areia: [T + 'sandbox', 0, .7], arvore: [T + 'tree', 0, .95], arvorona: [T + 'tree-large', 0, .95], arbusto: [T + 'bush', 0, 1.2], cerca: [T + 'hedge', 0, .7], piquenique: [T + 'picnic-table', 0, .8], lixeira: [T + 'outdoor-bin', 0, .8]
+  }]
 };
+const [ARQUIVO, NOME, MOVEIS] = LUGARES[process.argv[3] || 'casa'];
 
 const PAGINA = `<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type="module">
@@ -67,13 +76,13 @@ for (const [nome, [modelo, giro = 0, escala = 1]] of Object.entries(MOVEIS)) {
   medidas[nome] = [f.l / NITIDEZ, f.a / NITIDEZ, +f.ox.toFixed(3), +f.oy.toFixed(3), Math.round(f.w * METRO), Math.round(f.d * METRO)];
 }
 await navegador.close(); servidor.close();
-const pacote = await packAsync(fotos, { textureName: 'moveis', width: 2048, height: 2048, fixedSize: false, padding: 2, allowRotation: false, allowTrim: false, removeFileExtension: true, prependFolderName: false, exporter: 'JsonHash' });
+const pacote = await packAsync(fotos, { textureName: ARQUIVO, width: 2048, height: 2048, fixedSize: false, padding: 2, allowRotation: false, allowTrim: false, removeFileExtension: true, prependFolderName: false, exporter: 'JsonHash' });
 if (pacote.filter(f => f.name.endsWith('.png')).length > 1) throw new Error('Não coube em uma imagem só: tire um móvel ou diminua a escala.');
 fs.mkdirSync(saida, { recursive: true });
 for (const f of pacote) {
-  if (f.name.endsWith('.png')) { const i = await sharp(f.buffer).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toFile(path.join(saida, 'moveis.webp')); console.log(i.width, i.height, i.size); }
+  if (f.name.endsWith('.png')) { const i = await sharp(f.buffer).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toFile(path.join(saida, ARQUIVO + '.webp')); console.log(i.width, i.height, i.size); }
   else {
     const quadros = Object.fromEntries(Object.entries(JSON.parse(f.buffer).frames).map(([k, q]) => [k, q.frame]));
-    fs.writeFileSync(path.join(saida, 'moveis.js'), `// Feito por ferramentas/moveis.mjs: não edite à mão.\n// nome: [largura, altura, apoio x, apoio y (de 0 a 1), largura e fundo no chão, x, y, l, a na imagem]\nconst MEDIDAS = {\n${Object.entries(medidas).map(([k, m]) => `  ${k}: ${JSON.stringify([...m, quadros[k].x, quadros[k].y, quadros[k].w, quadros[k].h])}`).join(',\n')}\n};\n`);
+    fs.writeFileSync(path.join(saida, ARQUIVO === 'moveis' ? 'moveis.js' : ARQUIVO + '-moveis.js'), `// Feito por ferramentas/moveis.mjs: não edite à mão.\n// nome: [largura, altura, apoio x, apoio y (de 0 a 1), largura e fundo no chão, x, y, l, a na imagem]\nconst ${NOME} = {\n${Object.entries(medidas).map(([k, m]) => `  ${k}: ${JSON.stringify([...m, quadros[k].x, quadros[k].y, quadros[k].w, quadros[k].h])}`).join(',\n')}\n};\n`);
   }
 }
