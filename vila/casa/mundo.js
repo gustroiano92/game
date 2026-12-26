@@ -15,7 +15,7 @@ const svgCortina = `<svg viewBox="0 0 156 186"><path d="M4 10h148v166q-9 10-18.5
 
 // `aoIr(que, valor)` avisa a tela em volta: abrir uma atividade, a Rotina ou os personagens
 async function montaMundo(j, aoIr) {
-  const { cena } = j, cam = cena.cameras.main, eu0 = euDaCasa();
+  const { cena } = j, cam = cena.cameras.main;
   const figura32 = (k, l) => j.imagem(figCasa(k), l);
   const [, bolha, bolhaAgora, moedinha, brilhoLuz, cortina, ...fundos] = await Promise.all([
     carregaMoveis(j), j.imagem('<svg viewBox="0 0 60 70"><path d="M30 69 21 54h18Z" fill="#fff"/><circle cx="30" cy="30" r="28" fill="#fff"/></svg>', 48, 56),
@@ -103,7 +103,9 @@ async function montaMundo(j, aoIr) {
     Object.assign(g, { x: fim.x, y: fim.y, rota: [], vel: p.t === 'bicho' ? 80 : 125, espera: .5 + Math.random() * 3, depois: null, sombra: cena.add.ellipse(0, 0, g.largo * .8, 11, 0x000000, .13) });
     gente.push(g);
   }
-  const eu = gente[0];
+  let eu = gente.find(g => g.p === euDaCasa()) || gente[0]; // muda quando ela vira outra pessoa (`troca`)
+  // o anel no chão mostra quem ela é, quando não é ela mesma
+  const anel = cena.add.ellipse(0, 0, 62, 20).setStrokeStyle(5, 0xffb01f).setDepth(1.600).setVisible(false);
   const comodoDe = x => COMODOS.find(c => x < c.x + c.l) || COMODOS[COMODOS.length - 1];
   const centraliza = g => { g.c.setPosition(g.x, g.y).setDepth(g.fundo || g.y); g.sombra.setPosition(g.x, g.y).setDepth(Math.min(1.500, g.y)).setVisible(!g.pose); };
   gente.forEach(centraliza);
@@ -201,8 +203,8 @@ async function montaMundo(j, aoIr) {
     o.luz = j.poe(brilhoLuz, o.x, o.y - o.i.displayHeight * .75).setDepth(vida.escuro(o.x) ? 941 : o.i.depth + .2).setAlpha(.55);
   }
   function escorrega(o) {
-    eu.volta = { x: o.x, y: Math.min(PE_MAX, o.y + 12) }; eu.pose = 'sentada'; eu.x = o.x; eu.y = o.y - o.i.displayHeight * .72; eu.fundo = o.i.depth + .5; som.pula();
-    j.move({ targets: eu, y: o.y - 8, delay: 500, duration: 800, ease: 'Quad.easeIn', onUpdate: () => centraliza(eu), onComplete: () => { levanta(); centraliza(eu); eu.alegre = agora + 1.500; SOM.pronto(); } });
+    const g = eu; g.volta = { x: o.x, y: Math.min(PE_MAX, o.y + 12) }; g.pose = 'sentada'; g.x = o.x; g.y = o.y - o.i.displayHeight * .72; g.fundo = o.i.depth + .5; som.pula();
+    const t = j.move({ targets: g, y: o.y - 8, delay: 500, duration: 800, ease: 'Quad.easeIn', onUpdate: () => centraliza(g), onComplete: () => { g.aoSair = []; levanta(g); centraliza(g); g.alegre = agora + 1.500; SOM.pronto(); } }); g.aoSair = [() => t.stop()];
   }
   const topo = o => o.y - o.i.displayHeight;
   function reage(o) {
@@ -268,7 +270,7 @@ async function montaMundo(j, aoIr) {
   // ---------- vida própria, coisas que abrem e brincadeiras (vida.js) ----------
   const vida = await poeVida({
     j, aoIr, objetos, gente, eu, vai, levanta, encolhe, senta, sentaMesa, balanca, dorme, toma, nada, desce, sobe, aperta, topo, naFrente, apresenta, comodoDe, agora: () => agora,
-    foca, vista: () => [cam.scrollX, cam.scrollX + larguraVista, cam.scrollY]
+    troca: g => { eu = g; souQuem = g.p === elaMesma() ? '' : g.p.id; camLivre = false; aoIr('quem'); }, foca, vista: () => [cam.scrollX, cam.scrollX + larguraVista, cam.scrollY]
   });
   if (!j.vivo) return;
 
@@ -277,10 +279,27 @@ async function montaMundo(j, aoIr) {
   const dentro = (q, i, folga = 0) => { const b = i.getBounds(); return q.x > b.x - folga && q.x < b.right + folga && q.y > b.y - folga && q.y < b.bottom + folga; };
   const objetoEm = (q, lista = [...objetos.values()]) => lista.filter(o => dentro(q, o.i, PEQUENOS.includes(o.tipo) ? 8 : 0)).sort((a, b) => b.i.depth - a.i.depth)[0];
   let ini = null;
+  // arrastar um personagem é o jeito principal de andar: ele caminha atrás do dedo e, solto em cima de um objeto, usa o objeto.
+  // A área de pegar é maior que o desenho, e a dela vem antes das outras
+  let leva = null, levou = 0; // { g, dx, dy, x, y }: quem, a distância do dedo até os pés, e o dedo na tela
+  const pegavel = (g, q, fx, fy) => !['escada', 'cabine'].includes(g.pose) && Math.abs(q.x - g.x) < fx && q.y > g.y - g.alto - fy && q.y < g.y + fy;
+  const quemPega = q => vida.ocupado(q) ? null : pegavel(eu, q, 46, 26) ? eu : gente.filter(g => g !== eu && pegavel(g, q, 32, 10)).sort((a, b) => b.y - a.y)[0];
+  function andaComDedo() {
+    if (!leva || agora < levou) return; levou = agora + .12;
+    const { g } = leva, q = noMundo(leva), para = { x: Math.max(20, Math.min(LARGURA - 20, q.x + leva.dx)), y: Math.max(PE_MIN, Math.min(PE_MAX, q.y + leva.dy)) }, longe = Math.hypot(para.x - g.x, para.y - g.y);
+    if (g !== eu) vida.segura(g); if (longe < 10 && !g.pose) return;
+    vai(g, para); g.corre = Math.max(1, Math.min(3.200, longe / 60));
+  }
+  function soltou(g, q) {
+    const o = objetoEm(q, [...objetos.values()].filter(o => !TAPETES.includes(o.tipo) || o.tipo === 'areia'));
+    if (g !== eu) { camLivre = true; return o && vida.usa(g, o); }
+    const outro = gente.find(a => a !== eu && pegavel(a, q, 24, 4)); if (outro) return vida.encontra(outro);
+    if (!o) return; vida.mira(q); if (!vida.antes(o)) vai(eu, naFrente(o), () => reage(o));
+  }
   cena.input.on('pointerdown', p => {
     if (ini) return;
     const q = noMundo(p); ini = { id: p.id, x: p.x, y: p.y, q, scroll: cam.scrollX, andou: false, pega: null };
-    if (!arrumando) return;
+    if (!arrumando) { const g = fechando ? null : quemPega(q); if (g) ini.leva = { g, dx: g.x - q.x, dy: (g.pose ? g.volta.y : g.y) - q.y, x: p.x, y: p.y }; return; }
     const alguem = gente.find(g => q.x > g.x - 24 && q.x < g.x + 24 && q.y > g.y - g.alto && q.y < g.y + 4);
     const o = alguem ? null : objetoEm(q);
     ini.pega = alguem || o || null;
@@ -289,6 +308,7 @@ async function montaMundo(j, aoIr) {
   cena.input.on('pointermove', p => {
     if (!ini || p.id !== ini.id) return;
     if (!ini.andou && Math.hypot(p.x - ini.x, p.y - ini.y) < 12 * j.nitidez) return;
+    if (ini.leva) { if (!ini.andou) { leva = ini.leva; levou = 0; som.pula(); vida.fechaRoda(); } ini.andou = true; leva.x = p.x; leva.y = p.y; return; }
     ini.andou = true;
     const q = noMundo(p), a = ini.pega;
     if (a) arrasta(a, a.x + q.x - ini.q.x, a.y + q.y - ini.q.y), ini.q = q;
@@ -296,7 +316,8 @@ async function montaMundo(j, aoIr) {
   });
   const solta = p => {
     if (!ini || p.id !== ini.id) return;
-    const i = ini; ini = null;
+    const i = ini, l = leva; ini = leva = null;
+    if (l) { if (!fechando) soltou(l.g, noMundo(p)); return; }
     if (arrumando) { if (i.andou && i.pega) largou(i.pega); return; }
     if (i.andou || fechando) return;
     toque(noMundo(p));
@@ -360,7 +381,7 @@ async function montaMundo(j, aoIr) {
   });
   let agora = 0, pisada = 0;
   const quadro = (t, ms) => {
-    const dt = Math.min(ms, 60) / 1000; agora = t / 1000;
+    const dt = Math.min(ms, 60) / 1000; agora = t / 1000; andaComDedo();
     for (const g of gente) {
       if (g.anda && !(arrumando && g !== eu)) {
         let resta = g.vel * g.corre * dt;
@@ -377,8 +398,9 @@ async function montaMundo(j, aoIr) {
       centraliza(g); mexePessoa(g, agora, j.calmo);
     }
     vida.quadro(dt);
-    if (!camLivre && !arrumando) alvoCam = prende(eu.x - larguraVista / 2);
-    if (!foco && (!ini || !ini.andou)) cam.scrollX += (alvoCam - cam.scrollX) * Math.min(1, dt * 5);
+    const noAnel = leva ? leva.g : eu; anel.setPosition(noAnel.x, noAnel.y).setVisible(!noAnel.pose && (!!leva || (!!souQuem && eu.p.id === souQuem)));
+    if (leva || (!camLivre && !arrumando)) alvoCam = prende((leva ? leva.g : eu).x - larguraVista / 2);
+    if (!foco && (!ini || !ini.andou || leva)) cam.scrollX += (alvoCam - cam.scrollX) * Math.min(1, dt * 5);
     for (const b of baloes) {
       b.c.setVisible(!arrumando && !vida.comAlgo() && !(b.o.tipo === 'mesa' && (b.o.donos || []).some(Boolean))).setPosition(b.o.x + ({ vestir: -40, mesa: 66 }[b.id] || 0), Math.max(34, topo(b.o) - 16) + (j.calmo ? 0 : Math.sin(agora * 2 + b.fase) * 3)).setDepth(945);
       if (b.hora && !j.calmo) b.c.setScale(1 + Math.sin(agora * 3) * .06);
@@ -397,6 +419,7 @@ async function montaMundo(j, aoIr) {
   return {
     vaiPara(id) { const c = comodo(id); SOM.toca(); vai(eu, { x: c.x + c.l / 2, y: 345 }); },
     voltou: jogo => vida.voltou(jogo),
+    sejaElaMesma: () => vida.seja(gente[0]), // a primeira é sempre ela
     ondeEstou: () => comodoDe(arrumando ? meioDaVista() : eu.x).id,
     arruma(sim) {
       arrumando = sim; vida.para(); gente.forEach(g => levanta(g)); eu.anda = false; eu.rota = []; eu.depois = null;
