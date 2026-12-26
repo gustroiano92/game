@@ -54,7 +54,7 @@ Em Adultos, "Continuar em outro aparelho" guarda tudo em um banco de dados, para
 
 ### Vila
 
-O app Vila tem a Casa e a Escola, para explorar e criar, e quatro lugares com atividades curtas: Mercado (o Correria no Mix no modo criança), Pares, Pintar e Jardim, uma respiração guiada. Nada tem cronômetro nem derrota.
+O app Vila tem a Casa, a Escola e o Mercado, para explorar e criar, e três lugares com atividades curtas: Pares, Pintar e Jardim, uma respiração guiada. Nada tem cronômetro nem derrota.
 
 - Cada atividade terminada rende uma estrela do dia e 5 moedas. A terceira estrela traz um presente de 10 moedas. As moedas compram enfeites e céus, que também servem de papel de parede.
 - Pares, Pintar e Jardim são feitos com o Phaser 4.3.0 (`vila/js/phaser-4.3.0.min.js`, licença MIT), sobre uma base comum, `vila/js/jogos.js`. Um jogo novo é uma função `monta(j)` aberta com `Jogos.abre(monta, ctx)`; o começo do arquivo explica o que o `j` oferece. A base cuida do tamanho da tela, das texturas, de abrir e fechar e de menos movimento quando o iPhone pede. As telas do celular continuam em HTML.
@@ -81,6 +81,7 @@ A Casa é um mundo em Phaser com quarto, banheiro, cozinha, sala e sala de cinem
 - A ajuda chega aos poucos, em `k.dica`: primeiro a criança tenta, depois a peça se mexe e só então uma mão mostra. `Vila.e.casa.sabe` conta, por passo, quantas vezes foi sem a mão, e a espera cresce com isso. Quem termina sem a mão ouve "Você fez tudo sozinha!". Em um passo que não usa `k.solta`, chame `k.aprendeu()` quando ele acabar.
 - Banheiro (`higiene.js`): dois caminhos, escolhidos por figura, sempre só com objetos. Descarga e mãos andam juntas: depois da água, a pia chama, na atividade e no passeio, e os moradores fazem o mesmo.
 - A Escola (`escola.js`) usa o mesmo passeio, com entrada, sala de aula e pátio, e quatro atividades: arrumar a mochila pela lista, montar o nome de um personagem com letras, pedir ajuda levantando a mão e esperar a vez no escorregador. Cada personagem diz em `em` os lugares onde aparece; a professora chega na primeira visita e pode ser mudada.
+- O Mercado (`mercado.js`) tem entrada com padaria, frutas, prateleiras e caixa. As tarefas seguem a ordem de verdade: a lista enche `Vila.e.casa.carrinho`, o caixa passa tudo para `Vila.e.casa.sacola`, e a Casa ganha a atividade de guardar. `proxima`, em cada lugar, diz qual tarefa continua a anterior. Com a prática, a lista fica só com palavras e as contagens vão até 20. Produto novo: `PRODUTOS`, figura em `figuras.js` e fala em `vila/falas/comida/`. O balcão da padaria abre o Correria no Mix.
 - Lugar novo no mundo: um item em `MUNDO` (cômodos, base, atividades, falas e desenhos), um conjunto em `ferramentas/moveis.mjs`, e um item em `js/lugares.js` que abre com `abreCasa(c, '<id>')`.
 - Tudo foi feito com recursos prontos de licença livre, listados em `vila/casa/LICENCAS.txt`.
 

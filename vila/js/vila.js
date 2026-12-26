@@ -71,7 +71,7 @@ function abreNoPalco(a, de) {
 const abreLugar = l => abreNoPalco(l, 'vila');
 // um jogo aberto por um objeto da casa ou da escola: ao sair dele, ela volta para o mesmo lugar
 function abreDoMundo(id, volta) {
-  const a = doMundo(id);
+  const a = doMundo(id); if (a.url) { calaVoz(); location.href = a.url; return; }
   abreNoPalco(a, 'vila'); regresso = volta; $('voltar').setAttribute('aria-label', volta.nome);
 }
 function parabens(l) {

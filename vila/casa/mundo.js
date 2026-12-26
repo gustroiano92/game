@@ -226,10 +226,10 @@ async function montaMundo(j, aoIr) {
   }
 
   // ---------- atividades: balãozinho com o que dá para fazer e quanto vale ----------
-  const baloes = [], passo = passoDaRotina();
+  const baloes = [], passo = passoDaRotina(), proxima = lugar.proxima && lugar.proxima();
   for (const [id, a] of Object.entries(ATIVIDADES)) {
-    const o = objetos.get(a.movel); if (!o) continue;
-    const hora = !!passo && a.rotina.includes(passo.p), l = hora ? 60 : 48;
+    const o = objetos.get(a.movel); if (!o || (a.quando && !a.quando())) continue;
+    const hora = (!!passo && a.rotina.includes(passo.p)) || (!!proxima && proxima[0] === id), l = hora ? 60 : 48;
     const c = cena.add.container(0, 0, [j.poe(hora ? bolhaAgora : bolha), j.poe(await figura32(a.fig, l * .56), 0, -l * .08), j.poe(moedinha, l * .4, l * .22)]).setSize(l + 14, l + 18);
     baloes.push({ c, o, id, hora, fase: baloes.length }); if (!j.vivo) return;
   }

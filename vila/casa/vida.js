@@ -263,8 +263,9 @@ async function poeVida(m) {
     if (que === 'chao' && !tipo) { noChao(g); demora(9); return true; }
     const o = sorteia([...objetos.values()].filter(o => o.tipo === tipo && (['perto', 'chao'].includes(que) || vagas(o) > 0))); if (!o) return false;
     if (que === 'perto') {
-      const p = naFrente(o); vai(g, { x: p.x + (Math.random() - .5) * 50, y: p.y + Math.random() * 14 }, () => { demora(4); g.vira = o.x > g.x ? 1 : -1; if (fig) { emCasa(g, fig); if (DE_COMER.includes(fig)) naMao(g, fig).then(() => j.vivo && come(g)); } }); return true;
+      const p = naFrente(o); vai(g, { x: p.x + (Math.random() - .5) * 50, y: p.y + Math.random() * 14 }, () => { demora(4); g.vira = o.x > g.x ? 1 : -1; if (fig) { emCasa(g, fig); if (lugar.produtos) naMao(g, fig, 24); else if (DE_COMER.includes(fig)) naMao(g, fig).then(() => j.vivo && come(g)); } }); return true;
     }
+    if (que === 'atras') { vai(g, { x: o.x - 20 + (Math.random() - .5) * 40, y: o.y - o.d - 16 }, () => { demora(6); if (fig) emCasa(g, fig); }); return true; }
     if (que === 'chao') { vai(g, { x: o.x + (Math.random() - .5) * o.w * .8, y: Math.min(PE_MAX - 8, o.y - Math.random() * 40) }, () => { noChao(g); demora(9); if (fig) naMao(g, fig, 24); }); return true; }
     vai(g, naFrente(o), () => {
       const f = { senta, cochila: senta, mesa: sentaMesa, balanca, dorme, banho: toma }[que];
@@ -281,7 +282,7 @@ async function poeVida(m) {
     if (g.dorme && f === 'dormir') { g.espera = 14; if (g.cochila || g.p.t === 'bicho') emCasa(g, 'sono', g.x + 14, g.y - g.alto, 1, 22); return; }
     if (g.p.t === 'bicho') return bicho(g, f);
     larga(g); levanta(g); g.espera = 3;
-    const v = lugar.vida, l = [...((g.p.t === 'adulto' && v.adulto) || v[f] || v.sempre)];
+    const v = lugar.vida, l = [...(v[g.p.id] || (g.p.t === 'adulto' && v.adulto) || v[f] || v.sempre)];
     if (f !== 'dormir') l.sort(() => Math.random() - .5);
     for (const item of l) if (tenta(g, item)) return;
     if (f === 'dormir') { noChao(g); cochila(g); g.espera = 10; } else passeia(g);
@@ -320,6 +321,7 @@ async function poeVida(m) {
   // ---------- os objetos ----------
   function reage(o) {
     const t = o.tipo; if (o.i.visible === false && !o.partes) return true;
+    if (lugar.reage && lugar.reage(o, { aperta, sobe, avisa, topo, ultimo, eu, agora, oferece, naMao, j })) return true;
     if (t === 'telao') { sessao(); return true; }
     if (t === 'pipoqueira') { pipoqueira(o); return true; }
     if (t === 'poltrona' && noCinema(o) && eu.mao === 'pipoca' && estadoDoCinema() === 'aberto') { sessao(o); return true; }

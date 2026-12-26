@@ -32,7 +32,8 @@ function abreCasa(ctx, id = 'casa', volta = '') {
       const m = await montaMundo(j, aoIr); if (!m || !j.vivo || minha !== vez) return;
       mundo = m; game = m.game; barra();
       if (volta) { m.voltou(volta); volta = ''; }
-      if (primeira) fala(lugar.id + '/oi');
+      // `proxima` do lugar: a tarefa que continua a que ela acabou de fazer
+      const p = lugar.proxima && lugar.proxima(); if (p) { avisa(p[1]); fala(p[2]); } else if (primeira) fala(lugar.id + '/oi');
     }, { area, passos: () => {}, fim: () => {} });
     area.onclick = toqueNaBarra;
   }
@@ -58,7 +59,8 @@ function abreCasa(ctx, id = 'casa', volta = '') {
     let b = q('.barraCasa'); if (!b) { b = document.createElement('div'); b.className = 'barraCasa'; area.append(b); }
     if (painel) { b.classList.add('alta'); return painelMoveis(b); }
     b.classList.remove('alta');
-    b.innerHTML = COMODOS.map(c => `<button type="button" data-comodo="${c.id}" aria-label="${c.nome}">${figCasa(c.fig)}</button>`).join('') +
+    const p = lugar.proxima && lugar.proxima(), chama = p && BASE[ATIVIDADES[p[0]].movel][0]; // o cômodo da próxima tarefa fica destacado
+    b.innerHTML = COMODOS.map(c => `<button type="button" data-comodo="${c.id}"${c.id === chama ? ' class="chama"' : ''} aria-label="${c.nome}">${figCasa(c.fig)}</button>`).join('') +
       `<button type="button" class="outra" data-a="gente" aria-label="Personagens">${svg80(FIG_MENU.pessoas)}</button>${lugar.loja ? `<button type="button" class="outra" data-a="moveis" aria-label="Arrumar a casa">${svg80(FIG_MENU.moveis)}</button>` : ''}`;
   }
   const cor = (l, i) => { const c = comodo(mundo.ondeEstou()); return (casa().cor[c.id] || c.cor)[i]; };
