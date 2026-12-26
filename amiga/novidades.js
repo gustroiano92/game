@@ -16,7 +16,9 @@ const ASSUNTOS = ["bicho da fazenda", "comidinha", "bicho do mar", "coisa que an
   "inseto ou bichinho do jardim", "brinquedo", "coisa do céu ou do espaço", "bicho de estimação", "instrumento de música", "fruta, planta ou flor", "bicho de lugar frio ou quente", "casa, castelo ou lugar gostoso", "roupa ou coisa de usar"];
 const AMIGOS = ["cao", "coelho", "borboleta", "gato", "urso", "peixe"];
 const COISAS = ["bolinho", "flor", "estrela", "bola", "pizza", "laco", "morango", "foguete", "pao", "sorvete", "maca"];
-const QUANTOS = [3, 5, 2, 4, 1, 3, 4, 2];
+const QUANTOS = [8, 12, 6, 15, 10, 18, 7, 13, 9, 20, 11, 16, 14, 17, 19];
+// em dias alternados, a pergunta da letra vira "onde está escrito"; a lista tem tamanho ímpar para todas saírem
+const PALAVRAS = ["bola", "gato", "flor", "pizza", "lua", "urso", "pao", "coelho", "maca", "peixe", "laco"];
 export const CORES = ["vermelho", "laranja", "amarelo", "verde", "azul", "roxo", "rosa", "marrom"];
 export const FUNDOS = ["campo", "praia", "mar", "ceu", "noite", "quarto", "cozinha", "rua"];
 // figuras que o celular já sabe desenhar, com o nome falado
@@ -31,7 +33,7 @@ const um = (valores) => ({ type: "string", enum: valores });
 const ESQUEMA = objeto({
   desenho: objeto({ nome: texto, partes: lista(objeto({ nome: texto, cor: um(CORES), formas: lista(texto) })), traco: lista(texto) }),
   historia: objeto({ titulo: texto, cenas: lista(objeto({ fundo: um(FUNDOS), figuras: lista(um(["dia", ...IDS])), fala: texto })) }),
-  contar: objeto({ figura: um(IDS), quantos: { type: "integer", enum: [1, 2, 3, 4, 5] } }),
+  contar: objeto({ figura: um(IDS), quantos: { type: "integer", enum: Array.from({ length: 20 }, (_, i) => i + 1) } }),
   pergunta: objeto({ fala: texto, certa: um(["dia", ...IDS]), errada: um(IDS) }),
   missao: objeto({ fala: texto, figura: um(["dia", ...IDS]) }),
 });
@@ -75,7 +77,7 @@ export function conferir(p) {
   if (cenas.some((c) => !c.figuras.length) || !cenas.some((c) => c.figuras.includes("dia"))) falha("figuras da história");
   const { certa, errada } = p.pergunta || {}, naHistoria = new Set(cenas.flatMap((c) => c.figuras));
   if (!naHistoria.has(certa) || naHistoria.has(errada) || !IDS.includes(errada)) falha("resposta da pergunta");
-  if (!IDS.includes(p.contar?.figura) || ![1, 2, 3, 4, 5].includes(p.contar.quantos)) falha("contagem");
+  if (!IDS.includes(p.contar?.figura) || !Number.isInteger(p.contar.quantos) || p.contar.quantos < 1 || p.contar.quantos > 20) falha("contagem");
   if (p.missao?.figura !== "dia" && !IDS.includes(p.missao?.figura)) falha("figura da missão");
   return {
     desenho: { nome: frase(p.desenho.nome, 2, 22, "nome do desenho").toLowerCase(), partes, traco },
@@ -119,7 +121,9 @@ export function paraRevisao(p) {
   };
 }
 
-const vez = (lista, dia) => lista[Math.floor(Date.parse(dia) / 864e5) % lista.length];
+const numeroDoDia = (dia) => Math.floor(Date.parse(dia) / 864e5);
+const vez = (lista, dia) => lista[numeroDoDia(dia) % lista.length];
+export const palavraDe = (dia) => (numeroDoDia(dia) % 2 ? { palavra: vez(PALAVRAS, dia) } : {});
 // amigo, objeto e contagem giram por aqui: sozinho, o modelo repete quase sempre o coelho, a bola e o número quatro
 export const pedido = (dia, assunto, repetidos) => `Assunto do dia: ${assunto}.
 Amigo que aparece na história: ${vez(AMIGOS, dia)}. Os outros bichos da lista ficam para outro dia.
@@ -135,7 +139,7 @@ async function escrever(env, dia, assunto, repetidos) {
     system: instrucoes + "\n\n## Figuras da lista\n" + IDS.map((i) => `${i}: ${FIGURAS[i]}`).join("\n"),
     messages: [{ role: "user", content: pedido(dia, assunto, repetidos) }],
   }, "server-side-fallback-2026-07-01");
-  const pacote = conferir(dados);
+  const pacote = { ...conferir(dados), ...palavraDe(dia) };
   if (repetidos.includes(pacote.desenho.nome)) falha("desenho repetido");
 
   const r = await claude(env, dia, {
@@ -166,7 +170,7 @@ async function falar(env, frase) {
 const inicial = (nome) => nome[0].toUpperCase() + nome.slice(1);
 // as frases do pacote, na ordem dos arquivos de som; vila/js/hoje.js usa os mesmos números
 export const frases = (p) => [...p.historia.cenas.map((c, i) => (i ? "" : inicial(p.historia.titulo) + ". ") + c.fala),
-  "Vamos contar? Quantas figuras tem aqui?", `${inicial(p.desenho.nome)}. Com que letra começa ${p.desenho.nome}?`, p.pergunta.fala, p.missao.fala, `Vamos pintar? O desenho de hoje é: ${p.desenho.nome}.`,
+  "Vamos contar? Quantas figuras tem aqui?", p.palavra ? `Onde está escrito ${FIGURAS[p.palavra]}?` : `${inicial(p.desenho.nome)}. Com que letra começa ${p.desenho.nome}?`, p.pergunta.fala, p.missao.fala, `Vamos pintar? O desenho de hoje é: ${p.desenho.nome}.`,
   `Oi! Hoje tem ${p.desenho.nome}.`, "Tente outra.", "Por hoje é só! Amanhã tem mais."];
 
 // ---------- o trabalho do dia ----------

@@ -4,6 +4,8 @@
 // do dia, entra um da RESERVA. A ordem e o lugar das quatro partes não mudam; só o que há dentro delas.
 const HOJE_URL = '/liz/novidades';
 const SOM_HOJE = { contar: 4, letra: 5, pergunta: 6, missao: 7, pintar: 8, abre: 9, tente: 10, fim: 11 }; // 0 a 3 são as cenas
+// palavras curtas para achar pela escrita; as três da tela começam com letras diferentes. A lista é a mesma de amiga/novidades.js
+const PALAVRAS_HOJE = ['bola', 'gato', 'flor', 'pizza', 'lua', 'urso', 'pao', 'coelho', 'maca', 'peixe', 'laco'];
 const FUNDO_PINTURA = ['fundo', '<rect x="4" y="4" width="292" height="292" rx="28"/>'];
 
 // ---------- leitura do pacote ----------
@@ -24,8 +26,8 @@ function leHoje(p) {
     const t = (s, max) => { if (typeof s !== 'string' || !s.trim() || s.length > max) throw new Error('texto'); return s; };
     const fig = f => { if (f !== 'dia' && !FIGURAS[f] && !ADESIVOS[f]) throw new Error('figura'); return f; };
     const { desenho: d, historia: h, contar: c, pergunta: q, missao: m } = p;
-    if (!/^[\w-]{1,20}$/.test(p.dia) || !d.partes.length || h.cenas.length !== 4 || !(c.quantos >= 1 && c.quantos <= 5)) return null;
-    t(d.nome, 30); t(h.titulo, 60); t(q.fala, 120); t(m.fala, 160); fig(c.figura); fig(q.certa); fig(q.errada); fig(m.figura);
+    if (!/^[\w-]{1,20}$/.test(p.dia) || !d.partes.length || h.cenas.length !== 4 || !(Number.isInteger(c.quantos) && c.quantos >= 1 && c.quantos <= 20)) return null;
+    t(d.nome, 30); t(h.titulo, 60); t(q.fala, 120); t(m.fala, 160); fig(c.figura); fig(q.certa); fig(q.errada); fig(m.figura); if (p.palavra !== undefined && !PALAVRAS_HOJE.includes(p.palavra)) return null;
     for (const x of d.partes) { t(x.nome, 50); if (!TINTAS.some(([n]) => n === x.cor)) return null; x.formas.forEach(formaHoje); }
     for (const x of d.traco) { const [, tipo, f] = /^(\w+) (.+)$/.exec(x); if (!TRACO_HOJE[tipo]) return null; formaHoje(f); }
     for (const x of h.cenas) { t(x.fala, 160); if (!CENARIOS[x.fundo] || !x.figuras.length) return null; x.figuras.forEach(fig); }
@@ -108,7 +110,7 @@ const OUVIR = '<button type="button" class="ouvir" data-a="ouvir" aria-label="Ou
 const embaralhado = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
 
 function abreHoje({ area, passos, volta }) {
-  let vivo = true, tela = 0, p = null, fecha = null;
+  let vivo = true, tela = 0, numero = 0, p = null, fecha = null;
   const n = Vila.e.novidade;
   // a fala chega pela internet; se ela já saiu da tela, não toca
   async function diz(qual) {
@@ -116,6 +118,13 @@ function abreHoje({ area, passos, volta }) {
     if (!Vila.e.voz || !p.sons) return;
     const i = SOM_HOJE[qual] ?? qual, minha = tela, id = typeof p.sons === 'string' ? `${p.sons}-${i}` : `${HOJE_URL}/${p.dia}-${i}.mp3`;
     if (await Voz.traz(id) && vivo && minha === tela) Voz.toca(id);
+  }
+  // ao contar, fala cada número com as falas do app Contas
+  async function dizNumero(k) {
+    calaVoz();
+    if (!Vila.e.voz) return;
+    const minha = tela, id = `contas/n${k}`, meu = ++numero;
+    if (await Voz.traz(id) && vivo && minha === tela && meu === numero) Voz.toca(id);
   }
   function nova(html, toque) {
     tela++; if (fecha) fecha(); fecha = null;
@@ -143,17 +152,21 @@ function abreHoje({ area, passos, volta }) {
   function perguntas(i = 0) {
     passos(i, 3);
     const nome = p.desenho.nome, semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), letra = semAcento(nome)[0];
-    const { figura: f, quantos } = p.contar, perto = [1, 2, 3, 4, 5].filter(x => x !== quantos).sort((a, b) => Math.abs(a - quantos) - Math.abs(b - quantos)).slice(0, 2);
+    // até 5, as outras respostas são vizinhas; depois, ficam a 2 de distância, para um tropeço na conta não confundir
+    const { figura: f, quantos } = p.contar, salto = quantos > 5 ? 2 : 1, perto = quantos - salto < 1 ? [2, 3] : quantos + salto > 20 ? [quantos - salto, quantos - 2 * salto] : [quantos - salto, quantos + salto];
+    const escrita = k => texto(nomeFigura(k).toUpperCase()), alvo = p.palavra;
+    const outras = alvo && embaralhado(PALAVRAS_HOJE.filter(k => k[0] !== alvo[0])).filter((k, j, l) => l.findIndex(x => x[0] === k[0]) === j).slice(0, 2);
     const [som, frase, meio, opcoes, certa] = [
-      ['contar', 'Quantas figuras tem aqui?', `<div class="conta">${Array.from({ length: quantos }, () => `<button type="button" data-conta aria-label="${nomeFigura(f)}">${figura(f)}</button>`).join('')}</div>`, [quantos, ...perto].sort().map(x => [x, x]), quantos],
-      ['letra', 'Com que letra começa?', `<div class="palavra">${figura('dia')}<b><u>_</u>${texto(nome.slice(1).toUpperCase())}</b></div>`, embaralhado([letra, ...embaralhado([...'ABCEFLMOPSTV'].filter(x => x !== letra)).slice(0, 2)]).map(x => [x, x]), letra],
+      ['contar', 'Quantas figuras tem aqui?', `<div class="conta${quantos > 6 ? ' muitas' : ''}">${Array.from({ length: quantos }, () => `<button type="button" data-conta aria-label="${nomeFigura(f)}">${figura(f)}</button>`).join('')}</div>`, [quantos, ...perto].sort((a, b) => a - b).map(x => [x, x]), quantos],
+      alvo ? ['letra', 'Onde está escrito?', `<div class="palavra">${figura(alvo)}</div>`, embaralhado([alvo, ...outras]).map(x => [x, `<b class="escrita">${escrita(x)}</b>`]), alvo]
+        : ['letra', 'Com que letra começa?', `<div class="palavra">${figura('dia')}<b><u>_</u>${texto(nome.slice(1).toUpperCase())}</b></div>`, embaralhado([letra, ...embaralhado([...'ABCEFLMOPSTV'].filter(x => x !== letra)).slice(0, 2)]).map(x => [x, x]), letra],
       ['pergunta', texto(p.pergunta.fala), '', embaralhado([p.pergunta.certa, p.pergunta.errada]).map(x => [x, figura(x)]), p.pergunta.certa]
     ][i];
     let contados = 0, relogio = 0;
     nova(`<div class="pergunta"><div class="linhaHoje">${OUVIR}<h2>${frase}</h2></div>${meio}<div class="opcoes o${opcoes.length}">${opcoes.map(([v, m]) => `<button type="button" data-v="${v}"${typeof v === 'string' && v.length > 1 ? ` aria-label="${nomeFigura(v)}"` : ''}>${m}</button>`).join('')}</div></div>`, b => {
       if (b.dataset.a === 'ouvir') return diz(som);
       // tocar em cada figura ajuda a contar
-      if ('conta' in b.dataset) { if (!b.dataset.conta) { b.dataset.conta = ++contados; SOM.toca(); } return; }
+      if ('conta' in b.dataset) { if (!b.dataset.conta) { b.dataset.conta = ++contados; SOM.toca(); dizNumero(contados); } return; }
       if (b.dataset.v !== String(certa)) { b.disabled = true; SOM.toca(); diz('tente'); return; }
       b.classList.add('certa'); area.querySelectorAll('.opcoes button').forEach(x => { x.disabled = true; });
       const u = area.querySelector('u'); if (u) u.textContent = nome[0].toUpperCase();
@@ -238,7 +251,7 @@ const RESERVA = [
       { fundo: 'campo', figuras: ['dia', 'flor'], fala: 'No caminho, ela encontrou uma flor com muita sede.' },
       { fundo: 'campo', figuras: ['dia', 'coelho', 'flor'], fala: 'O coelho ajudou, e os dois levaram água para a flor.' },
       { fundo: 'noite', figuras: ['dia', 'coelho'], fala: 'De noite, os amigos olharam a lua e dormiram contentes.' }] },
-    contar: { figura: 'flor', quantos: 3 }, pergunta: { fala: 'Quem ajudou a tartaruga?', certa: 'coelho', errada: 'peixe' },
+    contar: { figura: 'flor', quantos: 8 }, pergunta: { fala: 'Quem ajudou a tartaruga?', certa: 'coelho', errada: 'peixe' },
     missao: { fala: 'Ande bem devagar até a porta, como uma tartaruga.', figura: 'dia' } },
   { dia: 'r-robo', sons: 'hoje/r-robo', desenho: { nome: 'robô', partes: [
     { nome: 'antena', cor: 'vermelho', formas: ['caminho M 143 36 L 157 36 L 157 70 L 143 70 Z', 'circulo 150 32 17'] },
@@ -253,7 +266,7 @@ const RESERVA = [
       { fundo: 'cozinha', figuras: ['dia', 'morango'], fala: 'Ele pegou morangos e mexeu tudo com cuidado.' },
       { fundo: 'cozinha', figuras: ['dia', 'bolinho'], fala: 'Que cheiro bom! O bolinho ficou pronto e bem fofinho.' },
       { fundo: 'quarto', figuras: ['dia', 'gato', 'bolinho'], fala: 'O gato chegou, e os dois lancharam juntos.' }] },
-    contar: { figura: 'bolinho', quantos: 4 }, pergunta: { fala: 'O que o robô fez na cozinha?', certa: 'bolinho', errada: 'pizza' },
+    contar: { figura: 'bolinho', quantos: 12 }, pergunta: { fala: 'O que o robô fez na cozinha?', certa: 'bolinho', errada: 'pizza' },
     missao: { fala: 'Ande com os braços durinhos e faça som de robô.', figura: 'dia' } },
   { dia: 'r-baleia', sons: 'hoje/r-baleia', desenho: { nome: 'baleia', partes: [
     { nome: 'água do esguicho', cor: 'azul', formas: ['caminho M 122 92 Q 116 60 90 58 Q 72 58 72 74 Q 60 46 88 38 Q 116 32 128 56 Q 140 32 168 38 Q 196 46 184 74 Q 184 58 166 58 Q 140 60 136 92 Z'] },
@@ -267,7 +280,7 @@ const RESERVA = [
       { fundo: 'mar', figuras: ['dia', 'peixe'], fala: 'Um peixe ouviu e perguntou se podia cantar também.' },
       { fundo: 'mar', figuras: ['dia', 'peixe', 'estrela'], fala: 'A estrela chegou para dançar no meio da música.' },
       { fundo: 'mar', figuras: ['peixe', 'dia'], fala: 'No fim, os dois amigos foram descansar bem felizes.' }] },
-    contar: { figura: 'peixe', quantos: 5 }, pergunta: { fala: 'Quem cantou junto com a baleia?', certa: 'peixe', errada: 'gato' },
+    contar: { figura: 'peixe', quantos: 15 }, pergunta: { fala: 'Quem cantou junto com a baleia?', certa: 'peixe', errada: 'gato' },
     missao: { fala: 'Cante a sua música preferida para alguém da família.', figura: 'coracao' } }
 ];
 
