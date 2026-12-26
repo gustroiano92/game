@@ -61,15 +61,19 @@ $('bloqueio').addEventListener('click', ev => {
   if (ev.target.closest('.hora')) return falaHora();
   acordaSom(); SOM.pronto(); mostra('inicio'); });
 $('bloqueia').addEventListener('click', bloqueia);
+$('atualizaJa').firstChild.innerHTML = SETAS;
+$('atualizaJa').addEventListener('click', () => { acordaSom(); SOM.toca(); Versao.atualiza(); });
+$('novidades').querySelector('button').addEventListener('click', () => { acordaSom(); SOM.toca(); $('novidades').hidden = true; });
 
 // depois de um tempo fora, o celular volta bloqueado; no meio de uma atividade, não
 let saiu = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) saiu = Date.now();
-  else { mostraRelogios(); if (Date.now() - saiu > 60000 && !$('inicio').hidden && $('cola').hidden) bloqueia(); }
+  else { mostraRelogios(); if (Date.now() - saiu > 60000 && !$('inicio').hidden && $('cola').hidden && !$('atualizaJa').disabled) bloqueia(); Versao.vigia(); }
 });
-setInterval(() => { mostraRelogios(); if (!$('inicio').hidden) mostraAgoraNoInicio(); }, 5000);
+setInterval(() => { mostraRelogios(); if (!$('inicio').hidden) mostraAgoraNoInicio(); Versao.vigia(); }, 5000);
 // a volta do Mercado cai direto na vila
 aplicaGosto();
-if (Versao.acabouDeAtualizar() && !Vila.e.escondidos.ajustes) abreAjustesEm('atualizar', true);
+if (Versao.acabouDeAtualizar()) { mostra('inicio'); Versao.mostraNovidades(); }
 else mostra(new URLSearchParams(location.search).has('vila') ? 'vila' : 'bloqueio');
+Versao.vigia();

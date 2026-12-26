@@ -23,7 +23,7 @@
   <img src="menina.svg" alt=""><button type="button" class="abre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 9.600-2" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/><rect x="4" y="11" width="16" height="10" rx="3" fill="currentColor"/></svg>Toque para abrir</button>
 </main>
 <main id="inicio" hidden>
-  <div id="resumo"><div><p id="oi"></p><button type="button" class="hora" aria-label="Ouvir a hora"></button><p class="data"></p></div><button type="button" id="bloqueia" aria-label="Bloquear a tela"><img src="menina.svg" alt=""></button><button type="button" id="agora" data-app="rotina"></button></div>
+  <div id="resumo"><button type="button" id="atualizaJa" hidden><span></span><b>Atualizar</b></button><div><p id="oi"></p><button type="button" class="hora" aria-label="Ouvir a hora"></button><p class="data"></p></div><button type="button" id="bloqueia" aria-label="Bloquear a tela"><img src="menina.svg" alt=""></button><button type="button" id="agora" data-app="rotina"></button></div>
   <div id="apps"></div>
   <nav id="dock" aria-label="Barra de apps"></nav>
 </main>
@@ -38,6 +38,7 @@
 
 <div id="cola" hidden></div>
 <div id="brilho" aria-hidden="true"></div>
+<div id="novidades" role="dialog" aria-label="Atualizado" hidden><p>Atualizado!</p><ul></ul><button type="button" class="botao">Pronto</button></div>
 <div id="falaHora" role="dialog" aria-label="Hora" hidden></div>
 
 <section id="palco" hidden>
