@@ -3,7 +3,7 @@
 //
 // Para usar, em uma pasta fora do repositório:
 //   npm i three sharp free-tex-packer-core playwright @nice2dev/assets-3d
-//   node <repositório>/vila/ferramentas/moveis.mjs <essa pasta> <casa, aberto, escola ou mercado>
+//   node <repositório>/vila/ferramentas/moveis.mjs <essa pasta> <casa, aberto, escola, mercado ou parque>
 // Para acrescentar um móvel, ponha uma linha no lugar dele: nome: [modelo, giro em graus, escala].
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -44,6 +44,10 @@ const LUGARES = {
     porta: [R + 'door-b', 0, .8], capacho: [T + 'doormat', 0, 1.2], monstera: [T + 'monstera'], lixeira: [T + 'outdoor-bin', 0, .8], banco: [T + 'garden-bench', 0, .8],
     caixote: [R + 'crate', 0, .75], gondola: [T + 'bookcase', 0, 1.15], refrigerador: [R + 'fridge-b', 0, .9], bancada: [R + 'prep-table-b-large', 0, .7], esteira: [R + 'prep-table-a-large', 0, .8],
     padaria: [T + 'kitchen-drawers-wide', 0, 1]
+  }],
+  parque: ['parque', 'MEDIDAS_PARQUE', {
+    banco: [T + 'garden-bench', 0, .8], poste: [T + 'lamp-post', 0, .8], arbusto: [T + 'bush', 0, 1.2], cerca: [T + 'hedge', 0, .7], piquenique: [T + 'picnic-table', 0, .8], lixeira: [T + 'outdoor-bin', 0, .8],
+    pato: [T + 'rubber-duck', 0, 2.6], toalhas: [T + 'towel-stack', 0, 1.2], vasinho: [T + 'yucca']
   }]
 };
 const [ARQUIVO, NOME, MOVEIS] = LUGARES[process.argv[3] || 'casa'];

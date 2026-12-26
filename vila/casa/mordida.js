@@ -1,6 +1,6 @@
 // Comer de verdade: a comida vai à boca, some um pedaço a cada mordida e, na mesa, sobra o prato vazio.
 // O que é de beber baixa no copo, e a sopa baixa no prato fundo. Quem chama é `come`, em vida.js.
-const DE_BEBER = { leite: '#ffffff', suco: '#ff9a3d' };
+const DE_BEBER = { leite: '#ffffff', suco: '#ff9a3d', cocoverde: '#e9f7ee' };
 const MORDIDAS = [[], [[27, 6, 8]], [[27, 6, 9], [25, 17, 8], [16, 3, 7]], [[27, 6, 10], [25, 18, 10], [15, 5, 9], [4, 3, 7], [27, 28, 7]]];
 // a comida depois de `n` mordidas (de 0 a 3), em 32 x 32
 function svgComida(k, n = 0) {

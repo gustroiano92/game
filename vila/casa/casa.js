@@ -33,7 +33,7 @@ function abreCasa(ctx, id = 'casa', volta = '') {
       mundo = m; game = m.game; barra();
       if (volta) { m.voltou(volta); volta = ''; }
       // `proxima` do lugar: a tarefa que continua a que ela acabou de fazer
-      const p = lugar.proxima && lugar.proxima(); if (p) { avisa(p[1]); fala(p[2]); } else if (primeira) fala(lugar.id + '/oi');
+      const p = lugar.proxima && lugar.proxima(); if (p) { avisa(p[1]); if (primeira) falaPassos(lugar.id + '/oi', p[2]); else fala(p[2]); } else if (primeira) fala(lugar.id + '/oi');
     }, { area, passos: () => {}, fim: () => {} });
     area.onclick = toqueNaBarra;
   }

@@ -25,7 +25,7 @@ const FIXOS = ['porta', 'comoda', 'espelho', 'caixa', 'pia', 'balcao', 'mesa', '
 const PAREDE = ['espelho', 'espelhopia', 'papel', 'armario', 'coifa', 'quadro', 'retrato', 'prateleira', 'cortina', 'cabide', 'lousa', 'relogioparede', 'mural', 'pintado', 'telao', 'placa'];
 const TAPETES = ['tapeteamarelo', 'tapeteazul', 'tapeterosa', 'tapetexadrez', 'tapetelistrado', 'tapete', 'capacho'];
 // Não atrapalham o caminho e podem ficar em cima de outro móvel.
-const PEQUENOS = ['abajur', 'luz', 'urso', 'livros', 'almofada', 'despertador', 'computador', 'pato', 'toalhas', 'panela', 'torradeira', 'chaleira', 'radio', 'flores', 'jiboia', 'cacto', 'lapis', 'bola', 'mochila', 'telefone', 'itens', 'registradora', 'peso'];
+const PEQUENOS = ['abajur', 'luz', 'urso', 'livros', 'almofada', 'despertador', 'computador', 'pato', 'toalhas', 'panela', 'torradeira', 'chaleira', 'radio', 'flores', 'jiboia', 'cacto', 'lapis', 'bola', 'mochila', 'telefone', 'itens', 'registradora', 'peso', 'protetor', 'balde', 'concha', 'caranguejo'];
 // o que não vem na casa: preço em moedas da vila (0 já é dela)
 const LOJA = {
   livros: 0, almofada: 0, tapeteazul: 0, jiboia: 0, pufe: 0, retrato: 0, chaleira: 5, cacto: 5, toalhas: 5, luz: 10, despertador: 10, tapetelistrado: 10, prateleira: 10, quadro: 10, mesalado: 10, iuca: 10, espada: 10, cortina: 10,
