@@ -28,7 +28,7 @@ const COLHER = '<svg viewBox="0 0 20 44"><path d="M10 16v25" stroke="#8fa0b8" st
 
 // `o` é a mesa, ou nada quando come com a mão. `velha` é a comida que já estava na mão. Devolve como parar no meio
 function comeDeVerdade(j, g, k, o, velha, { ela, som: comSom, fim, parte }) {
-  const { cena } = j, bebe = !!DE_BEBER[k], sopa = k === 'sopa', b = CORPO[g.p.t], tam = o ? 48 : 38, coisas = []; let vivo = true;
+  const { cena } = j, bebe = !!DE_BEBER[k], sopa = k === 'sopa', b = corpoDe(g.p), tam = o ? 48 : 38, coisas = []; let vivo = true;
   const dorme = ms => new Promise(ok => j.espera(ms, ok)), calma = ela ? 1 : 1.400;
   const para = () => { if (!vivo) return; vivo = false; coisas.forEach(i => i.destroy()); if (velha.active) velha.destroy(); g.levaMao = 0; g.cara = null; g.come = false; g.piscou = null; };
   g.come = true;

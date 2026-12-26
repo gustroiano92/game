@@ -81,7 +81,7 @@ function svgCasteloDe(l, [x1, y1, x2, y2]) {
 // de boia, da cintura para cima; o adulto fica em pé na água. Devolve a função que desfaz
 async function naAgua(j, g) {
   if (!g.pernas) return () => {};
-  const b = CORPO[g.p.t], l = g.largo * (g.p.t === 'adulto' ? 1.200 : 1.550); g.pernas.forEach(p => p.setVisible(false)); g.cintura = (b.pe - b.tronco[1]) * g.k;
+  const b = corpoDe(g.p), l = g.largo * (g.p.t === 'adulto' ? 1.200 : 1.550); g.pernas.forEach(p => p.setVisible(false)); g.cintura = (b.pe - b.tronco[1]) * g.k;
   const i = j.poe(await j.imagem(g.p.t === 'adulto' ? ESPUMA_FRENTE : BOIA_FRENTE, l, l * .44), 0, -g.cintura - 3).setOrigin(.5, .25);
   if (!j.vivo || !g.c.active) { i.destroy(); return () => {}; } g.c.add(i); return () => { i.destroy(); g.pernas.forEach(p => p.setVisible(true)); };
 }
@@ -133,7 +133,7 @@ MUNDO.parque = {
 
 // ---------- protetor, colete e água ----------
 async function fazPreparar(j) {
-  const k = kit(j, 4), { cena } = j, E = 1.560, eu = { ...euDaCasa(), descalco: true, colete: false }, L = 220 * E, A = 262 * E, dorme = ms => new Promise(ok => j.espera(ms, ok));
+  const k = kit(j, 4), { cena } = j, E = 1.560, eu = { ...euDaCasa(), idade: '', alt: 0, corpo: 0, descalco: true, colete: false }, L = 220 * E, A = 262 * E, dorme = ms => new Promise(ok => j.espera(ms, ok));
   const busto = p => `<svg viewBox="22 0 220 262">${[[-1, 26], [1, -26]].map(([s, g]) => `<g transform="translate(${132 + s * (CORPO.crianca.ombro - 4)} ${CORPO.crianca.tronco[0] + 14}) rotate(${g})">${svgBraco(p)}</g>`).join('')}${svgTronco(p)}${svgCabeca(p)}</svg>`;
   const [semColete, comColete, tCreme] = await Promise.all([j.imagem(busto(eu), L, A), j.imagem(busto({ ...eu, colete: true }), L, A), j.imagem('<svg viewBox="0 0 50 40"><path d="M6 24Q0 8 16 10 24-2 34 8q16 0 12 16-2 14-18 12Q10 40 6 24Z" fill="#fff"/><path d="M14 18q8-7 14-2" stroke="#dfeaf3" stroke-width="4" stroke-linecap="round" fill="none"/></svg>', 46, 37)]); if (!j.vivo) return;
   // tudo em um conjunto só, com o meio do rosto e do corpo em pontos do desenho

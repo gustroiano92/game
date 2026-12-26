@@ -12,7 +12,7 @@ const fotoMovel = (m, cabe = 62) => { const [, , , , , , x, y, l, a] = medida(m)
 function abreCasa(ctx, id = 'casa', volta = '') {
   entraEm(id);
   const { area } = ctx;
-  let fecha = null, mundo = null, tela = '', vez = 0, painel = '', imagem = lugar.imagem, escolhido = '', editando = null, aba = 'rosto', gravando = false, game = null;
+  let fecha = null, mundo = null, tela = '', vez = 0, painel = '', imagem = lugar.imagem, escolhido = '', editando = null, grupo = '', aba = 'rosto', gravando = false, game = null;
   casa(); if (lugar.chega) lugar.chega();
   const q = s => area.querySelector(s), falaPassos = falaJunto;
   // as falas daqui não estão em lista.json: chegam quando a casa abre
@@ -128,7 +128,7 @@ function abreCasa(ctx, id = 'casa', volta = '') {
     const l = casa().gente, nomeDela = p => texto(p.nome || (p === l[0] ? 'Eu' : p.papel || (p.t === 'bicho' ? BICHOS[p.bicho] : ''))), outros = l.slice(1).filter(p => vemAqui(p) && !p.papel);
     area.innerHTML = `<div class="rola"><div class="elenco">${l.map((p, i) => `<div class="pessoa${vemAqui(p) ? ' aqui' : ''}"><button type="button" class="quem" data-p="${p.id}" aria-label="Mudar ${nomeDela(p) || 'personagem'}">${svgPessoa(p)}<b>${nomeDela(p)}</b></button>${i ? `<button type="button" class="vem" data-vem="${p.id}" aria-pressed="${vemAqui(p)}">${vemAqui(p) ? lugar.aqui : 'Chamar'}</button>` : ''}</div>`).join('')}</div>
       ${outros.length > 1 ? '<button type="button" class="botao claro" data-so="1">Ficar só eu</button>' : ''}
-      ${l.length < GENTE_MAX ? `<h2>Criar</h2><div class="criar">${[['crianca', 'Criança', svgPessoa({ ...pessoaNova(), cabelo: 'curly' })], ['adulto', 'Adulto', svgPessoa(pessoaNova('adulto'))], ['bicho', 'Bichinho', svgPessoa(pessoaNova('bicho'))]].map(([t, n, s]) => `<button type="button" data-cria="${t}">${s}<b>${n}</b></button>`).join('')}</div>` : ''}</div>`;
+      ${l.length < GENTE_MAX ? `<h2>Criar</h2><div class="criar">${[['bebe', 'Bebê'], ['crianca', 'Criança', { cabelo: 'curly' }], ['jovem', 'Jovem'], ['adulto', 'Adulto'], ['idoso', 'Avós'], ['bicho', 'Bichinho']].map(([t, n, o]) => [t, n, svgPessoa({ ...pessoaNova(t), ...o })]).map(([t, n, s]) => `<button type="button" data-cria="${t}">${s}<b>${n}</b></button>`).join('')}</div>` : ''}</div>`;
     q('.rola').scrollTop = rolou; if (primeira) fala(lugar.id + '/quem');
     area.onclick = ev => {
       const b = ev.target.closest('button'); if (!b) return; acordaSom(); SOM.toca(); const d = b.dataset;
@@ -142,22 +142,25 @@ function abreCasa(ctx, id = 'casa', volta = '') {
       if (!d.cria) return; const p = { ...pessoaNova(d.cria), em: [] }; l.push(p); Vila.salva(); abreEditor(p);
     };
   }
-  const ABAS = { rosto: 'Rosto', cabelo: 'Cabelo', roupa: 'Roupa', nome: 'Nome' };
+  const ABAS = { corpo: 'Corpo', rosto: 'Rosto', cabelo: 'Cabelo', roupa: 'Roupa', nome: 'Nome' };
   function abreEditor(p) {
-    troca('editor'); editando = p; aba = p.t === 'bicho' ? 'bicho' : 'rosto'; ctx.titulo(p.nome || 'Criar');
+    troca('editor'); editando = p; aba = p.t === 'bicho' ? 'bicho' : 'corpo'; grupo = ''; ctx.titulo(p.nome || 'Criar');
     area.onclick = toqueNoEditor; area.innerHTML = '<div class="cModelo"></div><div class="cAbas"></div><div class="rola cOpcoes"></div>'; mostraEditor();
   }
   function mostraEditor() {
     const p = editando, abas = p.t === 'bicho' ? { bicho: 'Bichinho', nome: 'Nome' } : ABAS;
-    q('.cModelo').innerHTML = `${svgPessoa(p)}<button type="button" class="botao" data-a="prontinho">Pronto</button>`;
+    q('.cModelo').innerHTML = `${aba === 'corpo' ? svgEmEscala(p) : svgPessoa(p)}<button type="button" class="botao" data-a="prontinho">Pronto</button>`;
     q('.cAbas').innerHTML = Object.entries(abas).map(([k, t]) => `<button type="button" data-aba="${k}" aria-pressed="${aba === k}">${t}</button>`).join('');
     const bolas = (campo, l) => `<div class="cBolas">${l.map(c => `<button type="button" data-campo="${campo}" data-v="${c}" aria-label="Cor" aria-pressed="${p[campo] === c}" style="background:${c}"></button>`).join('')}</div>`;
-    const busto = (campo, l, zoom = '40 14 184 190') => `<div class="cGrade">${l.map(v => `<button type="button" data-campo="${campo}" data-v="${v}" aria-pressed="${p[campo] === v}" aria-label="${v || 'Sem'}"><svg viewBox="${zoom}" fill="none" aria-hidden="true">${svgCabeca({ ...p, [campo]: v })}</svg></button>`).join('')}</div>`;
-    const corpo = (campo, l) => `<div class="cGrade">${l.map(v => `<button type="button" data-campo="${campo}" data-v="${v}" aria-pressed="${p[campo] === v}" aria-label="${v}"><svg viewBox="68 148 128 ${CORPO[p.t].pe - 140}" fill="none" aria-hidden="true"><g transform="translate(117 0)">${svgPerna({ ...p, [campo]: v })}</g><g transform="translate(147 0)">${svgPerna({ ...p, [campo]: v })}</g>${svgTronco({ ...p, [campo]: v })}</svg></button>`).join('')}</div>`;
+    const busto = (campo, l, zoom = '40 14 184 190') => `<div class="cGrade">${l.map(v => `<button type="button" data-campo="${campo}" data-v="${v}" aria-pressed="${(p[campo] || '') === v}" aria-label="${v || 'Sem'}"><svg viewBox="${zoom}" fill="none" aria-hidden="true">${svgCabeca({ ...p, [campo]: v })}</svg></button>`).join('')}</div>`;
+    const corpo = (campo, l) => `<div class="cGrade">${l.map(v => `<button type="button" data-campo="${campo}" data-v="${v}" aria-pressed="${p[campo] === v}" aria-label="${v}"><svg viewBox="68 148 128 ${corpoDe(p).pe - 140}" fill="none" aria-hidden="true"><g transform="translate(117 0)">${svgPerna({ ...p, [campo]: v })}</g><g transform="translate(147 0)">${svgPerna({ ...p, [campo]: v })}</g>${svgTronco({ ...p, [campo]: v })}</svg></button>`).join('')}</div>`;
     const id = 'gente-' + p.id, telas = {
       bicho: () => `<div class="cGrade">${Object.entries(BICHOS).map(([k, n]) => `<button type="button" data-campo="bicho" data-v="${k}" aria-pressed="${p.bicho === k}" aria-label="${n}">${figCasa(k)}</button>`).join('')}</div>`,
-      rosto: () => bolas('pele', PELES) + busto('boca', BOCAS, '70 60 124 100') + busto('oculos', OCULOS, '56 60 152 100') + (p.t === 'adulto' ? busto('barba', BARBAS, '60 60 144 130') : ''),
-      cabelo: () => bolas('corC', CORES_CABELO) + busto('cabelo', CABELOS, '0 0 264 280'),
+      corpo: () => { const quem = (campo, l) => `<div class="cGrade cInteiros${campo === 'idade' ? ' cIdades' : ''}">${l.map(([v, nome, o]) => `<button type="button" data-campo="${campo}" data-v="${v}" aria-pressed="${(campo === 'idade' ? idadeDe(p) : p[campo] || 0) === v}" aria-label="${nome}">${svgEmEscala({ ...p, ...o })}${campo === 'idade' ? `<b>${nome}</b>` : ''}</button>`).join('')}</div>`;
+        return `<h2>Idade</h2>${quem('idade', Object.entries(IDADES).map(([k, [t, nome]]) => [k, nome, { t, idade: k }]))}<h2>Altura</h2>${quem('alt', ALTURAS.map((v, i) => [v, `Altura ${i + 1}`, { alt: v }]))}<h2>Tamanho</h2>${quem('corpo', CORPOS.map((v, i) => [v, `Tamanho ${i + 1}`, { corpo: v }]))}`; },
+      rosto: () => bolas('pele', PELES_EM_ORDEM) + busto('boca', BOCAS, '70 60 124 100') + busto('oculos', OCULOS, '56 60 152 100') + (p.t === 'adulto' ? busto('barba', BARBAS, '60 60 144 130') : ''),
+      cabelo: () => { const g = grupo || grupoDoCabelo(p), l = ['Curto', 'Comprido', 'Penteado', 'Chapéu', 'Cor'];
+        return `<div class="cGrupos">${l.map(n => `<button type="button" data-grupo="${n}" aria-pressed="${g === n}">${n}</button>`).join('')}</div>` + (g === 'Cor' ? bolas('corC', CABELOS_EM_ORDEM) : g === 'Penteado' ? busto('preso', Object.keys(PRESOS), '0 0 264 280') + busto('enfeite', Object.keys(ENFEITES_CABELO), '0 0 264 280') : busto('cabelo', GRUPOS_CABELO[g], '0 0 264 280')); },
       roupa: () => bolas('corR', CORES_ROUPA) + corpo('roupa', Object.keys(ESTAMPAS)) + bolas('corB', CORES_ROUPA) + corpo('baixo', Object.keys(BAIXOS)) + bolas('corT', CORES_ROUPA),
       nome: () => `<label for="nomeGente">Nome</label><input id="nomeGente" maxlength="16" autocomplete="off" autocapitalize="words" value="${texto(p.nome)}">
         <button type="button" class="botao${gravando ? '' : ' claro'}" data-a="grava">${gravando ? 'Parar' : Voz.tem(id) ? 'Gravar de novo' : 'Gravar o nome com a voz'}</button>
@@ -172,7 +175,9 @@ function abreCasa(ctx, id = 'casa', volta = '') {
     const p = editando, d = b.dataset, id = 'gente-' + p.id, minha = vez;
     if (gravando) { if (d.a === 'grava') Voz.para(); return; }
     if (d.aba) { SOM.toca(); aba = d.aba; mostraEditor(); if (aba === 'nome') fala('casa/nome'); return; }
-    if (d.campo) { SOM.toca(); p[d.campo] = d.v; Vila.salva(); return mostraEditor(); }
+    if (d.grupo) { SOM.toca(); grupo = d.grupo; return mostraEditor(); }
+    if (d.campo === 'idade') { p.t = IDADES[d.v][0]; if (d.v === p.t) delete p.idade; else p.idade = d.v; if (p.t !== 'adulto') p.barba = ''; Vila.salva(); som.pula(); return mostraEditor(); }
+    if (d.campo) { SOM.toca(); p[d.campo] = d.campo === 'alt' || d.campo === 'corpo' ? +d.v : d.v; Vila.salva(); return mostraEditor(); }
     if (d.a === 'prontinho') { SOM.pronto(); return vemAqui(p) ? abreMundo() : abreGente(); }
     if (d.a === 'ouve') return Voz.toca(id);
     if (d.a === 'grava') {

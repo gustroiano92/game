@@ -89,7 +89,7 @@ const Itens = (() => {
     // o desenho pela metade de um não se mistura com o do outro
     const pintados = new Set(Object.keys(la).filter(k => k.startsWith('pintura|')).map(k => k.split('|')[1]));
     // todo celular começa com a mesma pessoa, 'eu': se nos dois ela foi mudada, a daqui vira mais uma, fora da casa
-    const eu = 'casa|gente|eu', mudada = v => { const p = JSON.parse(v); return p.nome || Object.keys(EU_NOVO).some(k => k !== 'id' && p[k] !== EU_NOVO[k]); };
+    const eu = 'casa|gente|eu', mudada = v => { const p = JSON.parse(v); return p.nome || p.idade || p.alt || p.corpo || p.preso || p.enfeite || Object.keys(EU_NOVO).some(k => k !== 'id' && p[k] !== EU_NOVO[k]); };
     s.transaction(() => {
       for (const k of Object.keys(meus)) {
         if (SOMA.test(k)) { if (meus[k] && (soma || !(k in la))) s.setValue(k + PARTE + aparelho, meus[k]); }
