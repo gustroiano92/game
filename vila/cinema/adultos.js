@@ -29,8 +29,9 @@ async function procuraCanal(link) {
   mostraCinemaAdultos();
 }
 $('cinemaAdultos').addEventListener('click', ev => {
-  const b = ev.target.closest('button'); if (!b || !b.dataset.cine && b.id !== 'cinemaMais') return;
+  const b = ev.target.closest('button'); if (!b || !b.dataset.cine && !['cinemaMais', 'cinemaTesta'].includes(b.id)) return;
   ev.stopPropagation(); // o painel redesenharia tudo
+  if (b.id === 'cinemaTesta') { acordaSom(); return abreNoPalco({ id: 'cinema', nome: 'Cinema', abre: abreCinema }, 'adultos'); }
   const c = Vila.e.cinema, { cine, v } = b.dataset;
   if (b.id === 'cinemaMais') Vila.hoje().cineMais = (Vila.hoje().cineMais || 0) + 1;
   else if (cine === 'porDia' || cine === 'maximo') c[cine] = +v;
@@ -45,6 +46,5 @@ $('cinemaAdultos').addEventListener('click', ev => {
   }
   Vila.salva(); mostraCinemaAdultos();
   const foco = cine && v && $('cinemaAdultos').querySelector(`[data-cine="${cine}"][data-v="${v}"]`); if (foco) foco.focus({ preventScroll: true });
-  if (b.id === 'cinemaMais') cinemaDiz = '';
 });
 $('formCinema').addEventListener('submit', ev => { ev.preventDefault(); ev.stopPropagation(); const l = $('cinemaLink').value.trim(); if (l) procuraCanal(l); });
