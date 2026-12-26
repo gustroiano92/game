@@ -20,6 +20,7 @@ const Vila = (() => {
     limite: 0,               // minutos por dia; 0 é livre
     dias: {},                // 'aaaa-mm-dd': { seg, extra, feitos: { lugar: vezes } }
     niveis: {}, pintura: {},
+    casa: { gente: [], moveis: {}, tem: {}, cor: {}, visto: { dia: '', n: 0 } }, // o que a criança criou na Casa (vila/casa/dados.js)
     novidade: { dia: '', pacote: null, feitos: {}, recusado: '', desenhos: {}, adesivos: {} }, // app Hoje
     papel: 'dia',            // papel de parede do celular; usa os mesmos céus da vila
     contatos: [],            // { nome, numero, tipo: 'tel' ou 'facetime', foto }
@@ -31,7 +32,7 @@ const Vila = (() => {
   function carrega() {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (s && typeof s === 'object') e = { ...novo(), ...s, gosto: { ...GOSTO, ...s.gosto }, adesivos: { ...novo().adesivos, ...s.adesivos }, liz: { ...novo().liz, ...s.liz }, novidade: { ...novo().novidade, ...s.novidade } };
+      if (s && typeof s === 'object') e = { ...novo(), ...s, gosto: { ...GOSTO, ...s.gosto }, adesivos: { ...novo().adesivos, ...s.adesivos }, liz: { ...novo().liz, ...s.liz }, novidade: { ...novo().novidade, ...s.novidade }, casa: { ...novo().casa, ...s.casa } };
     } catch (_) { /* sem armazenamento, vale só enquanto a página está aberta */ }
   }
   function salva() { try { localStorage.setItem(CHAVE, JSON.stringify(e)); } catch (_) {} }
@@ -77,8 +78,8 @@ const Vila = (() => {
     conta(sim) { naVila = sim; },
     // apaga o que a criança conquistou; ajustes, contatos e rotina ficam
     apaga() {
-      const { moedas, itens, ceu, ceus, dias, niveis, pintura, papel } = novo();
-      e = { ...e, moedas, itens, ceu, ceus, dias, niveis, pintura, papel }; salva();
+      const { moedas, itens, ceu, ceus, dias, niveis, pintura, papel, casa } = novo();
+      e = { ...e, moedas, itens, ceu, ceus, dias, niveis, pintura, papel, casa }; salva();
     }
   };
 })();

@@ -19,6 +19,8 @@ const listras = (x0, y, n, l, a, b) => Array.from({ length: n }, (_, i) =>
   `<path d="M${x0 + i * l} ${y}h${l}v18a${l / 2} ${l / 2} 0 0 1-${l} 0Z" fill="${i % 2 ? b : a}"/>`).join('');
 
 const CASAS = {
+  casa: `<path d="M38-132h20v40H38Z" fill="#b0553f"/><path d="M-62-82H62V0H-62Z" fill="#fff1d0"/><path d="M36-82h26V0H36Z" fill="#f0dcae"/><path d="M-78-78 0-140 78-78Z" fill="#e8705a"/><path d="M0-140 78-78H46Z" fill="#cf5a47"/><circle cy="-98" r="12" fill="#a9def0" stroke="#fff" stroke-width="5"/>
+    <path d="M-15 0v-44a15 15 0 0 1 30 0V0Z" fill="#3f8fe0"/><circle cx="8" cy="-22" r="3" fill="#ffd34d"/><g fill="#a9def0" stroke="#fff" stroke-width="5"><rect x="-51" y="-60" width="26" height="28" rx="4"/><rect x="25" y="-60" width="26" height="28" rx="4"/></g><g fill="#58b880"><circle cx="-46" cy="-6" r="10"/><circle cx="-32" cy="-5" r="8"/><circle cx="34" cy="-5" r="8"/><circle cx="48" cy="-6" r="10"/></g><g fill="#ef5da0"><circle cx="-46" cy="-9" r="3"/><circle cx="48" cy="-9" r="3"/></g>`,
   mercado: `<path d="M-70-104h140V0H-70Z" fill="#f7d880"/><path d="M40-104h30V0H40Z" fill="#e6bf5c"/>
     <rect x="-58" y="-142" width="116" height="46" rx="12" fill="#d2595c"/><svg x="-24" y="-146" width="48" height="52" viewBox="0 0 80 80" fill="none">${FIGURAS.pao}</svg>
     <rect x="-60" y="-66" width="68" height="46" rx="5" fill="#a9def0"/><path d="M-60-34h68v9a5 5 0 0 1-5 5h-58a5 5 0 0 1-5-5Z" fill="#c98242"/><g fill="#e2a04a"><ellipse cx="-46" cy="-38" rx="11" ry="7"/><ellipse cx="-26" cy="-38" rx="11" ry="7"/><ellipse cx="-6" cy="-38" rx="11" ry="7"/></g>
