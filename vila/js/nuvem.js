@@ -1,14 +1,15 @@
 // Nuvem: guarda o progresso no servidor da família, para continuar em qualquer aparelho.
 // O celular continua usando Vila.e e o Banco, no aparelho. Aqui as mudanças viram itens de um
 // MergeableStore (TinyBase), que sabe juntar o que dois aparelhos fizeram, mesmo sem internet.
-// Nada sai do aparelho antes de um adulto ligar a nuvem com o código da família.
+// É um conjunto de dados só, igual em todos os aparelhos. O código da família, digitado uma vez em
+// Adultos (para a Liz ou aqui), reconhece o aparelho; o que ele já tinha se junta ao resto, sem perguntas.
 
 // ---------- o progresso como uma lista de itens: 'gosto|cor' -> '"azul"' ----------
 const Itens = (() => {
   // somados por aparelho: cada um escreve só a sua parte, e nenhuma moeda se perde
   const SOMA = /^(moedas|dias\|[^|]+\|(seg|extra|feitos\|[^|]+))$/;
   // não se mistura por dentro: vale o mais recente inteiro (listas já são assim)
-  const BLOCO = /^(casa|comidas\|[^|]+|novidade\|desenhos\|[^|]+|dias\|[^|]+\|rot\|[^|]+)$/;
+  const BLOCO = /^(comidas\|[^|]+|casa\|(visto|(gente|onde)\|[^|]+)|novidade\|desenhos\|[^|]+|dias\|[^|]+\|rot\|[^|]+)$/;
   // `liz` tem o código da família, e o pacote do dia vem pronto de outro lugar
   const FORA = /^(liz|novidade\|(dia|pacote))$/;
   const PARTE = '|@', ARQUIVO = 'arq|';
@@ -17,6 +18,8 @@ const Itens = (() => {
     const saida = {};
     (function anda(v, k) {
       if (v === undefined || FORA.test(k)) return;
+      // cada pessoa da casa é um item, e o lugar onde ela está é outro: andar não desfaz uma roupa trocada
+      if (k === 'casa|gente') { for (const { c, x, y, pos, ...p } of v) { anda(p, `${k}|${p.id}`); anda({ c, x, y, pos }, `casa|onde|${p.id}`); } return; }
       if (k === 'comidas') { for (const c of v) anda(c, `comidas|${c.id}`); return; }
       if (k === 'novidade|feitos') { for (const p of Object.keys(v)) anda(v[p], `novidade|feitos|${e.novidade.dia}|${p}`); return; }
       if (v && typeof v === 'object' && !Array.isArray(v) && !BLOCO.test(k)) { for (const f of Object.keys(v)) anda(v[f], k ? `${k}|${f}` : f); return; }
@@ -31,6 +34,8 @@ const Itens = (() => {
     for (const k of Object.keys(itens).sort()) {
       const v = SOMA.test(k) ? Math.max(0, itens[k]) : JSON.parse(itens[k]), p = k.split('|');
       if (p[0] === 'comidas') { e.comidas.push(v); continue; }
+      if (k.startsWith('casa|onde|')) continue;
+      if (k.startsWith('casa|gente|')) { e.casa.gente[p[2] === 'eu' ? 'unshift' : 'push']({ ...v, ...JSON.parse(itens[`casa|onde|${p[2]}`] || '{"c":"quarto","x":205,"y":330}') }); continue; }
       if (k.startsWith('novidade|feitos|')) { if (p[2] === hoje) e.novidade.feitos[p[3]] = v; continue; }
       let o = e;
       for (const f of p.slice(0, -1)) o = Object.hasOwn(o, f) && o[f] && typeof o[f] === 'object' ? o[f] : (o[f] = {});
@@ -77,15 +82,46 @@ const Itens = (() => {
     });
     return mudou;
   }
+  // põe em `s`, que veio da nuvem, o que um aparelho novo já tinha. O que só existe nele entra; no que
+  // existe nos dois, vale o da nuvem; moedas e atividades se somam (menos se `soma` for falso)
+  function une(s, e, aparelho, soma) {
+    const la = le(s), padrao = desmonta(Vila.novo()), meus = desmonta(e), copias = [];
+    // o desenho pela metade de um não se mistura com o do outro
+    const pintados = new Set(Object.keys(la).filter(k => k.startsWith('pintura|')).map(k => k.split('|')[1]));
+    // todo celular começa com a mesma pessoa, 'eu': se nos dois ela foi mudada, a daqui vira mais uma, fora da casa
+    const eu = 'casa|gente|eu', mudada = v => { const p = JSON.parse(v); return p.nome || Object.keys(EU_NOVO).some(k => k !== 'id' && p[k] !== EU_NOVO[k]); };
+    s.transaction(() => {
+      for (const k of Object.keys(meus)) {
+        if (SOMA.test(k)) { if (meus[k] && (soma || !(k in la))) s.setValue(k + PARTE + aparelho, meus[k]); }
+        else if (k === eu && la[k] && la[k] !== meus[k] && mudada(meus[k])) {
+          if (!mudada(la[k])) { s.setValue(k, meus[k]); continue; }
+          const id = 'eu' + aparelho; copias.push(['gente-eu', 'gente-' + id]);
+          s.setValue('casa|gente|' + id, JSON.stringify({ ...JSON.parse(meus[k]), id, em: [] }));
+        } else if (k === 'contatos' && la[k]) {
+          const l = JSON.parse(la[k]), novos = JSON.parse(meus[k]).filter(c => !l.some(x => x.numero === c.numero && x.nome === c.nome));
+          if (novos.length) s.setValue(k, JSON.stringify([...l, ...novos]));
+        } else if (!(k in la) && meus[k] !== padrao[k] && !(k.startsWith('pintura|') && pintados.has(k.split('|')[1]))) s.setValue(k, meus[k]);
+      }
+    });
+    return copias; // falas que a pessoa copiada leva junto
+  }
+  // até a versão 48 a casa ia inteira em um item só, 'casa'
+  const abreCasa = texto => { const e = Vila.novo(); e.casa = { ...e.casa, ...JSON.parse(texto) }; return Object.fromEntries(Object.entries(desmonta(e)).filter(([k]) => k.startsWith('casa|'))); };
+  // põe os itens que `s` nunca teve; o que foi apagado ou já mudou fica como está
+  function completa(s, itens) { const tem = s.getMergeableContent()[1][0]; for (const k of Object.keys(itens)) if (!(k in tem)) s.setValue(k, itens[k]); }
+  function separaCasa(s, minha) {
+    for (const c of [le(s).casa, minha]) if (c) completa(s, abreCasa(c)); // primeiro a da nuvem, depois quem só este aparelho conhece
+    s.delValue('casa');
+  }
   const arquivos = s => Object.fromEntries(Object.entries(s.getValues()).filter(([k]) => k.startsWith(ARQUIVO)).map(([k, h]) => [k.slice(ARQUIVO.length), h]));
-  return { desmonta, monta, nova, abre, fecha, le, anota, arquivos, ARQUIVO };
+  return { desmonta, monta, nova, abre, fecha, le, anota, une, abreCasa, separaCasa, arquivos, ARQUIVO };
 })();
 
 // ---------- ligação com o servidor ----------
 const Nuvem = (() => {
-  const CHAVE = 'vila.nuvem', APLICANDO = 'vila.nuvem.aplicando', SERVIDOR = '/guarda';
+  const CHAVE = 'vila.nuvem', ANTES = 'vila.nuvem.antes', FORMATO = 2, APLICANDO = 'vila.nuvem.aplicando', SERVIDOR = '/guarda';
   const temNuvem = LIZ.ENDERECOS.includes(location.hostname);
-  const PAUSA = 3000, INTERVALO = 30000, OLHA = 60000;
+  const PAUSA = 2000, INTERVALO = 10000, OLHA = 15000;
   const LOJAS = ['fotos', 'falas'], SO_DAQUI = ['lizAcabou'];
   // passe, serie, versao: do servidor. aparelho: nome da parte dele nas somas. sombra: o que já está no store.
   // enviados: { 'fotos|id': hash } que este aparelho e a nuvem têm. mexidos e tirados: feito aqui e ainda não enviado
@@ -99,7 +135,7 @@ const Nuvem = (() => {
   }
   const comoJson = r => { try { return JSON.parse(new TextDecoder().decode(r.dados)); } catch (_) { return {}; } };
   async function pede(rota, corpo, passe = g && g.passe) {
-    const r = await busca(`${SERVIDOR}/${rota}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${passe}` }, body: JSON.stringify(corpo || {}) });
+    const r = await busca(`${SERVIDOR}/${rota}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${passe}` }, body: JSON.stringify({ formato: FORMATO, ...corpo }) });
     const d = comoJson(r);
     if (!r.ok) throw new Erro(r.status, d.erro || 'servidor');
     return d;
@@ -123,8 +159,12 @@ const Nuvem = (() => {
     try { g = JSON.parse(localStorage.getItem(CHAVE)); store = g && Itens.abre(g.doc); } catch (_) { g = store = null; }
     if (!g) return;
     suja = g.suja ? 1 : 0;
+    if (g.formato !== FORMATO) { // vem da versão 48 ou de antes; termina quando ler a nuvem, em progresso()
+      g.casaAntiga = g.sombra.casa || ''; if (g.casaAntiga) Object.assign(g.sombra, Itens.abreCasa(g.casaAntiga));
+      delete g.sombra.casa; g.formato = FORMATO;
+    }
     // o aparelho desligou no meio da troca: termina, sem tomar o que veio da nuvem por mudança daqui
-    try { if (localStorage.getItem(APLICANDO)) poeNoCelular(); } catch (_) { /* sem espaço: tenta de novo na próxima vez */ }
+    try { if (localStorage.getItem(APLICANDO) && g.casaAntiga === undefined) poeNoCelular(); } catch (_) { /* sem espaço: tenta de novo na próxima vez */ }
     // pode ter chegado algo que não deu tempo de mostrar
     falta = true; aplica();
   }
@@ -154,8 +194,8 @@ const Nuvem = (() => {
   }
   // só nas telas paradas: no meio de uma atividade, a tela guarda pedaços do estado antigo
   const parada = () => $('cola').hidden && (!$('inicio').hidden || !$('bloqueio').hidden);
-  function aplica(jaPode) {
-    if (!falta || !(jaPode || parada())) return;
+  function aplica() {
+    if (!falta || !parada() || g.casaAntiga !== undefined) return;
     junta(); try { poeNoCelular(); } catch (_) { recado = 'Este aparelho está sem espaço.'; return; }
     if (parada()) mostra($('inicio').hidden ? 'bloqueio' : 'inicio');
   }
@@ -221,18 +261,13 @@ const Nuvem = (() => {
     for (let i = 0; i < 4 && g; i++) {
       const minha = g;
       junta();
-      const r = await pede('ler', { serie: g.serie, versao: g.versao });
+      const r = await pede('ler', { serie: g.serie, versao: g.casaAntiga === undefined ? g.versao : 0 });
       if (g !== minha) return;
-      if (r.vazio) return desliga('Os dados foram apagados da nuvem. O que está neste aparelho continua aqui.');
+      if (r.vazio || (r.serie && r.serie !== g.serie)) return desliga('A nuvem foi apagada. O que está neste aparelho continua aqui.');
       if (!r.igual) {
-        if (r.serie !== g.serie) {
-          // outro aparelho escolheu recomeçar de outro ponto; espera ela sair da atividade
-          if (!parada()) return;
-          junta();
-          if (suja) { await pede('copiar', pacote(store, Vila.e)); if (g !== minha) return; if (!parada()) return; }
-          store = Itens.abre(r.corpo); suja = 0; g.serie = r.serie; g.enviados = {}; g.versao = r.versao;
-          poeNoCelular(); mostra($('inicio').hidden ? 'bloqueio' : 'inicio');
-        } else { store.merge(Itens.abre(r.corpo)); g.versao = r.versao; falta = true; aplica(); guarda(); }
+        store.merge(Itens.abre(r.corpo)); g.versao = r.versao; falta = true;
+        if (g.casaAntiga !== undefined) { Itens.separaCasa(store, g.casaAntiga); delete g.casaAntiga; suja++; }
+        aplica(); guarda();
       }
       if (!suja) { g.quando = Date.now(); guarda(); return; }
       const enviando = suja;
@@ -244,7 +279,7 @@ const Nuvem = (() => {
     }
   }
   function sincroniza() {
-    if (!g) return Promise.resolve();
+    if (!g) return reconhece();
     if (rodando) { denovo = true; return rodando; }
     clearTimeout(relogio); relogio = 0; ultimo = Date.now();
     return rodando = (async () => {
@@ -256,141 +291,106 @@ const Nuvem = (() => {
         } while (denovo && g);
       } catch (e) {
         if (e.status === 401) desliga('Este aparelho foi desligado da nuvem. O que está nele continua aqui.');
-        else recado = { cheio: 'O espaço da nuvem acabou. O progresso continua sendo guardado, mas as fotos novas não.', amanha: 'As fotos que faltam vão amanhã.' }[e.message] || 'Sem ligação com a nuvem agora. As mudanças estão neste aparelho e vão depois.';
+        else recado = { versao: 'Este celular precisa ser atualizado para continuar junto com os outros. Nada se perde.', cheio: 'O espaço da nuvem acabou. O progresso continua sendo guardado, mas as fotos novas não.', amanha: 'As fotos que faltam vão amanhã.' }[e.message] || 'Sem ligação com a nuvem agora. As mudanças estão neste aparelho e vão depois.';
       }
       rodando = null; mostraEstado();
     })();
   }
-  function marca() { if (g && !relogio) relogio = setTimeout(sincroniza, Math.max(PAUSA, ultimo + INTERVALO - Date.now())); }
+  function marca() { if (!g) reconhece(); else if (!relogio) relogio = setTimeout(sincroniza, Math.max(PAUSA, ultimo + INTERVALO - Date.now())); }
   function desliga(aviso = '') {
+    // guarda onde parou: ligando de novo, continua daí, sem somar as moedas duas vezes
+    if (g) try { guarda(); localStorage.setItem(ANTES, localStorage.getItem(CHAVE)); } catch (_) { localStorage.setItem(ANTES, '{}'); }
     g = store = null; suja = 0; falta = false; clearTimeout(relogio); relogio = 0;
     localStorage.removeItem(CHAVE); recado = aviso; mostraEstado();
   }
 
-  // ---------- ligar, com a escolha da primeira vez ----------
-  function semente() { const s = Itens.nova(), aparelho = hex(crypto.getRandomValues(new Uint8Array(6))); Itens.anota(s, Itens.desmonta(Vila.e), {}, aparelho); return { s, aparelho }; }
-  // endereço de cada foto e fala daqui; com `manda`, envia as que não estão em `la`
-  async function meusArquivos(s, passe, la) {
-    for (const loja of LOJAS) for (const id of await Banco.ids(loja)) {
-      if (SO_DAQUI.includes(id)) continue;
-      const k = chaveDe(loja, id), dados = await Banco.le(loja, id);
-      // só o que seria trocado pelo da nuvem precisa ir agora; o resto se junta depois
-      if (la[k] && la[k] !== await resumir(dados)) s.setValue(Itens.ARQUIVO + k, await envia(dados, passe));
+  // ---------- reconhecer o aparelho, uma vez só ----------
+  let entrando = null, espera = 0, recusado = '';
+  const guardado = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
+  async function entra(codigo) {
+    const { passe } = await pede('entrar', { codigo }, ''), antes = guardado(ANTES);
+    for (let i = 0; i < 4; i++) {
+      const r = await pede('ler', {}, passe), mesma = antes && antes.serie && antes.serie === r.serie;
+      const aparelho = hex(crypto.getRandomValues(new Uint8Array(6)));
+      if (r.vazio) { // o primeiro da família
+        const s = Itens.nova(); Itens.anota(s, Itens.desmonta(Vila.e), {}, aparelho);
+        try { const n = await pede('criar', pacote(s, Vila.e), passe); comeca(passe, n.serie, n.versao, s, aparelho); guarda(); } catch (e) { if (e.status === 409) continue; throw e; }
+      } else if (mesma) { g = { ...antes, passe }; store = Itens.abre(g.doc); suja = 1; guarda(); }
+      else {
+        // uma cópia do que havia aqui fica 30 dias no servidor, por segurança
+        const meu = Itens.nova(); Itens.anota(meu, Itens.desmonta(Vila.e), {}, aparelho);
+        await pede('copiar', pacote(meu, Vila.e), passe);
+        while (!podeTrocar()) await new Promise(ok => setTimeout(ok, 1000));
+        const s = Itens.abre(r.corpo); if (Itens.le(s).casa) Itens.separaCasa(s);
+        const copias = Itens.une(s, Vila.e, aparelho, !antes);
+        comeca(passe, r.serie, r.versao, s, aparelho);
+        try { poeNoCelular(); } catch (e) { g = store = null; localStorage.removeItem(CHAVE); throw e; }
+        suja = 1;
+        for (const [de, para] of copias) { const som = await Banco.le('falas', de).catch(() => null); if (som) { await Banco.poe('falas', para, som); Voz.recebe(para, som); } }
+      }
+      localStorage.removeItem(ANTES);
+      if (!Vila.e.liz.codigo) { Vila.e.liz = { codigo, acabou: '' }; Vila.salva(); }
+      if (parada()) mostra($('inicio').hidden ? 'bloqueio' : 'inicio'); else if (!$('painel').hidden) { aplicaGosto(); mostraPainel(); }
+      sincroniza();
+      return;
     }
+    throw new Erro(409, 'mudou');
   }
+  const podeTrocar = () => parada() || !$('adultos').hidden;
   const comeca = (passe, serie, versao, s, aparelho) => {
     store = s; suja = 0; falta = false;
-    g = { passe, serie, versao, aparelho, sombra: Itens.desmonta(Vila.e), enviados: {}, mexidos: {}, tirados: {}, quando: Date.now() };
+    g = { formato: FORMATO, passe, serie, versao, aparelho, sombra: Itens.desmonta(Vila.e), enviados: {}, mexidos: {}, tirados: {}, quando: Date.now() };
   };
-  // este aparelho passa a ser o que está na nuvem
-  async function usaNuvem(passe, visto) {
-    const r = await pede('ler', {}, passe);
-    if (r.vazio || r.serie !== visto.serie) throw new Erro(409, 'mudou');
-    const { s, aparelho } = semente(), da = Itens.abre(r.corpo);
-    await meusArquivos(s, passe, Itens.arquivos(da));
-    await pede('copiar', pacote(s, Vila.e), passe);
-    comeca(passe, r.serie, r.versao, da, aparelho);
-    try { poeNoCelular(); } catch (e) { desliga(); throw e; }
-  }
-  // a nuvem passa a ser o que está neste aparelho; as fotos dos dois ficam
-  async function usaDaqui(passe, visto) {
-    const { s, aparelho } = semente();
-    let la = {};
-    if (visto) {
-      const r = await pede('ler', {}, passe);
-      if (r.vazio || r.serie !== visto.serie || r.versao !== visto.versao) throw new Erro(409, 'mudou');
-      la = Itens.arquivos(Itens.abre(r.corpo));
-      for (const k of Object.keys(la)) s.setValue(Itens.ARQUIVO + k, la[k]);
-      await meusArquivos(s, passe, la);
-    }
-    const r = await pede('trocar', { ...(visto && { serie: visto.serie, versao: visto.versao }), ...pacote(s, Vila.e) }, passe);
-    comeca(passe, r.serie, r.versao, s, aparelho);
-    guarda();
-  }
-  // volta para uma cópia em todos os aparelhos; o de agora também vira cópia
-  async function volta(id) {
-    await sincroniza();
-    if (!g) return;
-    const { corpo } = await pede('copia', { id }), da = Itens.abre(corpo), s = Itens.nova(), minha = g;
-    const estado = estadoDe(da);
-    Itens.anota(s, Itens.desmonta(estado), {}, g.aparelho);
-    for (const x of [store, da]) for (const [k, h] of Object.entries(Itens.arquivos(x))) s.setValue(Itens.ARQUIVO + k, h);
-    const r = await pede('trocar', { serie: g.serie, versao: g.versao, ...pacote(s, estado) });
-    if (g !== minha) return;
-    store = s; suja = 0; g.enviados = {}; g.serie = r.serie; g.versao = r.versao;
-    poeNoCelular(); sincroniza();
+  const FALHAS = { codigo: 'Esse código não está certo.', calma: 'Muitas tentativas. Tente de novo daqui a uma hora.' };
+  // quem já tem o código da família (o da Liz) entra sozinho; quem foi desligado de propósito, não
+  function reconhece(codigo = Vila.e.liz.codigo, pedido = false) {
+    if (g || entrando || !codigo || (!pedido && (localStorage.getItem(ANTES) || codigo === recusado || Date.now() < espera || !podeTrocar()))) return entrando || Promise.resolve();
+    recado = ''; espera = Date.now() + 60000;
+    entrando = entra(codigo).then(() => { recusado = ''; }, e => {
+      if (e.message === 'codigo') recusado = codigo;
+      if (e.message === 'calma') espera = Date.now() + 36e5;
+      recado = FALHAS[e.message] || (e.status === 426 ? 'Este celular precisa ser atualizado.' : 'Sem ligação com a nuvem agora. Vai tentar de novo sozinho.');
+    }).then(() => { entrando = null; mostraEstado(); });
+    mostraEstado();
+    return entrando;
   }
 
   // ---------- Adultos ----------
-  let passeNovo = null, visto = null, digita = false, ocupado = false, copias = null;
+  let ocupado = false;
   const dataBoa = t => new Date(t).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const plural = (n, um, varios) => n ? [`${n} ${n === 1 ? um : varios}`] : [];
-  function conta(r) {
-    if (typeof r === 'string') try { r = JSON.parse(r); } catch (_) { r = {}; }
-    const l = [moedas(+r.moedas || 0), ...plural(+r.adesivos, 'adesivo', 'adesivos'), ...plural(+r.enfeites, 'enfeite', 'enfeites'), ...plural(+r.desenhos, 'desenho', 'desenhos'), ...plural(+r.comidas, 'comida criada', 'comidas criadas'), ...plural(+r.contatos, 'contato', 'contatos'), ...plural(+r.fotos, 'foto', 'fotos')].join(', ');
-    return texto(l + (/^\d{4}-\d\d-\d\d$/.test(r.dia) ? `. Último dia de uso: ${r.dia.split('-').reverse().slice(0, 2).join('/')}` : '') + '.');
-  }
-  const botao = (a, t, extra = 'claro') => `<button type="button" class="botao ${extra}" data-n="${a}"${ocupado ? ' disabled' : ''}>${t}</button>`;
-  const MOTIVOS = { dia: 'Cópia do dia', troca: 'Antes de uma troca', aparelho: 'O que havia em um aparelho' };
   function mostraEstado(aviso) {
     if ($('painel').hidden) return;
     if (aviso !== undefined) recado = aviso;
     $('nuvemAdultos').hidden = !temNuvem; if (!temNuvem) return;
-    // não apaga o código que o adulto está digitando
-    const escrito = $('codigoNuvem') ? $('codigoNuvem').value : '', rec = `<p role="status">${texto(recado)}</p>`;
-    if (visto) $('nuvem').innerHTML = `<p>Já existe um progresso guardado na nuvem. Qual deles continua? O outro fica como cópia por 30 dias, e as fotos dos dois são mantidas.</p>
-      <p><b>Na nuvem</b>, guardado em ${dataBoa(visto.quando)}<br>${conta(visto.resumo)}</p>${botao('nuvem', 'Continuar com o da nuvem')}
-      <p><b>Neste aparelho</b><br>${conta(visto.daqui)}</p>${botao('daqui', 'Continuar com o deste aparelho')}${botao('nada', 'Agora não')}${rec}`;
-    else if (!g) $('nuvem').innerHTML = `<p>Guarda na nuvem da família tudo o que está neste celular, para ele ser igual em outro aparelho: progresso, ajustes, nome, contatos, comidas, fotos da Câmera e falas gravadas. As conversas com a Liz não são guardadas.</p>
-      <form id="formNuvem">${Vila.e.liz.codigo && !digita ? '' : '<label for="codigoNuvem">Código da família</label><input id="codigoNuvem" type="password" autocomplete="off" autocapitalize="off">'}<button class="botao claro"${ocupado ? ' disabled' : ''}>Ligar a nuvem</button></form>${rec}`;
-    else $('nuvem').innerHTML = `<p>Ligada. Em outro aparelho, abra esta mesma tela e digite o código da família.</p><p>${suja || rodando ? 'Enviando as mudanças.' : `Tudo guardado em ${dataBoa(g.quando)}.`}</p>${rec}${botao('agora', 'Guardar agora')}
-      ${copias ? `<ul class="copias">${copias.map(c => `<li><span><b>${MOTIVOS[c.motivo] || ''}, ${dataBoa(c.quando)}</b><small>${conta(c.resumo)}</small></span><button type="button" data-n="volta" data-id="${+c.id}">Voltar</button></li>`).join('') || '<li>Ainda não há cópias.</li>'}</ul>` : botao('copias', 'Ver as cópias guardadas')}
-      ${botao('sai', 'Desligar neste aparelho')}<button type="button" class="apaga" data-n="apaga">Apagar tudo da nuvem</button>`;
-    if ($('codigoNuvem')) $('codigoNuvem').value = escrito;
+    // não apaga o código que o adulto está digitando, nem fecha o que ele abriu
+    const campo = $('codigoNuvem'), escrito = campo ? campo.value : '', foco = campo && document.activeElement === campo, aberto = !!$('nuvem').querySelector('details[open]');
+    const rec = `<p role="status">${texto(recado)}</p>`, desligada = !!localStorage.getItem(ANTES), sabe = Vila.e.liz.codigo && Vila.e.liz.codigo !== recusado;
+    $('nuvem').innerHTML = g ? `<p>Tudo o que ela faz fica igual, sozinho, em todos os aparelhos da família.</p><p>${suja || rodando ? 'Guardando as mudanças.' : `Tudo guardado em ${dataBoa(g.quando)}.`}</p>${rec}
+      <details${aberto ? ' open' : ''}><summary>Mais opções</summary><p>As conversas com a Liz não são guardadas. O resto, com fotos, contatos e falas gravadas, fica no servidor da família.</p><button type="button" class="botao claro" data-n="sai">Desligar neste aparelho</button><button type="button" class="apaga" data-n="apaga">Apagar tudo da nuvem</button></details>`
+      : entrando ? '<p role="status">Juntando este aparelho com os outros.</p>'
+        : `<p>${desligada ? 'A nuvem está desligada neste aparelho.' : 'Digite o código da família uma vez, e este celular fica igual aos outros: progresso, ajustes, nome, contatos, comidas, fotos da Câmera e falas gravadas.'}</p>
+      <form id="formNuvem">${sabe ? '' : '<label for="codigoNuvem">Código da família</label><input id="codigoNuvem" type="password" autocomplete="off" autocapitalize="off">'}<button class="botao claro">Ligar</button></form>${rec}`;
+    if ($('codigoNuvem')) { $('codigoNuvem').value = escrito; if (foco) $('codigoNuvem').focus({ preventScroll: true }); }
   }
-  const FALHAS = { codigo: 'Esse código não está certo.', calma: 'Muitas tentativas. Tente de novo daqui a uma hora.', mudou: 'A nuvem mudou enquanto você escolhia. Tente de novo.' };
   async function faz(oQue) {
     if (ocupado) return;
-    ocupado = true; mostraEstado('Um momento…');
-    let fim = '';
-    try { fim = await oQue() || ''; } catch (e) { fim = FALHAS[e.message] || 'Não deu certo agora. Nada mudou neste aparelho. Veja a internet e tente de novo.'; if (e.message === 'mudou') visto = null; if (e.message === 'codigo') digita = true; }
-    ocupado = false; recado = fim;
-    if (!$('painel').hidden) mostraPainel();
+    ocupado = true;
+    try { recado = await oQue(); } catch (_) { recado = 'Não deu certo agora. Veja a internet e tente de novo.'; }
+    ocupado = false; if (!$('painel').hidden) mostraPainel();
   }
-  async function ligou(codigo) {
-    visto = null; passeNovo = null; aplicaGosto();
-    if (codigo && LIZ.ENDERECOS.includes(location.hostname) && !Vila.e.liz.codigo) { Vila.e.liz = { codigo, acabou: '' }; Vila.salva(); }
-    sincroniza();
-    return 'Pronto! Este aparelho está ligado à nuvem.';
-  }
-  let codigoCerto = '';
-  const semNada = r => !r.moedas && !r.adesivos && !r.enfeites && !r.desenhos && !r.comidas && !r.contatos && !r.dia && !Vila.e.nome;
   if (temNuvem) {
     $('nuvem').addEventListener('submit', ev => {
       ev.preventDefault();
       const codigo = $('codigoNuvem') ? $('codigoNuvem').value.trim() : Vila.e.liz.codigo; if (!codigo) return;
       if (document.activeElement) document.activeElement.blur();
-      faz(async () => {
-        const { passe, atual } = await pede('entrar', { codigo }, '');
-        passeNovo = passe; codigoCerto = codigo;
-        if (!atual) { await usaDaqui(passe, null); return ligou(codigo); }
-        const daqui = resumo(Vila.e); daqui.fotos = (await Banco.ids('fotos').catch(() => [])).length;
-        if (semNada(daqui)) { await usaNuvem(passe, atual); return ligou(codigo); }
-        visto = { ...atual, daqui };
-      });
+      reconhece(codigo, true);
     });
     $('nuvem').addEventListener('click', ev => {
       const b = ev.target.closest('[data-n]'); if (!b || ocupado) return;
       const n = b.dataset.n;
-      if (['volta', 'apaga', 'sai'].includes(n) && !b.dataset.certeza) { b.dataset.certeza = 1; b.textContent = { volta: 'Voltar mesmo?', apaga: 'Toque de novo para apagar da nuvem', sai: 'Toque de novo para desligar' }[n]; return; }
-      if (n === 'nuvem') faz(async () => { await usaNuvem(passeNovo, visto); return ligou(codigoCerto); });
-      else if (n === 'daqui') faz(async () => { await usaDaqui(passeNovo, visto); return ligou(codigoCerto); });
-      else if (n === 'nada') { const p = passeNovo; visto = passeNovo = null; pede('sair', {}, p).catch(() => {}); mostraEstado(''); }
-      else if (n === 'agora') faz(async () => { await sincroniza(); return recado === 'Um momento…' ? '' : recado; });
-      else if (n === 'copias') faz(async () => { copias = (await pede('copias')).copias; });
-      else if (n === 'volta') faz(async () => { await volta(+b.dataset.id); copias = null; return 'Pronto! Voltou para a cópia, e os outros aparelhos vão acompanhar.'; });
-      else if (n === 'sai') faz(async () => { await sincroniza(); if (g) await pede('sair'); desliga(); copias = null; return 'Nuvem desligada neste aparelho. O que está nele continua aqui.'; });
-      else if (n === 'apaga') faz(async () => { while ((await pede('apagar', { certeza: 'apagar tudo' })).falta); desliga(); copias = null; return 'Tudo foi apagado da nuvem. O que está em cada aparelho continua nele.'; });
+      if (!b.dataset.certeza) { b.dataset.certeza = 1; b.textContent = { apaga: 'Toque de novo para apagar da nuvem', sai: 'Toque de novo para desligar' }[n]; return; }
+      if (n === 'sai') faz(async () => { await sincroniza(); if (g) await pede('sair'); desliga(); return 'O que está neste aparelho continua aqui.'; });
+      else if (n === 'apaga') faz(async () => { while ((await pede('apagar', { certeza: 'apagar tudo' })).falta); desliga(); return 'Tudo foi apagado da nuvem. O que está em cada aparelho continua nele.'; });
     });
     carrega();
     Vila.aoSalvar(marca);
@@ -399,7 +399,7 @@ const Nuvem = (() => {
     // saiu da frente: envia já, porque a bateria pode acabar
     document.addEventListener('visibilitychange', () => { if (document.hidden) junta(); sincroniza(); });
     addEventListener('online', sincroniza);
-    setInterval(() => { if (!g || document.hidden) return; aplica(); if (Date.now() - ultimo > OLHA && parada()) sincroniza(); }, 5000);
+    setInterval(() => { if (document.hidden) return; if (!g) return void reconhece(); aplica(); if (Date.now() - ultimo > OLHA && parada()) sincroniza(); }, 5000);
   }
   return { ligada: () => !!g, sincroniza, mostraEstado };
 })();

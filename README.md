@@ -42,12 +42,15 @@ Em `vila/` fica a tela inicial: um celular de brinquedo, com tela de bloqueio, r
 
 ### Nuvem
 
-Em Adultos, "Continuar em outro aparelho" guarda tudo em um banco de dados, para o celular ser igual em qualquer iPhone. Sem isso ligado, nada sai do aparelho.
+Há um conjunto de dados só, igual em todos os aparelhos da família, sem escolher nada nem apertar para sincronizar. O aparelho é reconhecido uma vez, quando um adulto digita o código da família (na Liz ou no alto de Adultos), e nunca mais.
 
 - `vila/js/nuvem.js` compara `Vila.e` com a última versão juntada e põe só as mudanças em um `MergeableStore` do TinyBase 10.1.0 (licença MIT), que resolve o encontro de dois aparelhos: em cada item vale a mudança mais recente. Moedas, minutos e atividades são somados por aparelho, para nada se perder.
 - Campo novo em `novo()`, no `progresso.js`, já vai junto. Se ele não puder ser misturado campo a campo, acrescente em `BLOCO`. `liz` e o pacote do dia ficam só no aparelho.
+- Cada pessoa da casa é um item, pelo `id`, e a posição dela é outro. Por isso o `id` não muda, não se repete e não leva `|`.
+- Um aparelho novo que já tinha dados se junta aos outros (`une`): o que só existia nele entra, as moedas se somam e, no que existe nos dois, vale o da nuvem. Se a pessoa `eu` foi mudada nos dois, a de lá fica e a daqui vira mais uma.
 - Sem internet tudo funciona igual; as mudanças ficam guardadas e vão depois. O que chega entra só nas telas de início e de bloqueio, nunca no meio de uma atividade.
-- Ao ligar um aparelho que já tem progresso, o adulto escolhe qual continua. O outro vira uma cópia, guardada por 30 dias. Há também uma cópia por dia, dos últimos 7.
+- O servidor guarda uma cópia por dia, dos últimos 7, e o que cada aparelho tinha antes de se juntar, por 30 dias. Servem só para socorro, pelo painel da Cloudflare.
+- `FORMATO`, em `nuvem.js` e em `servidor.js`, sobe quando o jeito de guardar muda: o celular antigo para de enviar até ser atualizado, sem perder nada. Publique o servidor primeiro.
 - Servidor em `nuvem/`: Worker `celular-guarda`, com D1 (progresso, cópias) e KV (fotos e falas), chamado pelo Worker `celular` em `/guarda/*`. O código da família é conferido no Worker da Liz; cada aparelho recebe um passe próprio, e o banco só guarda o resumo dele. As tabelas estão em `nuvem/esquema.sql`.
 - `nuvem/celular.mjs` é o Worker `celular`, que atende o endereço do celular e repassa `/liz/*` e `/guarda/*`.
 - Testes: `node --test nuvem/servidor.test.mjs`.
