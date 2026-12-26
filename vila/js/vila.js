@@ -98,13 +98,20 @@ function fechaPalco() {
   calaVoz(); const r = regresso; regresso = null;
   if (r && !dormindo()) r.abre(); else mostra(origem);
 }
+// abrir o Phaser prende a tela por um instante: espera ela parar de mexer na vila
+let esperaJogos = 0;
+function preparaJogos() {
+  clearTimeout(esperaJogos);
+  esperaJogos = setTimeout(() => { if (!$('vila').hidden) Jogos.prepara().catch(() => {}); }, 1800);
+}
+for (const t of ['pointerdown', 'pointermove', 'pointerup', 'touchmove']) $('vila').addEventListener(t, preparaJogos, { passive: true });
 const TELAS = ['bloqueio', 'inicio', 'vila', 'palco', 'loja', 'adultos'];
 function mostra(tela) {
   for (const t of TELAS) $(t).hidden = t !== tela;
   $('papel').hidden = $('camada').hidden = tela !== 'bloqueio' && tela !== 'inicio';
   Vila.conta(tela === 'vila' || tela === 'loja' || (tela === 'palco' && origem === 'vila'));
   if (tela !== 'vila') document.body.classList.remove('dormindo');
-  if (tela === 'vila') { mostraVila(); setTimeout(() => Jogos.prepara().catch(() => {}), 600); }
+  if (tela === 'vila') { mostraVila(); preparaJogos(); }
   if (tela === 'inicio' || tela === 'bloqueio') { mostraInicio(); mostraAdesivos(tela); }
 }
 

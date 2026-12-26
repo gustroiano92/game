@@ -82,6 +82,9 @@ const Rua = (() => {
   }
   function liga() {
     const m = menina();
+    // Com o aparelho ocupado, como logo que a vila abre, o navegador entrega o toque sem deixar cancelar a rolagem, e o
+    // Embla então larga o gesto. Aqui o touch-action já impede a rolagem para os lados: o gesto dela sempre vale.
+    $('rua').addEventListener('touchmove', ev => { if (!ev.cancelable) Object.defineProperty(ev, 'cancelable', { value: true }); }, { capture: true, passive: true });
     m.addEventListener('pointerdown', ev => {
       if (pega || (ev.pointerType === 'mouse' && ev.button)) return;
       try { m.setPointerCapture(ev.pointerId); } catch (_) {}
