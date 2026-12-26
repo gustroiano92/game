@@ -1,6 +1,6 @@
 // Liz: conversa por voz com uma inteligência artificial. O servidor (Worker da Liz, em /liz) guarda as chaves,
 // confere cada resposta e limita as conversas do dia. Aqui ficam a tela, o microfone e o áudio.
-// O código da família é digitado em Adultos, fica só neste aparelho e só vai para o servidor da Liz.
+// O código da família é digitado em Adultos, fica guardado no aparelho e só vai para os servidores da família: o da Liz e o da nuvem.
 const LIZ = {
   SERVIDOR: '/liz',
   ENDERECOS: ['celular.mixdavila.com.br', 'localhost'], // só nestes existe /liz; nos outros a Liz não aparece

@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
-<link rel="stylesheet" href="css/vila.css?v=39">
+<link rel="stylesheet" href="css/vila.css?v=41">
 </head>
 <body data-ceu="dia">
 <div id="papel" aria-hidden="true"></div>
@@ -56,6 +56,7 @@
   <div class="rola">
     <form id="porta"><label id="conta" for="resposta"></label><input id="resposta" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required><p id="erro" role="alert"></p><button class="botao">Entrar</button></form>
     <div id="painel" hidden>
+      <div id="nuvemAdultos"><h2>Continuar em outro aparelho</h2><div id="nuvem"></div></div>
       <h2>Tempo de vila por dia</h2>
       <p>Quando o tempo acaba, a atividade em andamento termina e a vila vai dormir até o dia seguinte. Ligar, Rotina e os outros apps continuam abertos. <span id="tempoHoje"></span></p>
       <div id="limites"></div>
@@ -77,7 +78,7 @@
       <p id="relogioErrado" class="alerta" role="alert" hidden></p>
       <ul id="rotinaHoje"></ul>
       <h2>O que comeu hoje</h2>
-      <p>A própria criança escolhe na Rotina, em "O que eu comi". Fica só neste aparelho.</p>
+      <p>A própria criança escolhe na Rotina, em "O que eu comi".</p>
       <ul id="comidaHoje"></ul><ul id="comidasDela"></ul>
       <h2>Passos da rotina</h2>
       <div id="rotinaConferir" class="alerta" hidden><p>Os horários abaixo são sugestões. Toque em cada passo para ajustar.</p><button type="button" id="horariosCertos">Estão certos</button></div>
@@ -91,7 +92,7 @@
       <button type="button" id="premio" class="botao claro">Dar 10 moedas</button>
       <h2>Som</h2><div id="chaves"></div>
       <h2>Falas</h2>
-      <p>Grave cada frase com a sua voz ou escolha arquivos de áudio com o nome que aparece embaixo da frase. Tudo fica só neste aparelho; faça isso com o celular da vila já aberto pelo ícone da Tela de Início. Frase sem áudio fica em silêncio.</p>
+      <p>Grave cada frase com a sua voz ou escolha arquivos de áudio com o nome que aparece embaixo da frase. Elas ficam neste aparelho e, com a nuvem ligada, também nos outros da família. Faça isso com o celular da vila já aberto pelo ícone da Tela de Início. Frase sem áudio fica em silêncio.</p>
       <label class="botao claro arquivo" for="arquivos">Escolher arquivos de áudio</label><input type="file" id="arquivos" accept="audio/*,.mp3,.m4a,.wav" multiple>
       <p id="erroFala" role="alert"></p><ul id="frases"></ul>
       <h2><label for="nome">Nome da criança</label></h2><input id="nome" maxlength="20" autocomplete="off">
@@ -105,32 +106,34 @@
     </div>
   </div>
 </section>
-<script src="../js/som.js?v=39"></script>
-<script src="js/progresso.js?v=39"></script>
-<script src="js/banco.js?v=39"></script>
-<script src="js/voz.js?v=39"></script>
-<script src="js/desenhos.js?v=39"></script>
-<script src="js/lugares.js?v=39"></script>
-<script src="js/apps.js?v=39"></script>
-<script src="js/figuras-prontas.js?v=39"></script>
-<script src="js/jogos.js?v=39"></script>
-<script src="js/pares.js?v=39"></script>
-<script src="js/pintar.js?v=39"></script>
-<script src="js/jardim.js?v=39"></script>
-<script src="js/rotina.js?v=39"></script>
-<script src="js/comida.js?v=39"></script>
-<script src="js/hora.js?v=39"></script>
-<script src="js/relogio.js?v=39"></script>
-<script src="js/calculadora.js?v=39"></script>
-<script src="js/musica.js?v=39"></script>
-<script src="js/ligar.js?v=39"></script>
-<script src="js/camera.js?v=39"></script>
-<script src="js/rotina-adultos.js?v=39"></script>
-<script src="js/liz.js?v=39"></script>
-<script src="js/adesivos.js?v=39"></script>
-<script src="js/ajustes.js?v=39"></script>
-<script src="js/vila.js?v=39"></script>
-<script src="js/hoje.js?v=39"></script>
-<script src="js/celular.js?v=39"></script>
+<script src="../js/som.js?v=41"></script>
+<script src="js/progresso.js?v=41"></script>
+<script src="js/banco.js?v=41"></script>
+<script src="js/voz.js?v=41"></script>
+<script src="js/desenhos.js?v=41"></script>
+<script src="js/lugares.js?v=41"></script>
+<script src="js/apps.js?v=41"></script>
+<script src="js/figuras-prontas.js?v=41"></script>
+<script src="js/jogos.js?v=41"></script>
+<script src="js/pares.js?v=41"></script>
+<script src="js/pintar.js?v=41"></script>
+<script src="js/jardim.js?v=41"></script>
+<script src="js/rotina.js?v=41"></script>
+<script src="js/comida.js?v=41"></script>
+<script src="js/hora.js?v=41"></script>
+<script src="js/relogio.js?v=41"></script>
+<script src="js/calculadora.js?v=41"></script>
+<script src="js/musica.js?v=41"></script>
+<script src="js/ligar.js?v=41"></script>
+<script src="js/camera.js?v=41"></script>
+<script src="js/rotina-adultos.js?v=41"></script>
+<script src="js/liz.js?v=41"></script>
+<script src="js/adesivos.js?v=41"></script>
+<script src="js/ajustes.js?v=41"></script>
+<script src="js/vila.js?v=41"></script>
+<script src="js/hoje.js?v=41"></script>
+<script src="js/celular.js?v=41"></script>
+<script src="js/tinybase-10.1.0.min.js?v=41"></script>
+<script src="js/nuvem.js?v=41"></script>
 </body>
 </html>
