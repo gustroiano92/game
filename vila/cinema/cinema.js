@@ -152,13 +152,14 @@ function abreCinema(ctx) {
     } else if (estado === PAUSED) { mostraPausa(false); marca(); } else if (estado === ENDED) acabou();
   }
   const agora = () => { try { return [player.getCurrentTime() || 0, player.getDuration() || 0]; } catch (_) { return [0, 0]; } };
-  function marca() { const [t] = agora(); if (t > 0 && filme in Cinema.vistos() && Cinema.vistos()[filme] >= 0) { Cinema.vistos()[filme] = Math.floor(t); Vila.salva(); } }
+  // no anúncio, getCurrentTime() conta o tempo do anúncio: por isso a posição nunca volta para trás
+  function marca() { const t = Math.max(agora()[0], Cinema.vistos()[filme] || 0); if (t > 0 && filme in Cinema.vistos() && Cinema.vistos()[filme] >= 0) { Cinema.vistos()[filme] = Math.floor(t); Vila.salva(); } }
   let conta = 0;
   function anda() {
     // um toque nos relacionados troca o vídeo dentro do player: a sessão termina ali
     const url = player && player.getVideoUrl ? player.getVideoUrl() : '', outro = url.match(/[?&]v=([\w-]{11})/);
     if (outro && outro[1] !== filme) return capas(false);
-    const [t, total] = agora(); if (!total) return;
+    const [passou, total] = agora(), t = Math.max(passou, Cinema.vistos()[filme] || 0); if (!total) return;
     // a pipoca vai acabando junto com o filme, e é assim que ela vê o fim chegar
     const sobra = Math.ceil((1 - t / total) * MILHOS);
     plateia.querySelectorAll('.milhos i').forEach((m, i) => m.classList.toggle('comido', i >= sobra));
