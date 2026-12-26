@@ -22,10 +22,10 @@ const BASE_CASA = {
 };
 // Fazem parte de uma atividade: mudam de lugar, mas não vão para a caixa.
 const FIXOS = ['comoda', 'espelho', 'caixa', 'pia', 'balcao', 'mesa', 'cama', 'banheira', 'escrivaninha', 'telefone', 'pintado1', 'pintado2', 'telao', 'pipoqueira', 'poltrona2', 'poltrona3'];
-const PAREDE = ['espelho', 'espelhopia', 'papel', 'armario', 'coifa', 'quadro', 'retrato', 'prateleira', 'cortina', 'cabide', 'lousa', 'relogioparede', 'mural', 'pintado', 'telao'];
+const PAREDE = ['espelho', 'espelhopia', 'papel', 'armario', 'coifa', 'quadro', 'retrato', 'prateleira', 'cortina', 'cabide', 'lousa', 'relogioparede', 'mural', 'pintado', 'telao', 'placa'];
 const TAPETES = ['tapeteamarelo', 'tapeteazul', 'tapeterosa', 'tapetexadrez', 'tapetelistrado', 'tapete', 'capacho'];
 // Não atrapalham o caminho e podem ficar em cima de outro móvel.
-const PEQUENOS = ['abajur', 'luz', 'urso', 'livros', 'almofada', 'despertador', 'computador', 'pato', 'toalhas', 'panela', 'torradeira', 'chaleira', 'radio', 'flores', 'jiboia', 'cacto', 'lapis', 'bola', 'mochila', 'telefone'];
+const PEQUENOS = ['abajur', 'luz', 'urso', 'livros', 'almofada', 'despertador', 'computador', 'pato', 'toalhas', 'panela', 'torradeira', 'chaleira', 'radio', 'flores', 'jiboia', 'cacto', 'lapis', 'bola', 'mochila', 'telefone', 'itens', 'registradora', 'peso'];
 // o que não vem na casa: preço em moedas da vila (0 já é dela)
 const LOJA = {
   livros: 0, almofada: 0, tapeteazul: 0, jiboia: 0, pufe: 0, retrato: 0, chaleira: 5, cacto: 5, toalhas: 5, luz: 10, despertador: 10, tapetelistrado: 10, prateleira: 10, quadro: 10, mesalado: 10, iuca: 10, espada: 10, cortina: 10,
@@ -49,7 +49,9 @@ const ATIVIDADES_CASA = {
   lanche: { nome: 'Fazer um lanche', movel: 'balcao', fig: 'sanduiche', rotina: ['lanche', 'cafe'], monta: j => fazLanche(j) },
   mesa: { nome: 'Arrumar a mesa', movel: 'mesa', fig: 'talher', rotina: ['almoco', 'jantar', 'comer'], monta: j => fazMesa(j) },
   vestir: { nome: 'Trocar de roupa', movel: 'comoda', fig: 'camiseta', rotina: ['vestir', 'pijama'], monta: j => fazVestir(j) },
-  guardar: { nome: 'Guardar os brinquedos', movel: 'caixa', fig: 'bola', rotina: ['arrumar'], monta: j => fazGuardar(j) }
+  guardar: { nome: 'Guardar os brinquedos', movel: 'caixa', fig: 'bola', rotina: ['arrumar'], monta: j => fazGuardar(j) },
+  // só aparece quando ela traz compras do mercado (mercado.js)
+  compras: { nome: 'Guardar as compras', movel: 'geladeira', fig: 'sacola', rotina: [], quando: () => !!(casa().sacola || []).length, monta: j => fazGuardarCompras(j) }
 };
 // passos da Rotina que só chamam a atenção para um móvel, na hora deles
 const LEMBRETES_CASA = { banho: ['banheira', 'banho'], dormir: ['cama', 'sono'] };
@@ -57,11 +59,11 @@ const LEMBRETES_CASA = { banho: ['banheira', 'banho'], dormir: ['cama', 'sono'] 
 // loja: dá para comprar e mudar móveis; quadro: o dia da Rotina na parede; desenhos: objetos feitos em SVG
 const MUNDO = {
   casa: {
-    nome: 'Casa', imagem: 'moveis', medidas: MEDIDAS, comodos: COMODOS_CASA, base: BASE_CASA, atividades: ATIVIDADES_CASA, lembretes: LEMBRETES_CASA, loja: true, quadro: true, abre: true,
+    nome: 'Casa', proxima: () => (casa().sacola || []).length ? ['compras', 'Vamos guardar as compras', 'mercado/guarde'] : null, imagem: 'moveis', medidas: MEDIDAS, comodos: COMODOS_CASA, base: BASE_CASA, atividades: ATIVIDADES_CASA, lembretes: LEMBRETES_CASA, loja: true, quadro: true, abre: true,
     // os desenhos que ela terminou em Pintar vão para a parede do quarto
     desenhos: () => ({ telao: [svgTelao(), 262, 142], pipoqueira: [PIPOQUEIRA, 92, 176], telefone: [figCasa('telefone'), 40, 40], ...Object.fromEntries((casa().quadros || []).filter(id => DESENHOS[id]).map((id, i) => ['pintado' + (i + 1), [svgPintado(id), 74, 74]])) }),
     chama: 'Chamar para a casa', tira: 'Tirar da casa', volta: 'Voltar para a casa',
-    falas: ['oi', 'molhe', 'pasta', 'escove', 'enxague', 'maos', 'pao', 'recheio', 'feche', 'leve', 'camiseta', 'baixo', 'tenis', 'lugar', 'guardar', 'quem', 'nome', 'moveis', 'verdade', 'comer', 'paramesa', 'fogao', 'bata', 'porta', 'calma', 'papel', 'descarga', 'seque', 'ajuda', 'esfregue', 'aguanasmaos', 'limpinhas', 'qualnumero', 'maispapel', 'papellimpo', 'sozinha'].map(f => 'casa/' + f).concat('cinema/amanha'),
+    falas: ['oi', 'molhe', 'pasta', 'escove', 'enxague', 'maos', 'pao', 'recheio', 'feche', 'leve', 'camiseta', 'baixo', 'tenis', 'lugar', 'guardar', 'quem', 'nome', 'moveis', 'verdade', 'comer', 'paramesa', 'fogao', 'bata', 'porta', 'calma', 'papel', 'descarga', 'seque', 'ajuda', 'esfregue', 'aguanasmaos', 'limpinhas', 'qualnumero', 'maispapel', 'papellimpo', 'sozinha'].map(f => 'casa/' + f).concat('cinema/amanha', 'mercado/guarde', 'mercado/gelado', 'mercado/armario'),
     // o que os moradores fazem em cada hora do dia: 'o que:em que móvel:com que figura'
     vida: {
       manha: ['banheiro', 'perto:pia:escova', 'perto:pia:bolhas', 'perto:comoda:camiseta', 'perto:espelho:coracao', 'mesa:mesa:leite', 'mesa:mesa:paozinho', 'senta:sofa', 'visita'],
@@ -78,16 +80,16 @@ const MUNDO = {
 // (de LUGARES ou de APPS, em js/) no objeto; ele abre com abreDoMundo, em js/vila.js, e na volta ela está de novo ali.
 const JOGOS_DO_MUNDO = {
   escrivaninha: ['pintar', 'calculadora'], carteira: ['pintar', 'calculadora'], computador: ['calculadora'], caixa: ['pares'], estante: ['hoje'], estantebaixa: ['hoje'], livros: ['hoje'],
-  monstera: ['jardim'], flores: ['jardim'], arvorona: ['jardim'], telefone: ['ligar', 'liz'], radio: ['musica'], retrato: ['fotos'], pintado: ['pintar'], telao: ['cinema']
+  monstera: ['jardim'], flores: ['jardim'], arvorona: ['jardim'], telefone: ['ligar', 'liz'], radio: ['musica'], retrato: ['fotos'], pintado: ['pintar'], telao: ['cinema'], padaria: ['correria']
 };
 // o que só existe dentro do mundo, sem lugar na vila nem app
-const SO_NO_MUNDO = [{ id: 'cinema', nome: 'Cinema', pronta: () => Cinema.pronto(), abre: c => abreCinema(c) }];
+const SO_NO_MUNDO = [{ id: 'correria', nome: 'Padaria', url: '../?vila' }, { id: 'cinema', nome: 'Cinema', pronta: () => Cinema.pronto(), abre: c => abreCinema(c) }];
 // 'aberto', 'amanha' (os filmes de hoje acabaram) ou 'fechado' (nada liberado pelo adulto)
 // CINEMA_NA_CASA: com false, a criança vê a sala com o telão apagado, e o adulto ainda pode experimentar os filmes em Adultos
 const CINEMA_NA_CASA = false;
 const estadoDoCinema = () => !CINEMA_NA_CASA || !Cinema.pronto() ? 'fechado' : Cinema.resta() || Cinema.comecado() ? 'aberto' : 'amanha';
 const doMundo = id => LUGARES.find(l => l.id === id) || APPS.find(a => a.id === id) || SO_NO_MUNDO.find(a => a.id === id);
-const FIG_JOGO = { pares: 'peca', pintar: 'paleta', jardim: 'planta', mercado: 'panela', cinema: 'claquete' };
+const FIG_JOGO = { pares: 'peca', pintar: 'paleta', jardim: 'planta', mercado: 'carrinho', correria: 'pao', cinema: 'claquete' };
 // só aparece o que o adulto não escondeu
 function jogoDoMundo(id) {
   const l = LUGARES.find(l => l.id === id), a = doMundo(id);

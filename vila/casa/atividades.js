@@ -36,8 +36,11 @@ function kit(j, total) {
   });
   const k = {
     get u() { return u; },
+    // de fração, ou [fração, distância], para ponto da tela
+    px: x => Array.isArray(x) ? x[0] * j.l + x[1] * u : x * j.l,
     // `deLado`: um recado no meio do passo, que chama um adulto e não muda o passo
-    diz(t, id, deLado) { ordem.setText(t); escrita(); if (!id) return; const f = id.includes('/') ? id : lugar.id + '/' + id; if (deLado) ajudou = true; else if (f !== passoAgora) { passoAgora = f; mostrou = false; } fala(f); },
+    // `solto`: um recado que não muda o passo nem conta como ajuda
+    diz(t, id, deLado, solto) { ordem.setText(t); escrita(); if (!id) return; if (solto) return void fala(id); const f = id.includes('/') ? id : lugar.id + '/' + id; if (deLado) ajudou = true; else if (f !== passoAgora) { passoAgora = f; mostrou = false; } fala(f); },
     // o passo terminou: guarda se foi sem a mão mostrar
     aprendeu() {
       if (!passoAgora) return; const c = casa(), sabe = c.sabe || (c.sabe = {}), n = sabe[passoAgora] || 0, novo = mostrou ? Math.max(0, n - 1) : Math.min(4, n + 1);
@@ -51,10 +54,10 @@ function kit(j, total) {
     movel(m, x, y, e = 1) { return k.lugar(poeMovel(j, m), x, y, e, .5); },
     leva(o, x, y, e = 1, ms = 420) {
       const p = k.posto(o); Object.assign(p, { x, y, e });
-      return new Promise(ok => j.move({ targets: o, x: x * j.l, y: y * j.a, scale: e * u * p.z, duration: ms, ease: 'Sine.easeInOut', onComplete: ok }));
+      return new Promise(ok => j.move({ targets: o, x: k.px(x), y: y * j.a, scale: e * u * p.z, duration: ms, ease: 'Sine.easeInOut', onComplete: ok }));
     },
     // arrastar ou tocar: os dois levam ao alvo. `alvo` é { x, y } em fração da tela
-    solta(o, alvo, chegou, raio = 95) {
+    solta(o, alvo, chegou, raio = 95, errou = null) {
       let ini = null, acabou = false;
       o.setInteractive({ draggable: true });
       const fim = () => { acabou = true; o.disableInteractive(); k.semDica(); k.aprendeu(); SOM.toca(); chegou(); };
@@ -62,21 +65,21 @@ function kit(j, total) {
       o.on('drag', (p, x, y) => { if (!ini) return; ini.longe = Math.max(ini.longe, Math.hypot(x - ini.x, y - ini.y)); o.setPosition(x, y); });
       o.on('dragend', async () => {
         if (!ini || acabou) return; const i = ini; ini = null;
-        const perto = Math.hypot(o.x - alvo.x * j.l, o.y - alvo.y * j.a) < raio * u;
+        const perto = Math.hypot(o.x - k.px(alvo.x), o.y - alvo.y * j.a) < raio * u;
         if (i.longe < 12 || perto) { acabou = true; o.disableInteractive(); await k.leva(o, alvo.x, alvo.y, alvo.e || k.posto(o).e, perto ? 160 : 480); if (j.vivo) fim(); }
-        else { const c = k.posto(o); j.move({ targets: o, x: c.x * j.l, y: c.y * j.a, duration: 320, ease: 'Sine.easeOut', onComplete: () => o.setDepth(20) }); k.dica(o, alvo); }
+        else { const c = k.posto(o); j.move({ targets: o, x: k.px(c.x), y: c.y * j.a, duration: 320, ease: 'Sine.easeOut', onComplete: () => o.setDepth(20) }); if (errou) errou(o.x / j.l, o.y / j.a); k.dica(o, alvo); }
       });
     },
     // ela tenta primeiro. Depois de um tempinho parada, a peça se mexe; só mais tarde uma mão mostra o caminho.
     // com `alvo.toca`, a mão mostra onde tocar em vez de para onde levar
     dica(o, alvo) {
-      k.semDica(); const espera = 4000 + 2000 * ((casa().sabe || {})[passoAgora] || 0), px = x => Array.isArray(x) ? x[0] * j.l + x[1] * u : x * j.l;
+      k.semDica(); const espera = 4000 + 2000 * ((casa().sabe || {})[passoAgora] || 0);
       dica.tempo = j.espera(espera, () => {
         if (!o.active) return; const s = o.scale;
         dica.pulso = { o, s, t: j.move({ targets: o, scale: s * 1.080, duration: 380, yoyo: true, repeat: 3, repeatDelay: 120, ease: 'Sine.easeInOut' }) };
         const meu = dica.tempo = j.espera(5000, async () => {
           const t = await j.imagem(figCasa('dedo'), 54); if (!j.vivo || dica.tempo !== meu || !o.active) return;
-          mostrou = ajudou = true; const ate = { x: px(alvo.x) + 14, y: alvo.y * j.a + 24 }, de = alvo.toca ? { x: ate.x + 16, y: ate.y + 26 } : { x: o.x + 14, y: o.y + 24 }, i = dica.i = j.poe(t).setDepth(90).setAlpha(0);
+          mostrou = ajudou = true; const ate = { x: k.px(alvo.x) + 14, y: alvo.y * j.a + 24 }, de = alvo.toca ? { x: ate.x + 16, y: ate.y + 26 } : { x: o.x + 14, y: o.y + 24 }, i = dica.i = j.poe(t).setDepth(90).setAlpha(0);
           dica.t = j.move({ targets: i, x: { from: de.x, to: ate.x }, y: { from: de.y, to: ate.y }, alpha: { from: 1, to: .7 }, duration: alvo.toca ? 700 : 1500, hold: 300, repeat: alvo.toca ? 4 : 2, repeatDelay: alvo.toca ? 300 : 900, ease: 'Sine.easeInOut', onComplete: () => k.dica(o, alvo) });
         });
       });
