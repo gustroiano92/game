@@ -2,8 +2,8 @@
 // Tudo que está no chão tem profundidade igual ao `y`, para quem está atrás ficar atrás.
 const CEL = 14, PE_MIN = CHAO + 14, PE_MAX = FUNDO - 14;
 // onde cada pessoa fica no móvel, a partir do meio dele
-const LUGARES_DE = { sofa: [-34, 34], sofalaranja: [-52, 0, 52], banco: [-28, 28], mesa: [-40, 40], piquenique: [-24, 24] };
-const SENTA = { sofa: 44, sofalaranja: 40, poltrona: 42, poltronaclara: 40, pufe: 30, balanco: 42, cadeira: 42, cadeiracozinha: 40, banco: 44, cadeiraprof: 42, piquenique: 30 };
+const LUGARES_DE = { sofa: [-34, 34], sofalaranja: [-52, 0, 52], banco: [-28, 28], mesa: [-40, 40], piquenique: [-24, 24], piscina: [-130, -45, 40, 120] };
+const SENTA = { sofa: 44, sofalaranja: 40, poltrona: 42, poltronaclara: 40, pufe: 30, balanco: 42, cadeira: 42, cadeiracozinha: 40, banco: 44, cadeiraprof: 42, piquenique: 30, espreguicadeira: 40 };
 const som = {
   agua() { for (let i = 0; i < 6; i++) nota(500 + (i * 37 % 5) * 90, i * .09, .12, 'sine', .05); },
   luz() { nota(880, 0, .06, 'sine', .08); }, pula() { nota(330, 0, .1, 'sine', .1); nota(495, .08, .12, 'sine', .1); },
@@ -54,7 +54,7 @@ async function montaMundo(j, aoIr) {
   function poeNoMundo(m) {
     const onde = ondeFica(m); if (!onde) return null;
     const [c, x, y] = onde, f = figuras[m]; if (!f && !medida(m)) return null;
-    const [, , , , w, d] = f ? [0, 0, 0, 0, desenhos[m][1], 12] : medida(m), sala = comodo(c); if (!sala) return null;
+    const [, , , , w, d] = f ? [0, 0, 0, 0, desenhos[m][1], desenhos[m][3] || 12] : medida(m), sala = comodo(c); if (!sala) return null;
     const o = { m, tipo: modelo(m), i: f ? j.poe(f).setOrigin(.5, 1) : poeMovel(j, m), x: sala.x + x, y: y || CHAO + d + 1, w, d };
     o.i.setPosition(o.x, o.y); objetos.set(m, o); return o;
   }
@@ -97,7 +97,7 @@ async function montaMundo(j, aoIr) {
   // ---------- quem mora aqui ----------
   const gente = [];
   for (const p of genteDaqui()) {
-    const g = await poePessoa(j, p); if (!j.vivo) return;
+    const g = await poePessoa(j, lugar.traje ? lugar.traje(p) : p); if (!j.vivo) return; g.p = p;
     const [c, x, y] = ondeEsta(p), sala = comodo(c) || COMODOS[0];
     const ideal = { x: sala.x + (x || 90 + gente.length * 67 % 260), y: y || 330 + gente.length % 3 * 45 }, rota = caminho(ideal, ideal), fim = rota[rota.length - 1] || ideal;
     Object.assign(g, { x: fim.x, y: fim.y, rota: [], vel: p.t === 'bicho' ? 80 : 125, espera: .5 + Math.random() * 3, depois: null, sombra: cena.add.ellipse(0, 0, g.largo * .8, 11, 0x000000, .13) });
@@ -157,6 +157,20 @@ async function montaMundo(j, aoIr) {
     const t = { a: 0 }, vaivem = j.move({ targets: t, a: { from: -1, to: 1 }, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => { g.x = o.x + t.a * 26; g.y = o.y - 30 - t.a * t.a * 12; } });
     g.aoSair = [() => vaivem.stop()]; return true;
   }
+  function nada(o, g = eu) { // na piscina: da cintura para cima, balançando na água
+    const dx = pegaLugar(g, o); if (dx === null) return false;
+    g.volta = { x: g.x, y: g.y }; g.pose = 'nada'; g.x = o.x + dx; const raso = o.y - 74 + Math.abs(dx) % 3 * 14; g.y = raso + 40; g.fundo = o.i.depth + .5 + raso / 1000; let desfaz = null;
+    const t = { a: 0 }, boia = j.move({ targets: t, a: { from: -1, to: 1 }, duration: 1700 + Math.random() * 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => { g.x = o.x + dx + t.a * 16; g.y = raso + (g.cintura || 40) + t.a * t.a * 4; } });
+    naAgua(j, g).then(f => { if (g.pose === 'nada') desfaz = f; else f(); }); g.aoSair = [() => { boia.stop(); if (desfaz) desfaz(); }]; return true;
+  }
+  function desce(o, g = eu) { // sobe a escada e desce pela curva do toboágua, um de cada vez
+    if (g !== eu && (o.donos || [])[0]) return false; if (pegaLugar(g, o) === null) return false;
+    const p = (x, y) => { [g.x, g.y] = noTobo(o, x, y); }, t = { a: 0 }; g.volta = { x: noTobo(o, 200, 0)[0], y: Math.min(PE_MAX, o.y + 14) }; g.pose = 'escada'; g.fundo = o.i.depth + .5;
+    let anda = j.move({ targets: t, a: 8, duration: 2000, onUpdate: () => { const [x, y] = degrau(Math.ceil(t.a), 8); p(x, y); }, onComplete: () => {
+      t.a = 0; g.pose = 'sentada'; encolhe(g); g.alegre = agora + 9; if (g === eu) som.pula();
+      anda = j.move({ targets: t, a: 1, delay: 500, duration: 2000, ease: 'Sine.easeIn', onUpdate: () => { const [x, y] = naDescida(t.a); p(x, y + 14); }, onComplete: () => { if (Math.abs(g.x - eu.x) < 480) sobe('gota', g.x, g.y - 20, 4, 20); if (g === eu) { som.agua(); SOM.pronto(); } g.alegre = agora + 1.500; levanta(g); g.espera = 2; } });
+    } }); g.aoSair = [() => { anda.stop(); g.alegre = 0; }]; return true;
+  }
   function soCabeca(g, x, y, fundo, pose) { // deitada ou na banheira: só o rosto aparece; y é o meio dele
     g.volta = { x: g.x, y: g.y }; g.pose = pose; g.c.list.forEach(p => p.setVisible(p === g.cabeca)); g.cabeca.setAngle(0);
     g.x = x; g.y = y - g.cabeca.y + 48 * g.k; g.fundo = fundo;
@@ -213,6 +227,7 @@ async function montaMundo(j, aoIr) {
     som.pula();
   }
   function naFrente(o) {
+    const dali = lugar.naFrente && lugar.naFrente(o); if (dali) return dali;
     if (PEQUENOS.includes(o.tipo)) return { x: o.x, y: Math.max(o.y + 12, o.i.depth + 12) };
     // o que abre ela usa do lado, para ver dentro
     if (o.tipo === 'geladeira') return { x: o.x + 112, y: o.y + 24 }; // com a mesa também à vista
@@ -252,7 +267,7 @@ async function montaMundo(j, aoIr) {
 
   // ---------- vida própria, coisas que abrem e brincadeiras (vida.js) ----------
   const vida = await poeVida({
-    j, aoIr, objetos, gente, eu, vai, levanta, encolhe, senta, sentaMesa, balanca, dorme, toma, sobe, aperta, topo, naFrente, apresenta, comodoDe, agora: () => agora,
+    j, aoIr, objetos, gente, eu, vai, levanta, encolhe, senta, sentaMesa, balanca, dorme, toma, nada, desce, sobe, aperta, topo, naFrente, apresenta, comodoDe, agora: () => agora,
     foca, vista: () => [cam.scrollX, cam.scrollX + larguraVista, cam.scrollY]
   });
   if (!j.vivo) return;

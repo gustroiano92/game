@@ -1,6 +1,6 @@
 // A vida do lugar: quem mora ali segue a hora do dia, os móveis abrem, a luz apaga, dá para comer e brincar junto.
 // Quem monta é mundo.js; o que cada lugar tem está em dados.js e escola.js (`vida`, `abre` e `jogos`).
-const DE_COMER = ['leite', 'queijo', 'maca', 'banana', 'uva', 'morango', 'suco', 'biscoito', 'paozinho', 'bolinho', 'sopa', 'melancia', 'cenoura', 'pipoca'];
+const DE_COMER = ['leite', 'queijo', 'maca', 'banana', 'uva', 'morango', 'suco', 'biscoito', 'paozinho', 'bolinho', 'sopa', 'melancia', 'cenoura', 'pipoca', 'sorvete', 'raspadinha', 'cocoverde'];
 const GOSTA_DE = { gato: 'peixe', pinguim: 'peixe', cachorro: 'osso', poodle: 'osso', coelho: 'cenoura', cavalo: 'cenoura', tartaruga: 'melancia', ourico: 'maca', pato: 'paozinho', papagaio: 'uva' };
 // o que a casa faz em cada passo da Rotina; sem passo na hora, vale o relógio
 const FASE_DO_PASSO = {
@@ -29,7 +29,7 @@ const NA_GELADEIRA = [['leite', 42, 121], ['suco', 70, 121], ['queijo', 97, 121]
 const svgInterruptor = aceso => `<svg viewBox="0 0 24 34"><rect y="2" width="24" height="32" rx="6" fill="#000" opacity=".12"/><rect width="24" height="32" rx="6" fill="#fffaf0"/><rect x="7" y="6" width="10" height="20" rx="4" fill="${aceso ? '#ffd34d' : '#8d94bb'}"/><rect x="8.500" y="${aceso ? 7.500 : 16.500}" width="7" height="8" rx="3" fill="#fff"/></svg>`;
 
 async function poeVida(m) {
-  const { j, aoIr, objetos, gente, eu, vai, levanta, encolhe, senta, sentaMesa, balanca, dorme, toma, sobe, aperta, topo, naFrente, apresenta, comodoDe, vista, foca, agora } = m, { cena } = j;
+  const { j, aoIr, objetos, gente, eu, vai, levanta, encolhe, senta, sentaMesa, balanca, dorme, toma, nada, desce, sobe, aperta, topo, naFrente, apresenta, comodoDe, vista, foca, agora } = m, { cena } = j;
   const figura = (k, l) => j.imagem(figCasa(k), l), sorteia = l => l[Math.random() * l.length | 0], perto = x => Math.abs(x - eu.x) < 480;
   const avisa = (texto, id) => { aoIr('avisa', texto); if (id) fala(id); };
   const topoDe = o => o.i.getTopLeft();
@@ -165,6 +165,15 @@ async function poeVida(m) {
       });
     });
   }
+  // piscina só com um adulto: o mais perto vem junto e entra na água; o salva-vidas fica na borda, olhando
+  let disseAdulto = -99;
+  function comAdulto(o, depois) {
+    const l = gente.filter(g => g.p.t === 'adulto').sort((a, b) => (a.p.id === 'salvavidas') - (b.p.id === 'salvavidas') || Math.abs(a.x - o.x) - Math.abs(b.x - o.x)), a = l[0], piscina = o.tipo === 'piscina', x = o.x + (piscina ? (eu.x > o.x ? -60 : 60) : 125);
+    avisa('Na água, sempre com um adulto', agora() - disseAdulto > 60 ? 'parque/adulto' : ''); disseAdulto = agora(); if (!a) return aperta(o);
+    if (a.movel === o || (!a.pose && !a.anda && Math.hypot(a.x - x, a.y - o.y) < 60)) { if (!a.pose) prende(a, 14); return depois(); } if (o.chamando) return; o.chamando = true; larga(a); prende(a, 40); eu.vira = Math.sign(a.x - eu.x) || 1;
+    vai(a, { x, y: o.y + 16 }, () => { o.chamando = false; if (!a.preso) return; if (!piscina || a.p.id === 'salvavidas') a.presoAte = agora() + 14; else { solta(a); nada(o, a); a.espera = 25; } if (!eu.anda && !eu.pose && Math.abs(eu.x - o.x) < o.w / 2 + 70) depois(); });
+    a.corre = 2.200;
+  }
   // o que deve acontecer antes de ela andar até o objeto
   function antes(o) { if (!['fogao', 'panela', 'coifa'].includes(o.tipo)) return false; fogao(); return true; }
 
@@ -278,7 +287,7 @@ async function poeVida(m) {
     if (que === 'atras') { vai(g, { x: o.x - 20 + (Math.random() - .5) * 40, y: o.y - o.d - 16 }, () => { demora(6); if (fig) emCasa(g, fig); }); return true; }
     if (que === 'chao') { vai(g, { x: o.x + (Math.random() - .5) * o.w * .8, y: Math.min(PE_MAX - 8, o.y - Math.random() * 40) }, () => { noChao(g); demora(9); if (fig) naMao(g, fig, 24); }); return true; }
     vai(g, naFrente(o), () => {
-      const f = { senta, cochila: senta, mesa: sentaMesa, balanca, dorme, banho: toma }[que];
+      const f = { senta, cochila: senta, mesa: sentaMesa, balanca, dorme, banho: toma, nada, desce }[que];
       if (!f(o, g)) { g.espera = 1; return; }
       demora(que === 'banho' ? 12 : 9); g.aoSair ||= [];
       if (que === 'cochila') cochila(g); if (que === 'dorme') { g.dorme = true; g.aoSair.push(() => { g.dorme = false; }); }
@@ -331,7 +340,7 @@ async function poeVida(m) {
   // ---------- os objetos ----------
   function reage(o) {
     const t = o.tipo; if (o.i.visible === false && !o.partes) return true;
-    if (lugar.reage && lugar.reage(o, { aperta, sobe, avisa, topo, ultimo, eu, agora, oferece, naMao, j })) return true;
+    if (lugar.reage && lugar.reage(o, { aperta, sobe, avisa, topo, ultimo, eu, agora, oferece, naMao, come, abreRoda, comAdulto, aoIr, nada, desce, levanta, j })) return true;
     if (t === 'porta') { nota(660, 0, .25, 'sine', .09); nota(523, .28, .35, 'sine', .09); aperta(o); j.espera(700, () => aoIr('gente')); return true; } // quem vem e quem vai
     if (t === 'telao') { sessao(); return true; }
     if (t === 'pipoqueira') { pipoqueira(o); return true; }

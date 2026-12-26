@@ -43,15 +43,15 @@ function svgCabeca(p, olhos = 'default') {
 }
 const svgPerna = p => {
   const { perna: [y1, y2] } = CORPO[p.t], ate = p.baixo === 'calca' ? y2 - 8 : p.baixo === 'short' ? y1 + (y2 - y1) * .42 : 0;
-  return `<path d="M0 ${y1}V${y2}" stroke="${p.pele}" stroke-width="19" stroke-linecap="round"/><path d="M0 ${y2 - 12}V${y2}" stroke="#fff" stroke-width="19"/>${ate ? `<path d="M0 ${y1}V${ate}" stroke="${p.corB}" stroke-width="25"/><path d="M-12.500 ${y1}V${ate}" stroke="${escuro(p.corB)}" stroke-width="2" opacity=".5"/>` : ''}
-    <path d="M-13 ${y2 + 6}v-6q0-9 13-9t15 10v5Z" fill="${p.corT}"/><path d="M-13 ${y2 + 5}h28" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+  return `<path d="M0 ${y1}V${y2}" stroke="${p.pele}" stroke-width="19" stroke-linecap="round"/>${p.descalco ? '' : `<path d="M0 ${y2 - 12}V${y2}" stroke="#fff" stroke-width="19"/>`}${ate ? `<path d="M0 ${y1}V${ate}" stroke="${p.corB}" stroke-width="25"/><path d="M-12.500 ${y1}V${ate}" stroke="${escuro(p.corB)}" stroke-width="2" opacity=".5"/>` : ''}
+    <path d="M-13 ${y2 + 6}v-6q0-9 13-9t15 10v5Z" fill="${p.descalco ? p.pele : p.corT}"/>${p.descalco ? '' : `<path d="M-13 ${y2 + 5}h28" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`}`;
 };
 const svgBraco = p => { const b = CORPO[p.t].braco; return `<path d="M0 0V${b}" stroke="${p.pele}" stroke-width="15" stroke-linecap="round"/><circle cy="${b + 2}" r="9" fill="${p.pele}"/><path d="M0 0V${b * .38}" stroke="${escuro(p.corR)}" stroke-width="21" stroke-linecap="round"/>`; };
 const svgTronco = p => {
   const { ombro: o, tronco: [y1, y2] } = CORPO[p.t], id = 'c' + (p.t === 'adulto' ? 'a' : 'c'), forma = `M${132 - o + 12} ${y1}H${132 + o - 12}Q${132 + o + 2} ${y1} ${132 + o} ${y1 + 16}L${132 + o - 3} ${y2}H${132 - o + 3}L${132 - o} ${y1 + 16}Q${132 - o - 2} ${y1} ${132 - o + 12} ${y1}Z`;
   const saia = p.baixo === 'saia' ? `<path d="M${132 - o + 4} ${y2 - 10}H${132 + o - 4}L${132 + o + 12} ${y2 + 24}Q132 ${y2 + 34} ${132 - o - 12} ${y2 + 24}Z" fill="${p.corB}"/>` : `<path d="M${132 - o + 4} ${y2 - 8}H${132 + o - 4}V${y2 + 8}H${132 - o + 4}Z" fill="${p.corB}"/>`;
   return `<clipPath id="${id}"><path d="${forma}"/></clipPath>${saia}<path d="M122 150h20v26a10 9 0 0 1-20 0Z" fill="${p.pele}"/><path d="${forma}" fill="${p.corR}"/>
-    <g clip-path="url(#${id})"><g transform="translate(132 ${(y1 + y2) / 2 + 5})">${(p.roupa === 'listras' || p.roupa === 'bolinhas' ? ESTAMPAS[p.roupa] : `<g transform="scale(.9)">${ESTAMPAS[p.roupa] || ''}</g>`)}</g></g><path d="M118 ${y1}q14 18 28 0v-8h-28Z" fill="${p.pele}"/><path d="M122 164q10 8 20 0v5q-10 8-20 0Z" fill="#000" opacity=".1"/>`;
+    <g clip-path="url(#${id})"><g transform="translate(132 ${(y1 + y2) / 2 + 5})">${(p.roupa === 'listras' || p.roupa === 'bolinhas' ? ESTAMPAS[p.roupa] : `<g transform="scale(.9)">${ESTAMPAS[p.roupa] || ''}</g>`)}</g></g>${p.colete ? `<svg x="${132 - o - 1}" y="${y1 - 1}" width="${o * 2 + 2}" height="${y2 - y1 + 6}" viewBox="3 1 26 30" preserveAspectRatio="none">${FIG_CASA.colete}</svg>` : ''}<path d="M118 ${y1}q14 18 28 0v-8h-28Z" fill="${p.pele}"/><path d="M122 164q10 8 20 0v5q-10 8-20 0Z" fill="#000" opacity=".1"/>`;
 };
 // a pessoa inteira, para os menus
 function svgPessoa(p, extra = '') {
