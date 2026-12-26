@@ -54,13 +54,38 @@ async function lerPasse(env, passe) {
   return passou >= 0 && passou <= duracao(env) + FOLGA_FIM ? passou : null;
 }
 
-const codigoCerto = (env, corpo) => iguais(String(corpo.codigo || ""), env.CODIGO_FAMILIA);
+const ERROS_POR_HORA = 20;
+
+// Conta os códigos errados de qualquer lugar. É um só no mundo todo, então a conta é exata e não gasta KV.
+export class Trava {
+  constructor(estado) { this.guarda = estado.storage; }
+  async fetch(pedido) {
+    const hora = Math.floor(Date.now() / 3600e3);
+    const salvo = await this.guarda.get("erros");
+    const erros = salvo?.hora === hora ? salvo.erros : 0;
+    if (erros >= ERROS_POR_HORA) return new Response("travado", { status: 429 });
+    if (new URL(pedido.url).pathname === "/errado") await this.guarda.put("erros", { hora, erros: erros + 1 });
+    return new Response("livre");
+  }
+}
+
+// Devolve a recusa, ou null com o código certo. Com a trava fechada, até o código certo espera:
+// senão a resposta ainda diria a quem está chutando que acertou.
+async function recusar(env, corpo) {
+  const certo = await iguais(String(corpo.codigo || ""), env.CODIGO_FAMILIA);
+  const trava = env.TRAVA.get(env.TRAVA.idFromName("codigo"));
+  const r = await trava.fetch("https://trava/" + (certo ? "certo" : "errado"), { method: "POST" });
+  if (r.status === 429) return json({ erro: "calma" }, 429);
+  if (!r.ok) throw new Error("trava " + r.status);
+  return certo ? null : json({ erro: "codigo" }, 401);
+}
 
 // Confere o código sem gastar uma conversa do dia.
-const conferir = async (env, corpo) => (await codigoCerto(env, corpo)) ? json({ ok: true }) : json({ erro: "codigo" }, 401);
+const conferir = async (env, corpo) => (await recusar(env, corpo)) || json({ ok: true });
 
 async function iniciar(env, corpo) {
-  if (!(await codigoCerto(env, corpo))) return json({ erro: "codigo" }, 401);
+  const recusa = await recusar(env, corpo);
+  if (recusa) return recusa;
 
   const passeAzure = await fetch(`https://${env.AZURE_REGION}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, {
     method: "POST", headers: { "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY },
@@ -191,7 +216,8 @@ async function avisar(env) {
 }
 
 async function avisos(env, corpo) {
-  if (!(await codigoCerto(env, corpo))) return json({ erro: "codigo" }, 401);
+  const recusa = await recusar(env, corpo);
+  if (recusa) return recusa;
   const { keys } = await env.CONTADOR.list({ prefix: "aviso:" });
   return json({ ligado: env.REGISTRAR_AVISOS === "sim", avisos: keys.map((k) => k.name.slice(6)).reverse() });
 }
