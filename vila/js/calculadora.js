@@ -42,7 +42,7 @@ function abreCalculadora({ area }) {
   const uma = (classe = '') => `<i class="f ${classe}"><svg viewBox="0 0 32 32" aria-hidden="true">${FIGURAS_PRONTAS[fig][1]}</svg></i>`;
   const varias = (n, classe) => uma(classe).repeat(n);
   const colunas = n => n > 10 ? 10 : Math.min(5, Math.max(1, n));
-  const caixa = (n, dentro, classe = '', c = colunas(n)) => `<div class="caixa ${classe}" style="--c:${c}">${dentro}</div>`;
+  const caixa = (n, dentro, classe = '') => `<div class="caixa ${classe}" style="--c:${colunas(n)}">${dentro}</div>`;
   const barras = (n, classe = '') => `<div class="caixa dezenas ${classe}">${`<span class="barra">${'<i></i>'.repeat(10)}</span>`.repeat(Math.floor(n / 10))}${n % 10 ? `<span class="soltos">${'<i></i>'.repeat(n % 10)}</span>` : ''}</div>`;
   const inteiro = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
   // b é null enquanto o segundo número não foi escrito
@@ -54,8 +54,7 @@ function abreCalculadora({ area }) {
       if (a + (b || 0) > 99) return '';
       if (a + (b || 0) > 20) return pronta ? barras(a + b) : barras(a, 'a') + op + (b === null ? vazia : barras(b, 'b'));
       if (pronta) return caixa(a + b, varias(a, 'a') + varias(b, 'b'));
-      // lado a lado, no máximo cinco por fila, para as figuras ficarem grandes o bastante para o dedo
-      return caixa(a, varias(a, 'a'), '', Math.min(5, colunas(a))) + op + (b === null ? vazia : caixa(b, varias(b, 'b'), '', Math.min(5, colunas(b))));
+      return caixa(a, varias(a, 'a'), 'parcela') + op + (b === null ? vazia : caixa(b, varias(b, 'b'), 'parcela'));
     }
     if (a > 20) return s === '−' && pronta && b <= a ? barras(a - b) : s === '−' || b === null ? barras(a) : '';
     if (s === '−') return b > a ? caixa(a, varias(a, 'a')) : caixa(a, varias(a - (b || 0), 'a') + varias(b || 0, pronta ? 'foi' : 'sai'));
@@ -63,11 +62,19 @@ function abreCalculadora({ area }) {
     if (b === null) return caixa(a, varias(a, 'a'));
     return b < 1 || b > 10 ? '' : caixa(a, varias(a, 'a'), 'monte') + '<span class="quebra"></span>' + caixa(Math.min(3, Math.ceil(a / b)), '', 'prato').repeat(b);
   }
+  // o maior tamanho que cabe; na soma, tenta também filas mais compridas e fica com a melhor
   function cabe() {
-    for (let f = 56; f >= 12; f -= 2) {
-      grupos.style.setProperty('--f', f + 'px');
-      if (grupos.offsetHeight <= mesa.clientHeight && grupos.scrollWidth <= mesa.clientWidth) break;
-    }
+    const soltas = [...grupos.querySelectorAll('.parcela')], poe = c => soltas.forEach(x => x.style.setProperty('--c', Math.min(c, x.children.length || 1)));
+    const maior = () => {
+      for (let f = 56; f > 12; f -= 2) {
+        grupos.style.setProperty('--f', f + 'px');
+        if (grupos.offsetHeight <= mesa.clientHeight && grupos.scrollWidth <= mesa.clientWidth) return f;
+      }
+      grupos.style.setProperty('--f', '12px'); return 12;
+    };
+    if (!soltas.length) return maior();
+    const [, c] = [5, 6, 7, 8, 10].map(c => (poe(c), [maior(), c])).reduce((m, x) => x[0] > m[0] ? x : m);
+    poe(c); maior();
   }
   function mostraFiguras(a, b, s, pronta) {
     contei = 0; grupos.innerHTML = desenhaConta(a, b, s, pronta); cabe();
