@@ -23,6 +23,7 @@ Para publicar pelo computador: `npx wrangler deploy --keep-vars` dentro desta pa
 
 ## Cuidados
 
+- Depois de 20 códigos errados na mesma hora, somando todos os lugares, ninguém entra até a hora virar, nem com o código certo
 - Repetir os testes de segurança a cada mudança nas regras, no servidor ou no modelo
 - A Liz se apresenta como "um robozinho" e a tela diz que ela é uma inteligência artificial, como pedem as diretrizes da Anthropic para produtos usados por menores
 - Sem conversa gravada: só o contador do dia e, por 30 dias, a data e a hora dos avisos
