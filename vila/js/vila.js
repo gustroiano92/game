@@ -97,7 +97,7 @@ function mostra(tela) {
   $('papel').hidden = $('camada').hidden = tela !== 'bloqueio' && tela !== 'inicio';
   Vila.conta(tela === 'vila' || tela === 'loja' || (tela === 'palco' && origem === 'vila'));
   if (tela !== 'vila') document.body.classList.remove('dormindo');
-  if (tela === 'vila') mostraVila();
+  if (tela === 'vila') { mostraVila(); setTimeout(() => Jogos.prepara().catch(() => {}), 600); }
   if (tela === 'inicio' || tela === 'bloqueio') { mostraInicio(); mostraAdesivos(tela); }
 }
 
