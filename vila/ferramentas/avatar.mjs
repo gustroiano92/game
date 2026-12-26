@@ -10,7 +10,7 @@ const USA = {
   facialHair: ['beardLight', 'beardMedium', 'beardMajestic', 'moustacheFancy', 'moustacheMagnum'],
   accessories: ['round', 'prescription02', 'kurt', 'sunglasses'],
   eyes: ['default', 'happy', 'closed', 'side', 'hearts'], eyebrows: ['defaultNatural'],
-  mouth: ['smile', 'twinkle', 'default', 'tongue'], nose: ['default']
+  mouth: ['smile', 'twinkle', 'default', 'tongue', 'eating'], nose: ['default']
 };
 // cada cor aparece como um texto que não existe no desenho, e depois vira a marca
 const cores = { skin: '{pele}', hair: '{cabelo}', hat: '{chapeu}', accessories: '{oculos}', facialHair: '{barba}', clothes: '#fff' };
