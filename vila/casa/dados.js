@@ -116,9 +116,13 @@ const casa = () => {
   if (!c.gente.length) c.gente.push({ ...EU_NOVO, c: 'quarto', x: 205, y: 330 });
   return c;
 };
-const euDaCasa = () => casa().gente[0];
+const elaMesma = () => casa().gente[0];
+// quem ela é agora: ela mesma ou uma pessoa que está neste lugar. Fica só na memória, e o progresso e as moedas são sempre dela
+let souQuem = '';
+const euDaCasa = () => casa().gente.find(p => p.id === souQuem && p.t !== 'bicho' && vemAqui(p)) || elaMesma();
+const nomeCurto = p => p.nome || p.papel || '';
 // cada personagem está em um lugar ou em vários (`em`); sem `em`, só na casa. Ela vai a todos.
-const vemAqui = p => p === euDaCasa() || (p.em || ['casa']).includes(lugar.id);
+const vemAqui = p => p === elaMesma() || (p.em || ['casa']).includes(lugar.id);
 const tiraDaqui = p => { p.em = (p.em || ['casa']).filter(l => l !== lugar.id); }; // sai do lugar, mas não é apagada
 const genteDaqui = () => casa().gente.filter(vemAqui);
 // a posição na casa fica em c, x e y; a dos outros lugares, em `pos`

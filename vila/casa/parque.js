@@ -93,7 +93,7 @@ MUNDO.parque = {
   proxima: () => prontaParaAgua() ? null : ['preparar', 'Prepare-se para a piscina', 'parque/prepare'],
   falas: ['oi', 'prepare', 'protetor', 'espalhe', 'colete', 'agua', 'adulto', 'patinhos', 'degraus', 'sinal', 'pode', 'castelo', 'quem'].map(f => 'parque/' + f).concat('casa/nome', 'casa/sozinha'),
   // roupa de piscina: camiseta, bermuda e pé descalço; as crianças usam colete, e ela, depois de se preparar
-  traje: p => p.t === 'bicho' ? p : { ...p, baixo: p.baixo === 'calca' ? 'short' : p.baixo, descalco: true, colete: p.t === 'crianca' && (p !== euDaCasa() || prontaParaAgua()) },
+  traje: p => p.t === 'bicho' ? p : { ...p, baixo: p.baixo === 'calca' ? 'short' : p.baixo, descalco: true, colete: p.t === 'crianca' && (![elaMesma(), euDaCasa()].includes(p) || prontaParaAgua()) },
   naFrente: o => o.tipo === 'toboagua' ? { x: noTobo(o, 0, 0)[0] - 6, y: o.y + 6 } : o.tipo === 'ducha' ? { x: o.x, y: o.y + 6 } : null,
   vida: {
     sempre: ['nada:piscina', 'nada:piscina', 'desce:toboagua', 'desce:toboagua', 'perto:quiosque:sorvete', 'perto:quiosque:raspadinha', 'perto:castelo:balde', 'perto:castelo:concha', 'perto:ducha:gota', 'senta:espreguicadeira:suco', 'chao:bola:balde', 'visita', 'passeia'],
@@ -174,7 +174,7 @@ async function fazPreparar(j) {
 }
 
 // quem vai junto na água: um adulto que ela criou ou o salva-vidas
-const adultoDoParque = () => { const l = genteDaqui().filter(p => p.t === 'adulto'); return l.find(p => p.id !== 'salvavidas') || l[0] || casa().gente.find(p => p.id === 'salvavidas') || { ...pessoaNova('adulto'), corR: '#e94b4b' }; };
+const adultoDoParque = () => { const l = genteDaqui().filter(p => p.t === 'adulto' && p !== euDaCasa()); return l.find(p => p.id !== 'salvavidas') || l[0] || casa().gente.find(p => p.id === 'salvavidas' && p !== euDaCasa()) || { ...pessoaNova('adulto'), corR: '#e94b4b' }; };
 const trajeDe = p => ({ ...MUNDO.parque.traje(p), colete: p.t === 'crianca' });
 
 // ---------- pescar os patinhos, na ordem ----------

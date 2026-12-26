@@ -91,7 +91,7 @@ MUNDO.padaria = {
   }
 };
 // o adulto que ajuda no forno: quem faz o pão, ou outro adulto que ela trouxe
-const adultoDaPadaria = () => { const l = casa().gente.filter(p => p.t === 'adulto' && (p.em || ['casa']).includes('padaria')); return l.find(p => p.id === 'padeira') || l[0] || { ...pessoaNova('adulto'), id: 'padeira' }; };
+const adultoDaPadaria = () => { const l = casa().gente.filter(p => p.t === 'adulto' && p !== euDaCasa() && (p.em || ['casa']).includes('padaria')); return l.find(p => p.id === 'padeira') || l[0] || { ...pessoaNova('adulto'), id: 'padeira' }; };
 
 // ---------- fazer pão ----------
 async function fazPao(j) {
@@ -170,7 +170,7 @@ async function fazBolo(j) {
 // ---------- atender no balcão ----------
 async function fazAtender(j) {
   const sabe = quantoSabe('padaria/pedido'), PEDIDOS = 2, k = kit(j, PEDIDOS), { cena } = j, dorme = ms => new Promise(ok => j.espera(ms, ok)), tipos = ['pao', 'bolo', 'biscoito', 'suco'];
-  const [de, ate] = [[2, 4], [3, 6], [2, 4], [3, 7], [5, 10]][sabe], c = casa(), aqui = c.gente.filter(p => p.t !== 'bicho' && p !== c.gente[0] && p.id !== 'padeira' && (p.em || ['casa']).includes('padaria')), fregueses = embaralha(aqui);
+  const [de, ate] = [[2, 4], [3, 6], [2, 4], [3, 7], [5, 10]][sabe], aqui = genteDaqui().filter(p => p.t !== 'bicho' && p !== euDaCasa() && p.id !== 'padeira'), fregueses = embaralha(aqui);
   while (fregueses.length < PEDIDOS) fregueses.push({ ...pessoaNova(fregueses.length ? 'crianca' : 'adulto'), corR: fregueses.length ? '#ffd34d' : '#8674cf', cabelo: fregueses.length ? 'fro' : 'shortFlat' });
   let gente = null; cena.events.on('update', t => gente && mexePessoa(gente, t / 1000, j.calmo));
   (await k.peca('<svg viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M0 0h400v300H0Z" fill="#b57a48"/><path d="M0 0h400v18H0Z" fill="#fffaf0"/><path d="M0 18h400v8H0Z" fill="#8a5a34" opacity=".4"/></svg>', 1400, 300, .5, .8)).setDepth(6);
