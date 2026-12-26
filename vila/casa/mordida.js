@@ -28,11 +28,11 @@ function comeDeVerdade(j, g, k, o, velha, { ela, som: comSom, fim }) {
     const noColo = !o, base = noColo ? { x: velha.x, y: velha.y } : { x: g.x, y: o.y - o.i.displayHeight * .72 }, boca = noColo ? { x: 9, y: (152 - b.pe) * g.k } : { x: g.x + 4, y: g.y + (152 - b.pe) * g.k };
     const poe = (t, x, y, d) => { const i = j.poe(t, x, y); if (noColo) g.c.add(i); else i.setDepth(o.i.depth + d); coisas.push(i); return i; };
     velha.destroy(); const prato = noColo ? null : poe(tPrato, base.x, base.y + 6, 1);
-    const comida = poe(fases[0], base.x, base.y - (noColo || sopa ? 0 : 10), 1.100), mao = poe(tMao, base.x + 9, base.y + 6, 1.200).setVisible(noColo), colher = sopa && !noColo ? poe(tColher, base.x + 16, base.y - 6, 1.150) : null;
+    const comida = poe(fases[0], base.x, base.y - (noColo || sopa ? 0 : 10), 1.100), mao = poe(tMao, base.x + 9, base.y + 6, 1.200).setVisible(false), colher = sopa && !noColo ? poe(tColher, base.x + 16, base.y - 6, 1.150) : null;
     const move = colher || comida, casa0 = { x: move.x, y: move.y }, v = { t: 0 };
     const vai = para1 => new Promise(ok => j.move({ targets: v, t: para1, duration: 380 * calma, ease: 'Sine.easeInOut', onUpdate: () => {
       if (!vivo || !move.active) return; const x = casa0.x + (boca.x - casa0.x) * v.t, y = casa0.y + (boca.y + (bebe ? -2 : 4) - casa0.y) * v.t;
-      move.setPosition(x, y).setAngle(bebe ? -38 * v.t : 0); mao.setPosition(x + (colher ? 2 : 11), y + (colher ? 16 : 9)).setVisible(noColo || v.t > .02); g.levaMao = v.t;
+      move.setPosition(x, y).setAngle(bebe ? -38 * v.t : 0); mao.setPosition(x + (colher ? 2 : 11), y + (colher ? 16 : 9)).setVisible(comida.visible && v.t > (noColo ? .3 : .02)); g.levaMao = v.t;
     }, onComplete: ok }));
     await dorme(500);
     for (let n = 1; n <= 4; n++) {
