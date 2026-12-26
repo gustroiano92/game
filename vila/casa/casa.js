@@ -30,7 +30,7 @@ function abreCasa(ctx, id = 'casa', volta = '') {
     troca('mundo'); ctx.titulo(lugar.nome); painel = ''; const minha = vez;
     fecha = Jogos.abre(async j => {
       const m = await montaMundo(j, aoIr); if (!m || !j.vivo || minha !== vez) return;
-      mundo = m; game = m.game; barra();
+      mundo = m; game = m.game; barra(); mostraQuem();
       if (volta) { m.voltou(volta); volta = ''; }
       // `proxima` do lugar: a tarefa que continua a que ela acabou de fazer
       const p = lugar.proxima && lugar.proxima(); if (p) { avisa(p[1]); if (primeira) falaPassos(lugar.id + '/oi', p[2]); else fala(p[2]); } else if (primeira) fala(lugar.id + '/oi');
@@ -40,6 +40,7 @@ function abreCasa(ctx, id = 'casa', volta = '') {
   // chamado pelo Phaser no meio de um quadro: a troca de tela espera ele acabar
   function aoIr(que, valor) {
     if (que === 'avisa') return avisa(valor);
+    if (que === 'quem') return mostraQuem();
     if (que === 'escolheu') { if (valor !== escolhido) { escolhido = valor; barraMoveis(); } return; }
     const minha = vez; setTimeout(() => {
       if (minha !== vez) return;
@@ -52,6 +53,11 @@ function abreCasa(ctx, id = 'casa', volta = '') {
   // recado curto em cima da cena
   function avisa(t) {
     let p = q('.avisoCasa'); if (p) p.remove(); p = document.createElement('p'); p.className = 'avisoCasa'; p.setAttribute('role', 'status'); p.textContent = t; area.append(p); setTimeout(() => p.remove(), 4500);
+  }
+  // quando ela é outra pessoa, um botão com o rosto dela traz ela de volta
+  function mostraQuem() {
+    let b = q('.voltaSerEu'); if (b) b.remove(); if (euDaCasa() === elaMesma()) return;
+    b = document.createElement('button'); b.type = 'button'; b.className = 'voltaSerEu'; b.innerHTML = `<svg viewBox="36 10 192 192" fill="none" aria-hidden="true">${svgCabeca(elaMesma())}</svg><b>Ser eu</b>`; area.append(b);
   }
   const rotinaAberta = () => { const a = APPS.find(a => a.id === 'rotina'); return a && appAberto(a); };
   function abreRotinaDeVerdade() { if (rotinaAberta()) abreApp('rotina'); }
@@ -76,7 +82,9 @@ function abreCasa(ctx, id = 'casa', volta = '') {
   }
   function barraMoveis() { const g = q('.cGuardar'); if (g) g.hidden = !escolhido || FIXOS.includes(escolhido); }
   function toqueNaBarra(ev) {
-    const b = ev.target.closest('button'); if (!b || !mundo || !b.closest('.barraCasa')) return;
+    const b = ev.target.closest('button'); if (!b || !mundo) return;
+    if (b.className === 'voltaSerEu') { acordaSom(); return mundo.sejaElaMesma(); }
+    if (!b.closest('.barraCasa')) return;
     acordaSom(); const d = b.dataset;
     if (d.comodo) return mundo.vaiPara(d.comodo);
     if (d.a === 'gente') { SOM.toca(); return abreGente(); }

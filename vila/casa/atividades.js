@@ -253,7 +253,7 @@ async function fazMesa(j) {
 // ---------- trocar de roupa ----------
 async function fazVestir(j) {
   const eu = euDaCasa(), k = kit(j, 3), veste = { ...eu, ...PIJAMA }; let boneco = null, limpa = [];
-  const quem = async () => { const g = await poePessoa(j, veste, 2.250); if (!j.vivo) return; const antes = boneco; boneco = g; k.lugar(g.c, .5, .64, 1, 1); g.c.setDepth(5); if (antes) k.tira(antes.c); };
+  const quem = async () => { const g = await poePessoa(j, veste, eu.t === 'adulto' ? 1.900 : 2.250); if (!j.vivo) return; const antes = boneco; boneco = g; k.lugar(g.c, .5, .64, 1, 1); g.c.setDepth(5); if (antes) k.tira(antes.c); };
   await quem(); if (!j.vivo) return;
   j.cena.events.on('update', t => boneco && mexePessoa(boneco, t / 1000, j.calmo));
   // a peça que ela já usa e mais duas, que mudam com o dia
