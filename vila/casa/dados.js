@@ -4,30 +4,30 @@
 const CHAO = 190, FUNDO = 500; // onde a parede encontra o chão, e a borda de baixo do desenho
 let lugar, COMODOS, BASE, ATIVIDADES, LEMBRETES, LARGURA = 0;
 const COMODOS_CASA = [
-  { id: 'quarto', nome: 'Quarto', fig: 'cama', l: 410, cor: [0, 0], janela: [72, 20] },
-  { id: 'banheiro', nome: 'Banheiro', fig: 'banho', l: 390, cor: [3, 4], janela: [196, 16] },
-  { id: 'cozinha', nome: 'Cozinha', fig: 'panela', l: 540, cor: [2, 3], janela: [330, 14] },
-  { id: 'sala', nome: 'Sala', fig: 'sofa', l: 460, cor: [4, 1], janela: [180, 18] }
+  { id: 'quarto', nome: 'Quarto', fig: 'cama', l: 610, cor: [0, 0], janela: [72, 20], luz: [226, 138] },
+  { id: 'banheiro', nome: 'Banheiro', fig: 'banho', l: 390, cor: [3, 4], janela: [196, 16], luz: [138, 100] },
+  { id: 'cozinha', nome: 'Cozinha', fig: 'panela', l: 540, cor: [2, 3], janela: [330, 14], luz: [394, 92] },
+  { id: 'sala', nome: 'Sala', fig: 'sofa', l: 460, cor: [4, 1], janela: [180, 18], luz: [262, 84] }
 ];
 const comodo = id => COMODOS.find(c => c.id === id);
 
 // onde cada móvel começa: [cômodo, x dentro dele, y]
 const BASE_CASA = {
-  cama: ['quarto', 72, 0], criado: ['quarto', 168, 0], abajur: ['quarto', 168, 200], comoda: ['quarto', 318, 0], espelho: ['quarto', 318, 98], tapeteamarelo: ['quarto', 205, 395], urso: ['quarto', 150, 345], caixa: ['quarto', 345, 420],
+  cama: ['quarto', 72, 0], criado: ['quarto', 168, 0], abajur: ['quarto', 168, 200], comoda: ['quarto', 318, 0], espelho: ['quarto', 318, 98], tapeteamarelo: ['quarto', 205, 395], urso: ['quarto', 150, 345], caixa: ['quarto', 400, 430], escrivaninha: ['quarto', 500, 0], pintado1: ['quarto', 458, 116], pintado2: ['quarto', 542, 116],
   pia: ['banheiro', 82, 0], espelhopia: ['banheiro', 82, 104], vaso: ['banheiro', 196, 0], papel: ['banheiro', 245, 150], banheira: ['banheiro', 316, 0], tapeterosa: ['banheiro', 200, 380], pato: ['banheiro', 255, 345], lixeira: ['banheiro', 32, 330],
   geladeira: ['cozinha', 72, 0], balcao: ['cozinha', 206, 0], armario: ['cozinha', 206, 86], torradeira: ['cozinha', 236, 186], piacozinha: ['cozinha', 342, 0], fogao: ['cozinha', 474, 0], coifa: ['cozinha', 474, 74], panela: ['cozinha', 452, 178], mesa: ['cozinha', 230, 420], cadeiracozinha: ['cozinha', 350, 420],
-  luminaria: ['sala', 44, 0], sofa: ['sala', 178, 0], relogio: ['sala', 322, 0], estante: ['sala', 402, 0], tapetexadrez: ['sala', 210, 420], mesinha: ['sala', 215, 370], flores: ['sala', 215, 352], monstera: ['sala', 52, 470], radio: ['sala', 372, 400]
+  luminaria: ['sala', 44, 0], sofa: ['sala', 178, 0], relogio: ['sala', 322, 0], estante: ['sala', 402, 0], tapetexadrez: ['sala', 210, 420], mesinha: ['sala', 215, 370], flores: ['sala', 188, 352], telefone: ['sala', 246, 356], monstera: ['sala', 52, 470], radio: ['sala', 372, 400]
 };
 // Fazem parte de uma atividade: mudam de lugar, mas não vão para a caixa.
-const FIXOS = ['comoda', 'espelho', 'caixa', 'pia', 'balcao', 'mesa', 'cama', 'banheira'];
-const PAREDE = ['espelho', 'espelhopia', 'papel', 'armario', 'coifa', 'quadro', 'retrato', 'prateleira', 'cortina', 'cabide', 'lousa', 'relogioparede', 'mural'];
+const FIXOS = ['comoda', 'espelho', 'caixa', 'pia', 'balcao', 'mesa', 'cama', 'banheira', 'escrivaninha', 'telefone', 'pintado1', 'pintado2'];
+const PAREDE = ['espelho', 'espelhopia', 'papel', 'armario', 'coifa', 'quadro', 'retrato', 'prateleira', 'cortina', 'cabide', 'lousa', 'relogioparede', 'mural', 'pintado'];
 const TAPETES = ['tapeteamarelo', 'tapeteazul', 'tapeterosa', 'tapetexadrez', 'tapetelistrado', 'tapete', 'capacho'];
 // Não atrapalham o caminho e podem ficar em cima de outro móvel.
-const PEQUENOS = ['abajur', 'luz', 'urso', 'livros', 'almofada', 'despertador', 'computador', 'pato', 'toalhas', 'panela', 'torradeira', 'chaleira', 'radio', 'flores', 'jiboia', 'cacto', 'lapis', 'bola', 'mochila'];
+const PEQUENOS = ['abajur', 'luz', 'urso', 'livros', 'almofada', 'despertador', 'computador', 'pato', 'toalhas', 'panela', 'torradeira', 'chaleira', 'radio', 'flores', 'jiboia', 'cacto', 'lapis', 'bola', 'mochila', 'telefone'];
 // o que não vem na casa: preço em moedas da vila (0 já é dela)
 const LOJA = {
   livros: 0, almofada: 0, tapeteazul: 0, jiboia: 0, pufe: 0, retrato: 0, chaleira: 5, cacto: 5, toalhas: 5, luz: 10, despertador: 10, tapetelistrado: 10, prateleira: 10, quadro: 10, mesalado: 10, iuca: 10, espada: 10, cortina: 10,
-  cadeira: 15, estantebaixa: 15, balanco: 20, poltrona: 20, mesaredonda: 20, escrivaninha: 20, computador: 25, poltronaclara: 25, sofalaranja: 30, areia: 30, lareira: 35, beliche: 40, escorregador: 40
+  cadeira: 15, estantebaixa: 15, balanco: 20, poltrona: 20, mesaredonda: 20, computador: 25, poltronaclara: 25, sofalaranja: 30, areia: 30, lareira: 35, beliche: 40, escorregador: 40
 };
 const NOMES_MOVEL = {
   livros: 'Livros', almofada: 'Almofada', tapeteazul: 'Tapete azul', jiboia: 'Plantinha', pufe: 'Pufe', retrato: 'Quadrinho', chaleira: 'Chaleira', cacto: 'Cacto', toalhas: 'Toalhas', luz: 'Abajur laranja', despertador: 'Despertador', tapetelistrado: 'Tapete laranja', prateleira: 'Prateleira', quadro: 'Quadro', mesalado: 'Mesinha redonda', iuca: 'Palmeira', espada: 'Planta alta', cortina: 'Cortina',
@@ -43,6 +43,7 @@ const PISOS = [['#e3b98a', 'tabua'], ['#cf9a6a', 'tabua'], ['#f0d9b8', 'tabua'],
 // Tarefas de verdade, em passos curtos. `movel` é onde a tarefa acontece; `rotina`, os passos da Rotina que combinam com ela.
 const ATIVIDADES_CASA = {
   dentes: { nome: 'Escovar os dentes', movel: 'pia', fig: 'escova', rotina: ['dentes'], monta: j => fazDentes(j) },
+  banheiro: { nome: 'Ir ao banheiro', movel: 'vaso', fig: 'privada', rotina: [], monta: j => fazBanheiro(j) },
   lanche: { nome: 'Fazer um lanche', movel: 'balcao', fig: 'sanduiche', rotina: ['lanche', 'cafe'], monta: j => fazLanche(j) },
   mesa: { nome: 'Arrumar a mesa', movel: 'mesa', fig: 'talher', rotina: ['almoco', 'jantar', 'comer'], monta: j => fazMesa(j) },
   vestir: { nome: 'Trocar de roupa', movel: 'comoda', fig: 'camiseta', rotina: ['vestir', 'pijama'], monta: j => fazVestir(j) },
@@ -54,11 +55,37 @@ const LEMBRETES_CASA = { banho: ['banheira', 'banho'], dormir: ['cama', 'sono'] 
 // loja: dá para comprar e mudar móveis; quadro: o dia da Rotina na parede; desenhos: objetos feitos em SVG
 const MUNDO = {
   casa: {
-    nome: 'Casa', imagem: 'moveis', medidas: MEDIDAS, comodos: COMODOS_CASA, base: BASE_CASA, atividades: ATIVIDADES_CASA, lembretes: LEMBRETES_CASA, loja: true, quadro: true, desenhos: () => ({}),
+    nome: 'Casa', imagem: 'moveis', medidas: MEDIDAS, comodos: COMODOS_CASA, base: BASE_CASA, atividades: ATIVIDADES_CASA, lembretes: LEMBRETES_CASA, loja: true, quadro: true, abre: true,
+    // os desenhos que ela terminou em Pintar vão para a parede do quarto
+    desenhos: () => ({ telefone: [figCasa('telefone'), 40, 40], ...Object.fromEntries((casa().quadros || []).filter(id => DESENHOS[id]).map((id, i) => ['pintado' + (i + 1), [svgPintado(id), 74, 74]])) }),
     chama: 'Chamar para a casa', tira: 'Tirar da casa', volta: 'Voltar para a casa',
-    falas: ['oi', 'molhe', 'pasta', 'escove', 'enxague', 'maos', 'pao', 'recheio', 'feche', 'leve', 'camiseta', 'baixo', 'tenis', 'lugar', 'guardar', 'quem', 'nome', 'moveis', 'verdade'].map(f => 'casa/' + f)
+    falas: ['oi', 'molhe', 'pasta', 'escove', 'enxague', 'maos', 'pao', 'recheio', 'feche', 'leve', 'camiseta', 'baixo', 'tenis', 'lugar', 'guardar', 'quem', 'nome', 'moveis', 'verdade', 'comer', 'paramesa', 'fogao', 'bata', 'porta', 'calma', 'papel', 'descarga', 'seque', 'ajuda'].map(f => 'casa/' + f),
+    // o que os moradores fazem em cada hora do dia: 'o que:em que móvel:com que figura'
+    vida: {
+      manha: ['perto:pia:escova', 'perto:pia:bolhas', 'perto:comoda:camiseta', 'perto:espelho:coracao', 'mesa:mesa:leite', 'mesa:mesa:paozinho', 'senta:sofa', 'visita'],
+      comer: ['mesa:mesa:sopa', 'mesa:mesa:banana', 'mesa:mesa:sopa', 'senta:cadeiracozinha:biscoito', 'perto:balcao:maca', 'perto:piacozinha:bolhas', 'mesa:mesaredonda:leite', 'senta:sofa:biscoito'],
+      brincar: ['chao:tapeteamarelo:robo', 'chao:tapeteamarelo:boneca', 'chao:tapetexadrez:peca', 'chao:tapeteazul:ioio', 'perto:radio:musica', 'mesa:escrivaninha:pincel', 'senta:sofa:livroazul', 'perto:estante:livros', 'perto:monstera:gota', 'balanca:balanco', 'chao:areia:bola', 'visita', 'visita', 'passeia'],
+      banho: ['banho:banheira', 'perto:pia:bolhas', 'perto:comoda:camiseta', 'senta:sofa:livroverde', 'chao:tapetexadrez:peca', 'senta:poltrona:livrorosa', 'visita'],
+      ler: ['mesa:escrivaninha:caderno', 'senta:sofa:livroazul', 'senta:poltrona:livrorosa', 'mesa:mesa:caderno', 'perto:estante:livros', 'chao:tapeteamarelo:livroverde', 'chao:tapetexadrez:livroazul'],
+      calma: ['senta:sofa:livrorosa', 'senta:poltrona:livroazul', 'senta:poltronaclara:livroverde', 'chao:tapeteamarelo:livroazul', 'chao:tapetexadrez:livroverde', 'perto:espelho:coracao', 'visita'],
+      dormir: ['dorme:beliche', 'cochila:sofalaranja', 'cochila:sofa', 'cochila:poltrona', 'cochila:poltronaclara']
+    }
   }
 };
+// Os jogos e apps que nascem de cada objeto, em qualquer lugar. Para ligar um jogo novo, ponha o id dele
+// (de LUGARES ou de APPS, em js/) no objeto; ele abre com abreDoMundo, em js/vila.js, e na volta ela está de novo ali.
+const JOGOS_DO_MUNDO = {
+  escrivaninha: ['pintar', 'calculadora'], carteira: ['pintar', 'calculadora'], computador: ['calculadora'], caixa: ['pares'], estante: ['hoje'], estantebaixa: ['hoje'], livros: ['hoje'],
+  monstera: ['jardim'], flores: ['jardim'], arvorona: ['jardim'], telefone: ['ligar', 'liz'], radio: ['musica'], retrato: ['fotos'], pintado: ['pintar']
+};
+const FIG_JOGO = { pares: 'peca', pintar: 'paleta', jardim: 'planta', mercado: 'panela' };
+// só aparece o que o adulto não escondeu
+function jogoDoMundo(id) {
+  const l = LUGARES.find(l => l.id === id), a = l || APPS.find(a => a.id === id);
+  if (!a || (l ? Vila.e.escondidos[id] : !appAberto(a))) return null;
+  return { id, nome: a.nome, svg: l ? figCasa(FIG_JOGO[id] || 'coracao') : `<svg viewBox="0 0 80 80">${ICONES[id]}</svg>` };
+}
+const svgPintado = id => `<svg viewBox="0 0 74 74"><rect width="74" height="74" rx="8" fill="#c98d59"/><rect x="6" y="6" width="62" height="62" rx="4" fill="#fff"/><svg x="8" y="8" width="58" height="58" ${desenho(id).slice(5)}</svg>`;
 function entraEm(id) {
   lugar = MUNDO[id]; lugar.id = id;
   ({ comodos: COMODOS, base: BASE, atividades: ATIVIDADES, lembretes: LEMBRETES } = lugar);

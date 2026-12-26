@@ -56,6 +56,9 @@ const JEITOS_PINTAR = {
   pula: { y: { de: 0, ate: -9 }, duration: 620 }
 };
 
+// os dois últimos desenhos prontos ficam na parede do quarto, na casa
+const guardaNoQuarto = id => { const c = Vila.e.casa; c.quadros = [id, ...(c.quadros || []).filter(q => q !== id)].slice(0, 2); Vila.salva(); };
+
 // `direto` abre um desenho sem passar pela escolha
 function abrePintar(ctx, direto) {
   return Jogos.abre(async j => {
@@ -101,7 +104,7 @@ function abrePintar(ctx, direto) {
         j.imagem('<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fff"/></svg>', 64),
         j.imagem(`<svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="#fff" stroke="${TRACO}" stroke-width="5"/></svg>`, 76),
         j.imagem('<svg viewBox="0 0 24 32"><path d="M12 1C17 10 23 15 23 21a11 10 0 0 1-22 0C1 15 7 10 12 1Z" fill="#fff"/></svg>', 24, 32),
-        j.imagem(contorno(d.traço), LADO), j.botao('Pronto!', () => { if (acabou) j.fim(); }),
+        j.imagem(contorno(d.traço), LADO), j.botao('Pronto!', () => { if (acabou) { guardaNoQuarto(id); j.fim(); } }),
         ...d.partes.flatMap(([, f]) => [j.imagem(svg(f, 'none'), LADO), j.imagem(contorno(f), LADO)])
       ]);
       if (!j.vivo || meu !== sorteio) return;

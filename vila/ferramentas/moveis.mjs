@@ -3,7 +3,7 @@
 //
 // Para usar, em uma pasta fora do repositório:
 //   npm i three sharp free-tex-packer-core playwright @nice2dev/assets-3d
-//   node <repositório>/vila/ferramentas/moveis.mjs <essa pasta> <casa ou escola>
+//   node <repositório>/vila/ferramentas/moveis.mjs <essa pasta> <casa, aberto ou escola>
 // Para acrescentar um móvel, ponha uma linha no lugar dele: nome: [modelo, giro em graus, escala].
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -31,6 +31,10 @@ const LUGARES = {
     escorregador: [T + 'slide', 0, .6], areia: [T + 'sandbox', 0, .6],
     prato: [R + 'plate', 0, 1.6], tabua: [R + 'cutting-board', 0, 1.6]
   }],
+  // os mesmos móveis, abertos: o quarto valor gira cada porta do modelo, em graus
+  aberto: ['aberto', 'MEDIDAS_ABERTO', {
+    geladeira: [T + 'fridge', 0, 1, { fridge_door_bottom: [0, 105, 0], fridge_door_top: [0, 105, 0] }], fogao: [T + 'stove', 0, 1, { stove_door: [80, 0, 0] }]
+  }],
   escola: ['escola', 'MEDIDAS_ESCOLA', {
     porta: [R + 'door-a', 0, .8], cabide: [Y + 'coat-rack', 0, 1.6], armario: [K + 'cabinet-medium', 0, .9], banco: [T + 'garden-bench', 0, .8], capacho: [T + 'doormat', 0, 1.2], monstera: [T + 'monstera'],
     carteira: [K + 'table', 0, .55], cadeira: [K + 'chair-a', 0, .8], mesaprof: [K + 'desk-large', 0, .7], cadeiraprof: [K + 'desk-chair-a', 0, .8], estante: [T + 'bookcase'], estantebaixa: [T + 'low-shelf'], livros: [K + 'book-set', 0, 1.1], lapis: [K + 'pencil-cup', 0, .8], tapete: [T + 'rug-large', 0, .75],
@@ -43,8 +47,9 @@ const PAGINA = `<script type="importmap">{"imports":{"three":"/node_modules/thre
 <script type="module">
 import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }), leitor = new GLTFLoader(), e = ${ALTURA} * Math.PI / 180;
-window.foto = async (arquivo, giro, escala, ppm) => {
+window.foto = async (arquivo, giro, escala, portas, ppm) => {
   const cena = new T.Scene(), o = (await leitor.loadAsync(arquivo)).scene; o.rotation.y = giro * Math.PI / 180; o.scale.setScalar(escala); cena.add(o);
+  o.traverse(m => { const g = portas[m.name]; if (g) { m.rotation.x += g[0] * Math.PI / 180; m.rotation.y += g[1] * Math.PI / 180; m.rotation.z += g[2] * Math.PI / 180; } });
   cena.add(new T.HemisphereLight(0xffffff, 0xd8c8c0, 2.1)); const sol = new T.DirectionalLight(0xffffff, 1.7); sol.position.set(-2, 4, 3); cena.add(sol);
   const cam = new T.OrthographicCamera(-1, 1, 1, -1, -50, 50); cam.position.set(0, Math.sin(e), Math.cos(e)); cam.lookAt(0, 0, 0);
   cena.updateMatrixWorld(true); cam.updateMatrixWorld(true);
@@ -70,8 +75,8 @@ const servidor = createServer((q, s) => {
 const navegador = await chromium.launch(), p = await navegador.newPage();
 await p.goto(`http://localhost:${servidor.address().port}/`); await p.waitForFunction('window.pronta');
 const fotos = [], medidas = {};
-for (const [nome, [modelo, giro = 0, escala = 1]] of Object.entries(MOVEIS)) {
-  const f = await p.evaluate(a => foto(...a), [`/modelos/${modelo}.glb`, giro, escala, METRO * NITIDEZ]);
+for (const [nome, [modelo, giro = 0, escala = 1, portas = {}]] of Object.entries(MOVEIS)) {
+  const f = await p.evaluate(a => foto(...a), [`/modelos/${modelo}.glb`, giro, escala, portas, METRO * NITIDEZ]);
   fotos.push({ path: nome + '.png', contents: Buffer.from(f.url.split(',')[1], 'base64') });
   medidas[nome] = [f.l / NITIDEZ, f.a / NITIDEZ, +f.ox.toFixed(3), +f.oy.toFixed(3), Math.round(f.w * METRO), Math.round(f.d * METRO)];
 }

@@ -1,8 +1,8 @@
 // A escola: outro lugar do mundo, com as mesmas partes da casa (veja dados.js) e quatro atividades:
 // arrumar a mochila, montar um nome com letras, pedir o que precisa e esperar a vez na fila.
 const COMODOS_ESCOLA = [
-  { id: 'entrada', nome: 'Entrada', fig: 'mochila', l: 430, cor: [2, 3] },
-  { id: 'classe', nome: 'Sala de aula', fig: 'letras', l: 570, cor: [4, 1], janela: [392, 22] },
+  { id: 'entrada', nome: 'Entrada', fig: 'mochila', l: 430, cor: [2, 3], luz: [140, 104] },
+  { id: 'classe', nome: 'Sala de aula', fig: 'letras', l: 570, cor: [4, 1], janela: [392, 22], luz: [36, 100] },
   { id: 'patio', nome: 'Pátio', fig: 'parquinho', l: 690, fundo: c => svgPatio(c), teto: () => ceuDeAgora()[0] }
 ];
 const BASE_ESCOLA = {
@@ -21,6 +21,11 @@ MUNDO.escola = {
   nome: 'Escola', imagem: 'escola', medidas: MEDIDAS_ESCOLA, comodos: COMODOS_ESCOLA, base: BASE_ESCOLA, atividades: ATIVIDADES_ESCOLA, lembretes: {},
   chama: 'Chamar para a escola', tira: 'Tirar da escola', volta: 'Voltar para a escola',
   falas: ['oi', 'mochila', 'emcasa', 'fechemochila', 'letras', 'sede', 'banheiro', 'dificil', 'mao', 'podeir', 'ajudo', 'fila', 'vez', 'quem'].map(f => 'escola/' + f).concat('casa/nome', 'casa/verdade'),
+  // na escola, o que fazem não depende da hora
+  vida: {
+    sempre: ['mesa:carteira:caderno', 'mesa:carteira:lapiz', 'mesa:carteira:livroazul', 'balanca:balanco', 'chao:areia:bola', 'chao:tapete:livrorosa', 'chao:tapete:peca', 'senta:banco:lancheira', 'mesa:piquenique:maca', 'perto:arvorona:coracao', 'perto:mural:coracao', 'visita', 'visita', 'passeia'],
+    adulto: ['perto:lousa:letras', 'perto:lousa:letras', 'perto:mesaprof:livroazul', 'perto:estante:livros', 'visita', 'perto:tapete:coracao']
+  },
   desenhos: () => ({ lousa: [svgLousa(), 220, 116], relogioparede: [svgRelogio(), 50, 50], mural: [svgMural(), 120, 92], mochila: [figCasa('mochila'), 62, 62], bola: [figCasa('bola'), 36, 36] }),
   // na primeira visita chegam uma professora, que ela pode mudar, e as crianças que ela já criou
   chega() {

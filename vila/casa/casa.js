@@ -8,7 +8,8 @@ const svg80 = d => `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">${d}
 // a figura do móvel é um recorte da imagem única
 const fotoMovel = (m, cabe = 62) => { const [, , , , , , x, y, l, a] = medida(m), e = cabe / Math.max(l, a); return `<i class="cFoto" style="width:${l * e}px;height:${a * e}px;background-position:${-x * e}px ${-y * e}px;background-size:${2047 * e}px auto"></i>`; };
 
-function abreCasa(ctx, id = 'casa') {
+// `volta`: ela saiu daqui por um objeto (veja JOGOS_DO_MUNDO) e está voltando
+function abreCasa(ctx, id = 'casa', volta = false) {
   entraEm(id);
   const { area } = ctx;
   let fecha = null, mundo = null, tela = '', vez = 0, painel = '', imagem = lugar.imagem, escolhido = '', editando = null, aba = 'rosto', gravando = false, game = null;
@@ -36,13 +37,19 @@ function abreCasa(ctx, id = 'casa') {
   }
   // chamado pelo Phaser no meio de um quadro: a troca de tela espera ele acabar
   function aoIr(que, valor) {
+    if (que === 'avisa') return avisa(valor);
     if (que === 'escolheu') { if (valor !== escolhido) { escolhido = valor; barraMoveis(); } return; }
     const minha = vez; setTimeout(() => {
       if (minha !== vez) return;
       if (que === 'atividade') abreAtividade(valor);
+      else if (que === 'jogo') { const l = LUGARES.find(l => l.id === lugar.id); abreDoMundo(valor, { nome: lugar.volta, abre: () => abreNoPalco({ ...l, abre: c => abreCasa(c, l.id, true) }, 'vila') }); }
       else if (que === 'gente') abreGente();
       else if (que === 'rotina') abreRotinaDeVerdade();
     });
+  }
+  // recado curto em cima da cena
+  function avisa(t) {
+    let p = q('.avisoCasa'); if (p) p.remove(); p = document.createElement('p'); p.className = 'avisoCasa'; p.setAttribute('role', 'status'); p.textContent = t; area.append(p); setTimeout(() => p.remove(), 4500);
   }
   const rotinaAberta = () => { const a = APPS.find(a => a.id === 'rotina'); return a && appAberto(a); };
   function abreRotinaDeVerdade() { if (rotinaAberta()) abreApp('rotina'); }
@@ -175,10 +182,10 @@ function abreCasa(ctx, id = 'casa') {
   });
   // acabou o tempo de vila do dia: a atividade em andamento termina, e o passeio se despede
   const relogio = setInterval(() => { if (tela !== 'atividade' && tela !== 'fim' && !gravando && Vila.resta() <= 0) { fechaPalco(); fala('dormir'); } }, 3000);
-  abreMundo(true);
+  abreMundo(!volta);
   return () => {
     clearInterval(relogio); troca('');
     // a imagem dos móveis é grande: sai da memória quando ela deixa a casa
-    if (game && game.textures.exists(imagem)) game.textures.remove(imagem);
+    if (game && game.textures.exists(imagem)) { game.textures.remove(imagem); if (game.textures.exists('aberto')) game.textures.remove('aberto'); }
   };
 }
