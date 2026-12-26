@@ -8,6 +8,7 @@ const LUGARES = [
   { id: 'escola', nome: 'Escola', abre: c => abreCasa(c, 'escola') },
   { id: 'padaria', nome: 'Padaria', abre: c => abreCasa(c, 'padaria') },
   { id: 'mercado', nome: 'Mercado', abre: c => abreCasa(c, 'mercado') },
+  { id: 'shopping', nome: 'Shopping', abre: c => abreCasa(c, 'shopping') },
   { id: 'parque', nome: 'Parque', abre: c => abreCasa(c, 'parque') },
   { id: 'pares', nome: 'Pares', fala: 'pares', abre: c => abrePares(c) },
   { id: 'pintar', nome: 'Pintar', fala: 'pintar', abre: c => abrePintar(c) },
