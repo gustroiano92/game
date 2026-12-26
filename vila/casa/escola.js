@@ -27,6 +27,11 @@ MUNDO.escola = {
     adulto: ['perto:lousa:letras', 'perto:lousa:letras', 'perto:mesaprof:livroazul', 'perto:estante:livros', 'visita', 'perto:tapete:coracao']
   },
   desenhos: () => ({ lousa: [svgLousa(), 220, 116], relogioparede: [svgRelogio(), 50, 50], mural: [svgMural(), 120, 92], mochila: [figCasa('mochila'), 62, 62], bola: [figCasa('bola'), 36, 36] }),
+  // na mesa do pátio ela escolhe o lanche; sentada, pode dividir com os colegas
+  reage(o, m) {
+    if (o.tipo !== 'piquenique' || m.eu.mao) return false;
+    m.abreRoda(o.x, m.topo(o), [['maca', 'Maçã'], ['biscoito', 'Biscoito'], ['suco', 'Suco']].map(([fig, nome]) => ({ fig, nome, faz: () => m.pega(fig) }))); return true;
+  },
   // na primeira visita chegam uma professora, que ela pode mudar, e até duas crianças da casa; ela escolhe quem mais vem
   chega() {
     const c = casa(); if (c.escola) return;
