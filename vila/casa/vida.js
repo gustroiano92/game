@@ -305,7 +305,7 @@ async function poeVida(m) {
     const t = o.tipo; if (o.i.visible === false && !o.partes) return true;
     if (t === 'telao') { sessao(); return true; }
     if (t === 'pipoqueira') { pipoqueira(o); return true; }
-    if (t === 'poltrona' && noCinema(o) && eu.mao === 'pipoca') { sessao(o); return true; }
+    if (t === 'poltrona' && noCinema(o) && eu.mao === 'pipoca' && estadoDoCinema() === 'aberto') { sessao(o); return true; }
     if (eu.mao && (SENTA[t] || ['mesa', 'mesaredonda', 'carteira'].includes(t))) {
       const m = t === 'mesa' || t === 'mesaredonda' || t === 'carteira' ? o : null; if (m ? sentaMesa(o) : senta(o)) come(eu, m); return true;
     }
