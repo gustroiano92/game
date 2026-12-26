@@ -1,6 +1,7 @@
 // Contas: calcula como a calculadora de um celular e mostra a conta com figuras que se contam no toque.
 //   Calcular: conta livre. Até 20 aparecem figuras; de 21 a 99, barras de dez e pontos soltos.
-//   Quanto dá?: a tela mostra uma conta pequena e a criança responde. Sem erro nem tempo: se não for,
+//   Quanto dá?: a tela mostra uma conta pequena e a criança responde. O total começa em até 4
+//   e sobe um a cada três acertos, até 20. Sem erro nem tempo: se não for,
 //   as figuras são contadas junto com ela, e ela tenta de novo.
 // Falas em vila/falas/contas: n0 a n20, mais, menos, vezes, dividido, igual, quanto, contar e tente.
 const SINAIS = { '+': 'mais', '−': 'menos', '×': 'vezes', '÷': 'dividido' };
@@ -25,7 +26,7 @@ function abreCalculadora({ area }) {
 
   // ---------- voz ----------
   const fala = id => Vila.e.voz ? Voz.traz('contas/' + id).then(tem => tem && Voz.toca('contas/' + id)) : Promise.resolve(false);
-  for (const id of ['mais', 'menos', 'igual', ...Array.from({ length: 11 }, (_, i) => 'n' + i)]) if (Vila.e.voz) Voz.traz('contas/' + id);
+  for (const id of ['mais', 'menos', 'igual', ...Array.from({ length: 21 }, (_, i) => 'n' + i)]) if (Vila.e.voz) Voz.traz('contas/' + id);
   const falavel = n => Number.isInteger(n) && n >= 0 && n <= 20;
   const para = () => { vez++; contando = false; calaVoz(); };
   // diz as partes em seguida; devolve false se a criança já fez outra coisa
@@ -41,7 +42,7 @@ function abreCalculadora({ area }) {
   const uma = (classe = '') => `<i class="f ${classe}"><svg viewBox="0 0 32 32" aria-hidden="true">${FIGURAS_PRONTAS[fig][1]}</svg></i>`;
   const varias = (n, classe) => uma(classe).repeat(n);
   const colunas = n => n > 10 ? 10 : Math.min(5, Math.max(1, n));
-  const caixa = (n, dentro, classe = '') => `<div class="caixa ${classe}" style="--c:${colunas(n)}">${dentro}</div>`;
+  const caixa = (n, dentro, classe = '', c = colunas(n)) => `<div class="caixa ${classe}" style="--c:${c}">${dentro}</div>`;
   const barras = (n, classe = '') => `<div class="caixa dezenas ${classe}">${`<span class="barra">${'<i></i>'.repeat(10)}</span>`.repeat(Math.floor(n / 10))}${n % 10 ? `<span class="soltos">${'<i></i>'.repeat(n % 10)}</span>` : ''}</div>`;
   const inteiro = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
   // b é null enquanto o segundo número não foi escrito
@@ -53,7 +54,8 @@ function abreCalculadora({ area }) {
       if (a + (b || 0) > 99) return '';
       if (a + (b || 0) > 20) return pronta ? barras(a + b) : barras(a, 'a') + op + (b === null ? vazia : barras(b, 'b'));
       if (pronta) return caixa(a + b, varias(a, 'a') + varias(b, 'b'));
-      return caixa(a, varias(a, 'a')) + op + (b === null ? vazia : caixa(b, varias(b, 'b')));
+      // lado a lado, no máximo cinco por fila, para as figuras ficarem grandes o bastante para o dedo
+      return caixa(a, varias(a, 'a'), '', Math.min(5, colunas(a))) + op + (b === null ? vazia : caixa(b, varias(b, 'b'), '', Math.min(5, colunas(b))));
     }
     if (a > 20) return s === '−' && pronta && b <= a ? barras(a - b) : s === '−' || b === null ? barras(a) : '';
     if (s === '−') return b > a ? caixa(a, varias(a, 'a')) : caixa(a, varias(a - (b || 0), 'a') + varias(b || 0, pronta ? 'foi' : 'sai'));
@@ -72,15 +74,15 @@ function abreCalculadora({ area }) {
       q('.legenda').textContent = grupos.querySelector('.barra') ? 'Cada barra tem 10.' : s === '−' && b > a && inteiro(a, 20) ? `Só tem ${a} para tirar.` : '';
   }
   const marca = (f, n) => { f.dataset.n = n; f.classList.remove('pula'); void f.offsetWidth; f.classList.add('pula'); };
-  // conta as figuras uma a uma, com a voz; acima de 10 vai mais depressa e sem voz, para não cansar
+  // conta as figuras uma a uma, com a voz; qualquer tecla interrompe
   async function contaTodas(figs) {
-    const minha = vez, devagar = figs.length <= 10;
+    const minha = vez;
     contando = true; contei = 0;
     for (const f of figs) {
       marca(f, ++contei);
-      const falou = devagar && await fala('n' + contei);
+      const falou = await fala('n' + contei);
       if (minha !== vez) return false;
-      await espera(!devagar ? 130 : falou ? 120 : 480);
+      await espera(falou ? 120 : 480);
       if (minha !== vez) return false;
     }
     contando = false;
@@ -152,7 +154,7 @@ function abreCalculadora({ area }) {
 
   // ---------- quanto dá? ----------
   function novoDesafio() {
-    const nivel = Vila.e.niveis.contas || 0, max = Math.min(10, 4 + Math.floor(nivel / 3)), velho = desafio;
+    const nivel = Vila.e.niveis.contas || 0, max = Math.min(20, 4 + Math.floor(nivel / 3)), velho = desafio;
     do {
       const total = 2 + Math.floor(Math.random() * (max - 1)), parte = 1 + Math.floor(Math.random() * (total - 1));
       // depois de seis acertos, entram também as de tirar
