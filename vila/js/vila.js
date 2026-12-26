@@ -30,7 +30,7 @@ function mostraVila() {
   $('cena').innerHTML = cenario() + LUGARES.map(l => {
     const fechado = noite || e.escondidos[l.id];
     if (e.escondidos[l.id]) return '';
-    return `<g class="lugar" data-id="${l.id}" transform="translate(${l.x} ${l.y})" ${fechado ? 'aria-hidden="true"' : `role="button" tabindex="0" aria-label="${l.nome}"`}>
+    return `<g class="lugar" data-id="${l.id}" transform="translate(${l.x} ${l.y}) scale(${l.t || 1})" ${fechado ? 'aria-hidden="true"' : `role="button" tabindex="0" aria-label="${l.nome}"`}>
       <g class="toque"><rect x="-88" y="-152" width="176" height="184" fill="transparent"/><ellipse rx="82" ry="9" fill="#0002"/>${CASAS[l.id]}
       <rect class="placa" x="-62" y="-6" width="124" height="36" rx="12"/><text y="20" text-anchor="middle">${l.nome}</text>
       ${feitos[l.id] ? `<svg x="42" y="-150" width="42" height="42" viewBox="0 0 80 80">${FIGURAS.estrela}</svg>` : ''}</g></g>`;

@@ -54,7 +54,7 @@ Em Adultos, "Continuar em outro aparelho" guarda tudo em um banco de dados, para
 
 ### Vila
 
-O app Vila tem quatro lugares com atividades curtas: Mercado (o Correria no Mix no modo criança), Pares, Pintar e Jardim, uma respiração guiada. Nada tem cronômetro nem derrota.
+O app Vila tem a Casa, para explorar e criar, e quatro lugares com atividades curtas: Mercado (o Correria no Mix no modo criança), Pares, Pintar e Jardim, uma respiração guiada. Nada tem cronômetro nem derrota.
 
 - Cada atividade terminada rende uma estrela do dia e 5 moedas. A terceira estrela traz um presente de 10 moedas. As moedas compram enfeites e céus, que também servem de papel de parede.
 - Pares, Pintar e Jardim são feitos com o Phaser 4.3.0 (`vila/js/phaser-4.3.0.min.js`, licença MIT), sobre uma base comum, `vila/js/jogos.js`. Um jogo novo é uma função `monta(j)` aberta com `Jogos.abre(monta, ctx)`; o começo do arquivo explica o que o `j` oferece. A base cuida do tamanho da tela, das texturas, de abrir e fechar e de menos movimento quando o iPhone pede. As telas do celular continuam em HTML.
@@ -62,6 +62,18 @@ O app Vila tem quatro lugares com atividades curtas: Mercado (o Correria no Mix 
 - O desenho pintado se mexe no fim: veja `mexe` e `jeito` em `vila/js/pintar.js`.
 - Para criar um lugar, acrescente um item em `vila/js/lugares.js` e a construção em `CASAS`, em `vila/js/desenhos.js`. Um jogo em outra página carrega `vila/js/progresso.js` e chama `Vila.concluiu('id do lugar')` no fim.
 - Falas: as frases ficam em `vila/js/voz.js` e os áudios em `vila/falas/<id>.mp3`, com os ids em `vila/falas/lista.json`. Uma gravação feita na área dos adultos tem preferência. Não há voz sintética.
+
+### Casa
+
+A Casa é um mundo em Phaser com quarto, banheiro, cozinha e sala. A criança anda tocando no chão, mexe nos móveis, arruma tudo do jeito dela, cria personagens e pratica tarefas de verdade. Fica em `vila/casa/`.
+
+- `dados.js` tem cômodos, móveis, preços e atividades; `mundo.js`, o passeio; `atividades.js`, as cinco atividades; `gente.js`, os personagens; `casa.js`, as telas em volta.
+- Ligação com a Rotina: a atividade do passo de agora fica destacada e, no fim, "Agora de verdade!" abre a Rotina. Brincar na Casa nunca marca o passo. O quadro do quarto mostra o dia, com estrela no que foi feito de verdade.
+- Tudo o que ela cria fica em `Vila.e.casa`: `gente` (até 10 personagens), `moveis` (onde cada um está; 0 é guardado), `tem` (comprados) e `cor` (parede e chão). O nome gravado com a voz fica no Banco, em `falas`, como `gente-<id>`.
+- Os nomes podem ser de pessoas reais: ficam só no aparelho e na nuvem da família. Nunca os mande para outro serviço, nem para registros de erro.
+- Móvel novo: acrescente o modelo em `ferramentas/moveis.mjs`, gere `moveis.webp` e `moveis.js`, e dê nome e preço a ele em `NOMES_MOVEL` e `LOJA`.
+- Atividade nova: uma função em `atividades.js`, com o `kit(j)` (arrastar ou tocar, dedo que mostra o caminho e instrução), e um item em `ATIVIDADES`, com o móvel onde ela aparece e os passos da Rotina a que corresponde. Falas em `vila/falas/casa/`.
+- Tudo foi feito com recursos prontos de licença livre, listados em `vila/casa/LICENCAS.txt`.
 
 ## A loja inteira (fora do menu por enquanto)
 

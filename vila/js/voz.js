@@ -32,8 +32,8 @@ const Voz = (() => {
         const som = await Banco.le('falas', id);
         if (som) gravadas.set(id, som);
       }
-      // falas gravadas para os passos da rotina
-      for (const id of await Banco.ids('falas')) if (String(id).startsWith('passo-')) gravadas.set(id, await Banco.le('falas', id));
+      // falas gravadas para os passos da rotina e nomes dos personagens da casa
+      for (const id of await Banco.ids('falas')) if (/^(passo|gente)-/.test(id)) gravadas.set(id, await Banco.le('falas', id));
     } catch (_) { /* sem banco, segue sem falas */ }
     try {
       const lista = await (await fetch('falas/lista.json?v=' + Vila.VERSAO)).json();
