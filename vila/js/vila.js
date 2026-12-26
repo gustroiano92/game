@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const texto = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const moedas = n => n === 1 ? '1 moeda' : n + ' moedas';
 const MOEDA = '<svg class="moeda" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#e09b00"/><circle cx="15" cy="14" r="12.500" fill="#ffd34d"/><path d="m15 6 2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8Z" fill="#e09b00"/></svg>';
+const figuraPronta = f => `<svg viewBox="0 0 32 32" aria-hidden="true">${FIGURAS_PRONTAS[f][1]}</svg>`;
 const estrela = cheia => `<svg viewBox="0 0 80 80" aria-hidden="true" class="${cheia ? 'cheia' : 'vazia'}"><path d="m40 8 10 21 23 3-17 16 5 23-21-11-21 11 5-23L7 32l23-3Z"/></svg>`;
 
 const fala = id => { if (Vila.e.voz) Voz.toca(id); };
@@ -27,14 +28,14 @@ function mostraVila() {
   $('estrelas').setAttribute('aria-label', `${n} de ${Vila.ESTRELAS} estrelas hoje`);
   $('moedas').innerHTML = `${MOEDA}<b>${e.moedas}</b>`;
   $('moedas').setAttribute('aria-label', moedas(e.moedas));
-  $('cena').innerHTML = cenario() + LUGARES.map(l => {
-    const fechado = noite || e.escondidos[l.id];
-    if (e.escondidos[l.id]) return '';
-    return `<g class="lugar" data-id="${l.id}" transform="translate(${l.x} ${l.y}) scale(${l.t || 1})" ${fechado ? 'aria-hidden="true"' : `role="button" tabindex="0" aria-label="${l.nome}"`}>
-      <g class="toque"><rect x="-88" y="-152" width="176" height="184" fill="transparent"/><ellipse rx="82" ry="9" fill="#0002"/>${CASAS[l.id]}
-      <rect class="placa" x="-62" y="-6" width="124" height="36" rx="12"/><text y="20" text-anchor="middle">${l.nome}</text>
-      ${feitos[l.id] ? `<svg x="42" y="-150" width="42" height="42" viewBox="0 0 80 80">${FIGURAS.estrela}</svg>` : ''}</g></g>`;
-  }).join('');
+  $('cena').innerHTML = cenario();
+  const abertos = LUGARES.filter(l => !e.escondidos[l.id]), fim = abertos.length - 1;
+  const arvores = lado => `<div class="arvores ${lado}" aria-hidden="true">${figuraPronta('deciduous-tree').repeat(2)}</div>`;
+  Rua.mostra(abertos.map((l, i) => ({ id: l.id, html: `<div class="trecho">${i ? '' : arvores('comeco')}
+    <button type="button" class="lugar" data-id="${l.id}" aria-label="${l.nome}"${noite ? ' disabled' : ''}><svg viewBox="-104 -164 208 196" fill="none" aria-hidden="true"><ellipse rx="86" ry="9" fill="#0002"/>${CASAS[l.id]}
+      <rect class="placa" x="-66" y="-8" width="132" height="38" rx="12"/><text y="19" text-anchor="middle">${l.nome}</text>
+      ${feitos[l.id] ? `<svg x="58" y="-160" width="42" height="42" viewBox="0 0 80 80">${FIGURAS.estrela}</svg>` : ''}</svg></button>
+    ${i === fim ? arvores('fim') : ENFEITES.filter(x => x.rua && e.itens[x.id] && Math.min(x.rua, Math.max(1, fim)) === i + 1).map(x => `<svg class="enfeite e-${x.id}" viewBox="${x.caixa}" fill="none" aria-hidden="true">${x.cena}</svg>`).join('')}</div>` })), vaiPara);
   $('recado').textContent = recado();
 }
 function vaiPara(id) {
@@ -210,13 +211,13 @@ function mostraPainel() {
 }
 
 // ---------- toques ----------
-$('cena').addEventListener('click', ev => { const l = ev.target.closest('.lugar'); if (l) vaiPara(l.dataset.id); });
+Rua.liga();
 document.addEventListener('keydown', ev => {
   if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('g[role=button]')) {
     ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   }
 });
-$("menina").addEventListener('click', () => { acordaSom(); fala(dormindo() ? 'dormir' : Vila.resta() <= 300 ? 'quase' : 'oi'); });
+for (const id of ['menina', 'recado']) $(id).addEventListener('click', () => { if (Rua.arrastou()) return; acordaSom(); fala(dormindo() ? 'dormir' : Vila.resta() <= 300 ? 'quase' : 'oi'); });
 $('voltar').addEventListener('click', () => { if (!voltaDentro || !voltaDentro()) fechaPalco(); });
 $('abreLoja').addEventListener('click', () => { acordaSom(); SOM.toca(); mostra('loja'); mostraLoja(); fala('enfeite'); });
 $('enfeites').addEventListener('click', compra);

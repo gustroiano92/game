@@ -8,7 +8,7 @@ const RELOGIOS = { numeros: ['Números'], ponteiros: ['Ponteiros'] };
 const BRILHOS = { baixo: ['Baixo', .45], medio: ['Médio', .22], alto: ['Alto', 0] };
 const VOLUMES = { 0: ['Mudo'], 1: ['Baixo'], 2: ['Médio'], 3: ['Alto'] };
 // o que aparece depois de atualizar; só a versão atual precisa estar aqui
-const NOVIDADES = [['vila', 'Divida a comida com os amigos'], ['vila', 'A padaria abriu! Faça pão'], ['vila', 'Enfeite um bolo'], ['vila', 'O parque aquático abriu!']];
+const NOVIDADES = [['vila', 'Passeie pela rua da vila'], ['vila', 'Divida a comida com os amigos'], ['vila', 'A padaria abriu! Faça pão'], ['vila', 'Enfeite um bolo']];
 
 // se uma opção sair do código um dia, vale a do começo
 const opcao = (lista, k) => lista[Vila.e.gosto[k]] || lista[Vila.GOSTO[k]];
