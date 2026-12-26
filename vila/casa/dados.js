@@ -86,7 +86,7 @@ const JOGOS_DO_MUNDO = {
 const SO_NO_MUNDO = [{ id: 'correria', nome: 'Padaria', url: '../?vila' }, { id: 'cinema', nome: 'Cinema', pronta: () => Cinema.pronto(), abre: c => abreCinema(c) }];
 // 'aberto', 'amanha' (os filmes de hoje acabaram) ou 'fechado' (nada liberado pelo adulto)
 // CINEMA_NA_CASA: com false, a criança vê a sala com o telão apagado, e o adulto ainda pode experimentar os filmes em Adultos
-const CINEMA_NA_CASA = false;
+const CINEMA_NA_CASA = true;
 const estadoDoCinema = () => !CINEMA_NA_CASA || !Cinema.pronto() ? 'fechado' : Cinema.resta() || Cinema.comecado() ? 'aberto' : 'amanha';
 const doMundo = id => LUGARES.find(l => l.id === id) || APPS.find(a => a.id === id) || SO_NO_MUNDO.find(a => a.id === id);
 const FIG_JOGO = { pares: 'peca', pintar: 'paleta', jardim: 'planta', mercado: 'carrinho', correria: 'pao', cinema: 'claquete' };
