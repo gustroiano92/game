@@ -100,7 +100,7 @@ async function montaMundo(j, aoIr) {
     const g = await poePessoa(j, lugar.traje ? lugar.traje(p) : p); if (!j.vivo) return; g.p = p;
     const [c, x, y] = ondeEsta(p), sala = comodo(c) || COMODOS[0];
     const ideal = { x: sala.x + (x || 90 + gente.length * 67 % 260), y: y || 330 + gente.length % 3 * 45 }, rota = caminho(ideal, ideal), fim = rota[rota.length - 1] || ideal;
-    Object.assign(g, { x: fim.x, y: fim.y, rota: [], vel: p.t === 'bicho' ? 80 : 125, espera: .5 + Math.random() * 3, depois: null, sombra: cena.add.ellipse(0, 0, g.largo * .8, 11, 0x000000, .13) });
+    Object.assign(g, { x: fim.x, y: fim.y, rota: [], vel: p.t === 'bicho' ? 80 : { bebe: 90, idoso: 108 }[p.idade] || 125, espera: .5 + Math.random() * 3, depois: null, sombra: cena.add.ellipse(0, 0, g.largo * .8, 11, 0x000000, .13) });
     gente.push(g);
   }
   let eu = gente.find(g => g.p === euDaCasa()) || gente[0]; // muda quando ela vira outra pessoa (`troca`)
@@ -150,7 +150,7 @@ async function montaMundo(j, aoIr) {
   }
   function sentaMesa(o, g = eu) { // atrás da mesa, de frente para ela
     const dx = pegaLugar(g, o); if (dx === null) return false;
-    g.volta = { x: g.x, y: g.y }; g.pose = 'sentada'; g.x = o.x + dx; g.y = o.y - o.i.displayHeight * (g.p.t === 'adulto' ? .4 : .56); g.fundo = o.i.depth - .5;
+    g.volta = { x: g.x, y: g.y }; g.pose = 'sentada'; g.x = o.x + dx; g.y = o.y - o.i.displayHeight * (g.p.idade || g.p.alt ? .56 - (alturaDe(g.p) - 118.440) * .00435 : g.p.t === 'adulto' ? .4 : .56); // quem é menor senta mais alto g.fundo = o.i.depth - .5;
     encolhe(g); return true;
   }
   function balanca(o, g = eu) { // o balanço do pátio: vai e vem

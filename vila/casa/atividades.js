@@ -253,7 +253,7 @@ async function fazMesa(j) {
 // ---------- trocar de roupa ----------
 async function fazVestir(j) {
   const eu = euDaCasa(), k = kit(j, 3), veste = { ...eu, ...PIJAMA }; let boneco = null, limpa = [];
-  const quem = async () => { const g = await poePessoa(j, veste, eu.t === 'adulto' ? 1.900 : 2.250); if (!j.vivo) return; const antes = boneco; boneco = g; k.lugar(g.c, .5, .64, 1, 1); g.c.setDepth(5); if (antes) k.tira(antes.c); };
+  const quem = async () => { const g = await poePessoa(j, veste, Math.min(2.250, 294 / alturaDe(eu))); if (!j.vivo) return; const antes = boneco; boneco = g; k.lugar(g.c, .5, .64, 1, 1); g.c.setDepth(5); if (antes) k.tira(antes.c); };
   await quem(); if (!j.vivo) return;
   j.cena.events.on('update', t => boneco && mexePessoa(boneco, t / 1000, j.calmo));
   // a peça que ela já usa e mais duas, que mudam com o dia
@@ -261,7 +261,7 @@ async function fazVestir(j) {
   const estampas = Object.keys(ESTAMPAS);
   // cada etapa oferece três peças; a primeira é a que ela usou por último
   const ETAPAS = [
-    ['Escolha a camiseta', 'camiseta', varia(eu.corR, CORES_ROUPA, 0).map((c, i) => ({ corR: c, roupa: i ? estampas[(dia + i * 2) % estampas.length] : eu.roupa })), o => svgTronco({ ...veste, ...o, corB: '#fffaf0' }) , [82, 166, 100, 76], [100, 76], .43],
+    ['Escolha a camiseta', 'camiseta', varia(eu.corR, CORES_ROUPA, 0).map((c, i) => ({ corR: c, roupa: i ? estampas[(dia + i * 2) % estampas.length] : eu.roupa })), o => svgTronco({ ...veste, ...o, t: 'crianca', idade: '', alt: 0, corpo: 0, corB: '#fffaf0' }) , [82, 166, 100, 76], [100, 76], .43],
     ['Escolha a parte de baixo', 'baixo', varia(eu.corB, CORES_ROUPA.filter(c => c !== '#ffffff'), 1).map((c, i) => ({ corB: c, baixo: i ? Object.keys(BAIXOS)[(dia + i) % 3] : eu.baixo })), o => o.baixo === 'saia' ? `<path d="M22 8H78L94 74Q50 86 6 74Z" fill="${o.corB}"/><path d="M22 8h56v12H20Z" fill="${escuro(o.corB)}"/>` : `<path d="M20 8h60l6 ${o.baixo === 'calca' ? 76 : 46}H56L50 40l-6 ${o.baixo === 'calca' ? 44 : 14}H14Z" fill="${o.corB}"/><path d="M20 8h60v11H20Z" fill="${escuro(o.corB)}"/>`, [0, 0, 100, 90], [100, 90], .55],
     ['Agora, o tênis', 'tenis', varia(eu.corT, CORES_ROUPA, 2).map(c => ({ corT: c })), o => [4, 52].map(x => `<path d="M${x} 60V38q0-14 16-14 4 14 16 14 12 2 10 22Z" fill="${o.corT}"/><path d="M${x + 1} 61h41" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M${x + 16} 34l8-4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`).join(''), [0, 14, 100, 60], [100, 60], .62]
   ];

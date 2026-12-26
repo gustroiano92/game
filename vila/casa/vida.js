@@ -79,7 +79,7 @@ async function poeVida(m) {
   }
   async function naMao(g, k, l = 30, parte = null) {
     larga(g); g.mao = k; g.parte = parte; const t = await (parte ? j.imagem(svgComida(k, 0, parte), l) : figura(k, l)); if (!j.vivo || g.mao !== k) return;
-    g.coisa = j.poe(t, g.bracos[1].x + 7, g.yB + CORPO[g.p.t].braco * g.k); g.c.add(g.coisa); if (g.pose === 'dorme' || g.pose === 'banho') g.coisa.setVisible(false);
+    g.coisa = j.poe(t, g.bracos[1].x + 7, g.yB + corpoDe(g.p).braco * g.k); g.c.add(g.coisa); if (g.pose === 'dorme' || g.pose === 'banho') g.coisa.setVisible(false);
   }
   function larga(g) { if (g.coisa) g.coisa.destroy(); g.coisa = null; g.mao = ''; g.parte = null; }
   const naMesa = []; // o balão que mostra para onde levar a comida
@@ -332,6 +332,7 @@ async function poeVida(m) {
   function tenta(g, item) {
     const [que, tipo, fig] = item.split(':'), demora = s => { g.espera = s + Math.random() * s; };
     if ((que === 'nada' || que === 'desce') && g.p === elaMesma() && !prontaParaAgua()) return false; // vivendo sozinha, também só entra na água pronta
+    if (que === 'desce' && g.p.idade === 'bebe') return false;
     if (que === 'passeia') return passeia(g);
     if (que === 'visita') {
       const q = sorteia(gente.filter(q => q !== g && !q.pose && !q.anda && !q.preso && !q.gesto)); if (!q) return false; const lado = g.x < q.x ? -1 : 1;

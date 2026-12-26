@@ -6,7 +6,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 const partes = await import(pathToFileURL(path.resolve(process.argv[2] || '.', 'node_modules/@dicebear/avataaars/lib/components/index.js')));
 const USA = {
-  top: ['curly', 'bigHair', 'fro', 'froBand', 'bob', 'bun', 'longButNotTooLong', 'miaWallace', 'straight01', 'straight02', 'straightAndStrand', 'curvy', 'shaggyMullet', 'dreads', 'shortCurly', 'shortRound', 'shortFlat', 'shortWaved', 'shaggy', 'dreads01', 'frizzle', 'theCaesarAndSidePart', 'sides', 'hijab', 'turban', 'hat', 'winterHat1', 'winterHat02'],
+  top: ['curly', 'bigHair', 'fro', 'froBand', 'bob', 'bun', 'longButNotTooLong', 'miaWallace', 'straight01', 'straight02', 'straightAndStrand', 'curvy', 'shaggyMullet', 'dreads', 'shortCurly', 'shortRound', 'shortFlat', 'shortWaved', 'shaggy', 'dreads01', 'frizzle', 'theCaesarAndSidePart', 'sides', 'hijab', 'turban', 'hat', 'winterHat1', 'winterHat02', 'dreads02', 'frida', 'shavedSides', 'theCaesar', 'winterHat03', 'winterHat04'],
   facialHair: ['beardLight', 'beardMedium', 'beardMajestic', 'moustacheFancy', 'moustacheMagnum'],
   accessories: ['round', 'prescription02', 'kurt', 'sunglasses'],
   eyes: ['default', 'happy', 'closed', 'side', 'hearts'], eyebrows: ['defaultNatural'],
