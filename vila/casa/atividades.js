@@ -87,7 +87,8 @@ async function fazDentes(j) {
   const rosto = pinta(`<path d="${CABECA}" fill="{pele}"/><g fill="#ff6f7d" opacity=".3"><circle cx="86" cy="112" r="8"/><circle cx="178" cy="112" r="8"/></g><g transform="translate(0 -17)">${A.eyes.default}${A.eyebrows.defaultNatural}</g>${A.top[eu.cabelo] || ''}<g transform="translate(0 -17)">${A.accessories[eu.oculos] || ''}</g>
     <rect x="86" y="105" width="92" height="42" rx="19" fill="#7a1633"/><path d="M104 143q28-14 56 0-12 5-28 5t-28-5Z" fill="#ff7d9b"/><clipPath id="b"><rect x="87" y="106" width="90" height="40" rx="18"/></clipPath><g clip-path="url(#b)">${dentes(106, 14)}${dentes(133, 13)}</g><rect x="86" y="105" width="92" height="42" rx="19" stroke="#c4505f" stroke-width="3"/>`, eu);
   await carregaMoveis(j);
-  const face = await k.peca(`<svg viewBox="24 14 216 190">${rosto}</svg>`, 460, 404.600, .5, .4), noRosto = (x, y) => ({ x: .5 + ((x - 132) / 216 * 460) * k.u / j.l, y: .4 + ((y - 109) / 190 * 404.600) * k.u / j.a });
+  const noRosto = (x, y) => ({ x: .5 + ((x - 132) / 216 * 460) * k.u / j.l, y: .4 + ((y - 109) / 190 * 404.600) * k.u / j.a }), meio = noRosto(132, 99);
+  await k.peca(`<svg viewBox="24 -6 216 210">${rosto}</svg>`, 460, 447.200, meio.x, meio.y);
   if (!j.vivo) return;
   const sujeira = [], tSuja = await j.imagem('<svg viewBox="0 0 20 20"><path d="M4 8q2-6 8-4 6 2 4 8-4 6-9 3-5-2-3-7Z" fill="#e3c06a"/></svg>', 21), tEspuma = await j.imagem('<svg viewBox="0 0 40 30"><g fill="#fff"><circle cx="12" cy="17" r="10"/><circle cx="24" cy="13" r="11"/><circle cx="31" cy="20" r="8"/></g><g fill="#d9f0fa"><circle cx="15" cy="15" r="3"/><circle cx="27" cy="19" r="3"/></g></svg>', 48, 36);
   if (!j.vivo) return;
@@ -197,7 +198,7 @@ async function fazLanche(j) {
     tudo.setSize(230, 160); k.lugar(tudo, .5, .5, 1, 1);
     const m = k.movel('mesaredonda', .5, .52, 2.100).setDepth(1).setAlpha(0); j.move({ targets: m, alpha: 1, duration: 400 });
     await k.leva(tudo, .5, .84, .8); if (!j.vivo) return;
-    k.diz('Leve para a mesa', 'leve'); const alvo = { x: .5, y: .27, e: .72 }; k.solta(tudo, alvo, () => k.termina(.5, .3), 130); k.dica(tudo, alvo);
+    k.diz('Leve para a mesa', 'leve'); const alvo = { x: .5, y: .33, e: .72 }; k.solta(tudo, alvo, () => k.termina(.5, .36), 130); k.dica(tudo, alvo);
   }
 }
 
