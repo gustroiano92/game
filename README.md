@@ -63,7 +63,8 @@ O app Vila tem a Casa, a Escola e o Mercado, para explorar e criar, e três luga
 - Pares, Pintar e Jardim são feitos com o Phaser 4.3.0 (`vila/js/phaser-4.3.0.min.js`, licença MIT), sobre uma base comum, `vila/js/jogos.js`. Um jogo novo é uma função `monta(j)` aberta com `Jogos.abre(monta, ctx)`; o começo do arquivo explica o que o `j` oferece. A base cuida do tamanho da tela, das texturas, de abrir e fechar e de menos movimento quando o iPhone pede. As telas do celular continuam em HTML.
 - Figuras prontas: `vila/js/figuras-prontas.js` tem 39 desenhos do Fluent Emoji, da Microsoft (licença MIT). Prefira um recurso pronto com licença livre a fazer outro.
 - O desenho pintado se mexe no fim: veja `mexe` e `jeito` em `vila/js/pintar.js`.
-- Para criar um lugar, acrescente um item em `vila/js/lugares.js` e a construção em `CASAS`, em `vila/js/desenhos.js`. Um jogo em outra página carrega `vila/js/progresso.js` e chama `Vila.concluiu('id do lugar')` no fim.
+- A vila é uma rua (`vila/js/rua.js`): um lugar no meio, um pedaço dos vizinhos dos lados e árvores no começo e no fim. A criança passeia arrastando a rua, com o Embla Carousel 8.6.0 (`vila/js/embla-8.6.0.umd.js`, licença MIT), ou arrastando a menina; levada até a construção, ela entra. Tocar no lugar também abre. A rua abre onde ela parou, guardado só no aparelho.
+- Para criar um lugar, acrescente um item em `vila/js/lugares.js` e a construção em `CASAS`, em `vila/js/desenhos.js`. Um jogo em outra página carrega `vila/js/progresso.js` e chama `Vila.concluiu('id do lugar')` no fim. A rua cresce sozinha, na ordem da lista.
 - Falas: as frases ficam em `vila/js/voz.js` e os áudios em `vila/falas/<id>.mp3`, com os ids em `vila/falas/lista.json`. Uma gravação feita na área dos adultos tem preferência. Não há voz sintética.
 
 ### Casa

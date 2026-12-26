@@ -2,7 +2,7 @@
 
 // mede as áreas que o CSS usa para calcular tamanhos (--l1 e --a1)
 const mede = new ResizeObserver(l => { for (const { target, contentRect: r } of l) if (r.width) { target.style.setProperty('--l1', r.width / 100 + 'px'); target.style.setProperty('--a1', r.height / 100 + 'px'); } });
-for (const id of ['area', 'apps']) mede.observe($(id));
+for (const id of ['area', 'apps', 'rua']) mede.observe($(id));
 const papelDeParede = () => `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true"><g transform="translate(0 210)">${paisagem()}</g></svg>`;
 
 function mostraRelogios() {

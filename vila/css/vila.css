@@ -29,20 +29,28 @@ img{pointer-events:none}
 #estrelas svg{width:32px;height:32px}
 .cheia path{fill:#ffc62e;stroke:#d98f00;stroke-width:5;stroke-linejoin:round}
 .vazia path{fill:none;stroke:#bba98f;stroke-width:5;stroke-linejoin:round}
-#cena{flex:1;min-height:0;width:100%;overflow:visible}
+#rua{flex:1;min-height:0;width:100vw;margin:0 calc(50% - 50vw);touch-action:pan-y;cursor:grab}
+#cena{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#pista{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--trilha)}#pista::after{content:"";position:absolute;left:0;right:0;top:100%;height:100vh;background:var(--chao)}
+#casas{position:relative;display:flex;height:100%}
+.trecho{--t:min(62*var(--l1),104*var(--a1) - 136px,260px);position:relative;flex:0 0 var(--t);min-width:0;display:flex;align-items:flex-end;padding-bottom:112px}
+.arvores{position:absolute;bottom:100px;display:flex;width:150px}.arvores svg{width:96px;margin-right:-34px;flex:none}.comeco{right:100%}.fim{left:100%}
+.enfeite{position:absolute;left:100%;bottom:30px;width:62px;transform:translateX(-50%)}.e-lago{width:128px;bottom:24px}.e-flores{bottom:62px;width:44px}
 .sol{fill:var(--astro)}.lua{fill:var(--astro);display:none}.pontos{display:none}
 [data-ceu=noite] .sol{display:none}[data-ceu=noite] :is(.lua,.pontos){display:block}
 .nuvens{fill:var(--nuvem)}.morro3{fill:var(--m3)}.morro2{fill:var(--m2)}.chao{fill:var(--chao)}.trilha{fill:var(--trilha)}
-.lugar{cursor:pointer;outline-offset:0}
-.toque{transition:transform .12s}
-.lugar:active .toque{transform:scale(.95)}
+.lugar{display:block;width:100%}.lugar>svg{display:block;width:100%;overflow:visible;transform-origin:50% 85%;transition:transform .15s}
+.lugar:active>svg{transform:scale(.96)}.lugar.alvo>svg{transform:scale(1.08)}
 .placa{fill:var(--papel)}
 .lugar text{font-size:24px;font-weight:800;fill:var(--tinta)}
 .dormindo .lugar{pointer-events:none;opacity:.55}
-#menina{z-index:2;display:flex;align-items:flex-end;gap:14px;text-align:left}
-#menina img{width:92px;height:115px;flex:none;margin-top:-12px}
-#recado{position:relative;flex:1;margin-bottom:22px;padding:11px 16px;border-radius:20px;background:var(--papel);font-size:20px;font-weight:700;line-height:1.2}
-#recado::before{content:"";position:absolute;left:-11px;bottom:16px;border:solid transparent;border-width:9px 13px 9px 0;border-right-color:var(--papel)}
+#vila>#menina{position:relative;z-index:3;align-self:center;height:0;touch-action:none;cursor:grab;transition:transform .45s ease-out}
+#menina img{position:absolute;left:-42px;bottom:4px;width:84px;height:105px;transform:scaleX(var(--lado,1));filter:drop-shadow(0 3px 1px #0003)}
+#menina::before{content:"";position:absolute;left:-46px;bottom:0;width:92px;height:112px}
+#vila>#menina.levada{transition:none;cursor:grabbing}#menina.anda img{animation:anda .44s ease-in-out infinite alternate}
+@keyframes anda{from{transform:scaleX(var(--lado,1)) rotate(-4deg)}50%{transform:scaleX(var(--lado,1)) translateY(-5px)}to{transform:scaleX(var(--lado,1)) rotate(4deg)}}
+#vila>#recado{z-index:2;margin:14px 0 10px;padding:9px 16px;border-radius:20px;background:var(--papel);font-size:20px;font-weight:700;line-height:1.2}
+#recado::before{content:"";position:absolute;left:50%;top:-11px;margin-left:-9px;border:solid transparent;border-width:0 9px 13px;border-bottom-color:var(--papel)}
 #vila>footer{z-index:2;display:flex;gap:12px;align-items:stretch}
 #vila .botao{flex:1;margin:0}
 .botao{display:block;width:100%;min-height:58px;margin-top:14px;padding:6px 18px;border-radius:18px;background:var(--acao);color:#fff;font-size:22px;font-weight:800;box-shadow:inset 0 -5px 0 var(--acao2)}
@@ -311,7 +319,7 @@ input{width:100%;min-height:54px;padding:4px 16px;border:3px solid #bba98f;borde
 #novosPassos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}#novosPassos button{padding:6px 2px;border-radius:16px;background:#ffe9b8;line-height:1.1}#novosPassos svg{display:block;width:44px;margin:auto}#novosPassos small{font-size:14px}
 
 /* tela baixa */
-@media(max-height:700px){#inicio{gap:8px}#bloqueia img{height:92px}#resumo{padding-top:10px}#resumo .hora{font-size:44px}#resumo .data{padding-bottom:8px}#agora svg{width:36px;height:36px}#dock .icone{width:calc(54px*var(--tam))}#bloqueio .hora{font-size:76px;margin-top:2vh}#cena{margin-bottom:10px}#menina img{margin-top:0;width:80px;height:100px}}
+@media(max-height:700px){#inicio{gap:8px}#bloqueia img{height:92px}#resumo{padding-top:10px}#resumo .hora{font-size:44px}#resumo .data{padding-bottom:8px}#agora svg{width:36px;height:36px}#dock .icone{width:calc(54px*var(--tam))}#bloqueio .hora{font-size:76px;margin-top:2vh}}
 /* deitado: a vila fica à esquerda e os botões à direita */
 @media(max-height:480px) and (orientation:landscape){
 #falaHora{display:grid;grid-template-columns:auto 1fr;align-content:center;justify-items:center;column-gap:20px}#falaHora>svg:first-child{grid-row:1/4;width:84vh}.numeros{font-size:64px}.imagemParte{width:70px}
@@ -322,10 +330,10 @@ input{width:100%;min-height:54px;padding:4px 16px;border:3px solid #bba98f;borde
 .xilofone{flex-direction:row;margin-top:10px;flex:1}.xilofone button{width:auto;height:var(--l)}.cancoes button{min-height:44px}
 #area.a-relogio{justify-content:flex-start}
 #vila{display:grid;grid-template:auto 1fr auto/minmax(0,1.15fr) minmax(0,1fr);max-width:none;column-gap:16px}
-#cena{grid-area:1/1/4/2;height:100%;margin:0;padding-left:60px}
-#vila>header{grid-area:1/2}#menina{grid-area:2/2;align-self:end}#vila>footer{grid-area:3/2}
+#vila::before{background:linear-gradient(var(--ceu),var(--ceu2) 58%,var(--chao) 58%)}#rua{grid-area:1/1/4/2;width:auto;height:100%;margin:0;overflow:hidden;border-radius:24px}#vila>#menina{grid-area:1/1/4/2;align-self:end;justify-self:center}
+#vila>header{grid-area:1/2}#recado{grid-area:2/2;align-self:end}#recado::before{display:none}#vila>footer{grid-area:3/2}
 .fim{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:20px;width:min(100%,560px)}.fim img{grid-row:1/7;height:calc(70*var(--a1))}.fim h2{font-size:32px}.ganhou svg{width:40px}.fim .botao{margin-top:8px;min-height:48px}}
-@media(prefers-reduced-motion:reduce){.f.pula{animation:none}.girando svg{animation:none}#falaHora g,.volta60{transition:none}.toque,.chave i::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.f.pula{animation:none}.girando svg{animation:none}#falaHora g,.volta60{transition:none}.lugar>svg,#menina,.chave i::after{transition:none}#menina.anda img{animation:none}}
 
 #frases{list-style:none}
 #frases li{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:8px 0;border-bottom:2px solid #eadfc9;font-size:17px}

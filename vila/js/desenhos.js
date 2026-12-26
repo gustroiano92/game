@@ -53,17 +53,17 @@ const CASAS = {
     <g fill="#2f8a4e"><circle cx="-64" cy="-60" r="9"/><circle cx="-56" cy="-92" r="10"/><circle cx="-34" cy="-122" r="10"/><circle cx="34" cy="-122" r="10"/><circle cx="56" cy="-92" r="10"/><circle cx="64" cy="-60" r="9"/></g><g fill="#fff"><circle cx="-56" cy="-92" r="4"/><circle cx="34" cy="-122" r="4"/><circle cx="64" cy="-60" r="4"/></g>`
 };
 
-// Enfeites: `cena` já vem posicionado na vila; `caixa` é o recorte usado na lojinha
+// Enfeites: `cena` já vem posicionado na vila; `caixa` é o recorte usado na lojinha e na rua; `rua` diz depois de qual lugar ele fica
 const florzinha = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M0 0v-12" stroke="#2f8a4e" stroke-width="3" stroke-linecap="round"/><circle cx="-4" cy="-15" r="4.500" fill="${c}"/><circle cx="4" cy="-15" r="4.500" fill="${c}"/><circle cx="0" cy="-20" r="4.500" fill="${c}"/><circle cx="0" cy="-16" r="3" fill="#ffd34d"/></g>`;
 const ENFEITES = [
-  { id: 'flores', nome: 'Flores', preco: 5, caixa: '176 292 40 40', cena: [[186, 326, '#ef5da0'], [205, 330, '#fff'], [195, 316, '#ff8a4d'], [8, 318, '#fff'], [24, 326, '#ef5da0'], [370, 322, '#ff8a4d'], [386, 330, '#fff'], [14, 540, '#ff8a4d'], [374, 540, '#ef5da0']].map(f => florzinha(...f)).join('') },
-  { id: 'gato', nome: 'Gato', preco: 10, caixa: '168 444 56 60', cena: '<ellipse cx="196" cy="500" rx="20" ry="4" fill="#0002"/><path d="M212 490c14 0 12-18 4-20" stroke="#f08a3c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M182 500c-2-22 4-30 14-30s18 10 16 30Z" fill="#f08a3c"/><path d="M190 500c0-10 2-16 6-16s6 6 6 16Z" fill="#ffd9b0"/><svg x="174" y="444" width="42" height="42" viewBox="0 0 80 80" fill="none">' + FIGURAS.gato + '</svg>' },
+  { id: 'flores', nome: 'Flores', preco: 5, rua: 1, caixa: '176 292 40 40', cena: [[186, 326, '#ef5da0'], [205, 330, '#fff'], [195, 316, '#ff8a4d'], [8, 318, '#fff'], [24, 326, '#ef5da0'], [370, 322, '#ff8a4d'], [386, 330, '#fff'], [14, 540, '#ff8a4d'], [374, 540, '#ef5da0']].map(f => florzinha(...f)).join('') },
+  { id: 'gato', nome: 'Gato', preco: 10, rua: 2, caixa: '168 444 56 60', cena: '<ellipse cx="196" cy="500" rx="20" ry="4" fill="#0002"/><path d="M212 490c14 0 12-18 4-20" stroke="#f08a3c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M182 500c-2-22 4-30 14-30s18 10 16 30Z" fill="#f08a3c"/><path d="M190 500c0-10 2-16 6-16s6 6 6 16Z" fill="#ffd9b0"/><svg x="174" y="444" width="42" height="42" viewBox="0 0 80 80" fill="none">' + FIGURAS.gato + '</svg>' },
   { id: 'bandeirinhas', nome: 'Bandeirinhas', preco: 15, caixa: '40 92 310 70', cena: '<path d="M-20 104Q90 150 195 112T410 104" stroke="#fff" stroke-width="3" fill="none"/>' + [[12, 116, '#e94b4b'], [50, 125, '#ffc62e'], [88, 129, '#3f8fe0'], [126, 127, '#ef5da0'], [164, 120, '#4aa35a'], [202, 110, '#ffc62e'], [240, 101, '#e94b4b'], [278, 97, '#3f8fe0'], [316, 96, '#ef5da0'], [354, 98, '#ffc62e']].map(([x, y, c]) => `<path d="M${x} ${y}h22v26l-11-8-11 8Z" fill="${c}"/>`).join('') },
   { id: 'pipa', nome: 'Pipa', preco: 15, caixa: '10 10 90 90', cena: '<path d="M52 80c-8 14 8 20 0 34s4 20-6 40" stroke="#fff" stroke-width="2.500" fill="none"/><path d="m54 18 26 28-28 36-24-32Z" fill="#ef5da0"/><path d="m54 18 26 28-52 4Z" fill="#ffc62e"/><path d="m46 94 8 5-8 5Zm16 0-8 5 8 5Z" fill="#3f8fe0"/>' },
-  { id: 'cachorro', nome: 'Cachorro', preco: 20, caixa: '164 230 64 62', cena: '<ellipse cx="196" cy="286" rx="24" ry="4" fill="#0002"/><path d="M214 262c10-2 12-10 12-16" stroke="#8a5a34" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M180 256h34c6 0 6 8 6 12v18h-9v-12h-18v12h-9Z" fill="#b57a48"/><rect x="168" y="236" width="34" height="28" rx="13" fill="#c98d59"/><path d="M194 236c10-2 14 6 12 20-8 2-12-6-12-20Z" fill="#8a5a34"/><circle cx="182" cy="248" r="3" fill="#33251f"/><ellipse cx="169" cy="252" rx="5" ry="4" fill="#33251f"/><path d="M186 263h18v5h-18Z" fill="#e94b4b"/>' },
+  { id: 'cachorro', nome: 'Cachorro', preco: 20, rua: 3, caixa: '164 230 64 62', cena: '<ellipse cx="196" cy="286" rx="24" ry="4" fill="#0002"/><path d="M214 262c10-2 12-10 12-16" stroke="#8a5a34" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M180 256h34c6 0 6 8 6 12v18h-9v-12h-18v12h-9Z" fill="#b57a48"/><rect x="168" y="236" width="34" height="28" rx="13" fill="#c98d59"/><path d="M194 236c10-2 14 6 12 20-8 2-12-6-12-20Z" fill="#8a5a34"/><circle cx="182" cy="248" r="3" fill="#33251f"/><ellipse cx="169" cy="252" rx="5" ry="4" fill="#33251f"/><path d="M186 263h18v5h-18Z" fill="#e94b4b"/>' },
   { id: 'arco', nome: 'Arco-íris', preco: 25, caixa: '20 20 350 180', fundo: true, cena: ['#e94b4b', '#ff9a3d', '#ffd34d', '#58b880', '#3f8fe0', '#7b6fd6'].map((c, i) => `<circle cx="195" cy="205" r="${168 - i * 9}" stroke="${c}" stroke-width="9.500" fill="none"/>`).join('') },
   { id: 'balao', nome: 'Balão', preco: 30, caixa: '182 -12 76 112', cena: '<path d="m204 58 8 20m24-20-8 20" stroke="#8a5a34" stroke-width="2.500"/><path d="M220-8c22 0 34 16 34 32 0 18-18 28-24 40h-20c-6-12-24-22-24-40 0-16 12-32 34-32Z" fill="#e94b4b"/><path d="M220-8c10 0 16 16 16 32 0 18-8 28-10 40h-12c-2-12-10-22-10-40 0-16 6-32 16-32Z" fill="#ffd34d"/><rect x="209" y="78" width="22" height="16" rx="4" fill="#b57a48"/>' },
-  { id: 'lago', nome: 'Laguinho', preco: 30, caixa: '150 510 200 62', cena: '<ellipse cx="250" cy="541" rx="92" ry="24" fill="#8ed6ee"/><ellipse cx="250" cy="538" rx="80" ry="18" fill="#b9e9f7"/><path d="M226 534c-2-8 4-12 9-10 4 2 4 6 3 8h20c0 10-6 14-16 14s-15-4-16-12Z" fill="#fff"/><path d="m226 528-8 3 8 2Z" fill="#ff9a3d"/><circle cx="231" cy="528" r="1.800" fill="#33251f"/>' }
+  { id: 'lago', nome: 'Laguinho', preco: 30, rua: 5, caixa: '150 510 200 62', cena: '<ellipse cx="250" cy="541" rx="92" ry="24" fill="#8ed6ee"/><ellipse cx="250" cy="538" rx="80" ry="18" fill="#b9e9f7"/><path d="M226 534c-2-8 4-12 9-10 4 2 4 6 3 8h20c0 10-6 14-16 14s-15-4-16-12Z" fill="#fff"/><path d="m226 528-8 3 8 2Z" fill="#ff9a3d"/><circle cx="231" cy="528" r="1.800" fill="#33251f"/>' }
 ];
 const CEUS = [
   { id: 'dia', nome: 'Dia', preco: 0, cores: ['#8fcbe6', '#8fc597'] },
@@ -81,11 +81,9 @@ const paisagem = (atras = '') => `<g class="astro"><circle class="sol" cx="338" 
     <path class="morro2" d="M-900 230Q-200 130 110 205T500 180 1300 230V500H-900Z"/>
     <path class="chao" d="M-900 262Q100 196 400 226T1300 262V2400H-900Z"/>`;
 
+// o que fica parado atrás da rua; os enfeites com `rua` ficam no chão, entre os lugares, e andam com ela
 function cenario() {
   const na = Vila.e.itens;
-  const enfeites = fundo => ENFEITES.filter(i => !!i.fundo === fundo && na[i.id]).map(i => i.cena).join('');
-  return `${paisagem(enfeites(true))}
-    <path class="trilha" d="M176 236c30 40-20 60-8 110s50 60 24 110-60 60-40 120 20 400 20 900h90c0-500-20-840-16-900 4-50 40-70 26-130s-50-60-40-110-20-70-26-102Z"/>
-    <path class="trilha" d="M60 288q130 34 270 0v18q-140 34-270 0Zm0 215q130 34 270 0v18q-140 34-270 0Z"/>
-    ${enfeites(false)}`;
+  const enfeites = fundo => ENFEITES.filter(i => !i.rua && !!i.fundo === fundo && na[i.id]).map(i => i.cena).join('');
+  return paisagem(enfeites(true)) + enfeites(false);
 }

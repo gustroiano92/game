@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
-<link rel="stylesheet" href="css/vila.css?v=55">
+<link rel="stylesheet" href="css/vila.css?v=56">
 </head>
 <body data-ceu="dia">
 <div id="papel" aria-hidden="true"></div>
@@ -29,8 +29,11 @@
 </main>
 <main id="vila">
   <header><button type="button" class="volta" data-vai="inicio" aria-label="Voltar para o início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="estrelas" role="img"></div><div id="moedas" role="img"></div></header>
-  <svg id="cena" viewBox="0 0 390 520" fill="none" role="group" aria-label="Vila"></svg>
-  <button id="menina" type="button"><img src="menina.svg" alt=""><span id="recado"></span></button>
+  <div id="rua" role="group" aria-label="Rua da vila">
+    <svg id="cena" viewBox="0 0 390 520" fill="none" aria-hidden="true"></svg><div id="pista"></div><div id="casas"></div>
+  </div>
+  <button id="menina" type="button" aria-label="Menina"><img src="menina.svg" alt=""></button>
+  <button id="recado" type="button"></button>
   <footer>
     <button id="abreLoja" type="button" class="botao">Enfeitar a vila</button>
   </footer>
@@ -116,57 +119,59 @@
     </div>
   </div>
 </section>
-<script src="../js/som.js?v=55"></script>
-<script src="js/progresso.js?v=55"></script>
-<script src="js/banco.js?v=55"></script>
-<script src="js/voz.js?v=55"></script>
-<script src="js/desenhos.js?v=55"></script>
-<script src="js/lugares.js?v=55"></script>
-<script src="js/apps.js?v=55"></script>
-<script src="js/figuras-prontas.js?v=55"></script>
-<script src="js/jogos.js?v=55"></script>
-<script src="js/pares.js?v=55"></script>
-<script src="js/pintar.js?v=55"></script>
-<script src="js/jardim.js?v=55"></script>
-<script src="js/rotina.js?v=55"></script>
-<script src="js/comida.js?v=55"></script>
-<script src="js/hora.js?v=55"></script>
-<script src="js/relogio.js?v=55"></script>
-<script src="js/calculadora.js?v=55"></script>
-<script src="js/musica.js?v=55"></script>
-<script src="js/ligar.js?v=55"></script>
-<script src="js/camera.js?v=55"></script>
-<script src="js/rotina-adultos.js?v=55"></script>
-<script src="js/liz.js?v=55"></script>
-<script src="js/adesivos.js?v=55"></script>
-<script src="js/ajustes.js?v=55"></script>
-<script src="casa/avatar.js?v=55"></script>
-<script src="casa/figuras.js?v=55"></script>
-<script src="casa/moveis.js?v=55"></script>
-<script src="casa/aberto-moveis.js?v=55"></script>
-<script src="casa/escola-moveis.js?v=55"></script>
-<script src="casa/mercado-moveis.js?v=55"></script>
-<script src="casa/parque-moveis.js?v=55"></script>
-<script src="casa/padaria-moveis.js?v=55"></script>
-<script src="casa/gente.js?v=55"></script>
-<script src="casa/dados.js?v=55"></script>
-<script src="casa/atividades.js?v=55"></script>
-<script src="casa/escola.js?v=55"></script>
-<script src="casa/mercado.js?v=55"></script>
-<script src="casa/parque.js?v=55"></script>
-<script src="casa/padaria.js?v=55"></script>
-<script src="casa/higiene.js?v=55"></script>
-<script src="casa/mordida.js?v=55"></script>
-<script src="casa/vida.js?v=55"></script>
-<script src="casa/mundo.js?v=55"></script>
-<script src="casa/casa.js?v=55"></script>
-<script src="cinema/comeco.js?v=55"></script>
-<script src="cinema/cinema.js?v=55"></script>
-<script src="js/vila.js?v=55"></script>
-<script src="cinema/adultos.js?v=55"></script>
-<script src="js/hoje.js?v=55"></script>
-<script src="js/celular.js?v=55"></script>
-<script src="js/tinybase-10.1.0.min.js?v=55"></script>
-<script src="js/nuvem.js?v=55"></script>
+<script src="../js/som.js?v=56"></script>
+<script src="js/progresso.js?v=56"></script>
+<script src="js/banco.js?v=56"></script>
+<script src="js/voz.js?v=56"></script>
+<script src="js/desenhos.js?v=56"></script>
+<script src="js/lugares.js?v=56"></script>
+<script src="js/embla-8.6.0.umd.js?v=56"></script>
+<script src="js/rua.js?v=56"></script>
+<script src="js/apps.js?v=56"></script>
+<script src="js/figuras-prontas.js?v=56"></script>
+<script src="js/jogos.js?v=56"></script>
+<script src="js/pares.js?v=56"></script>
+<script src="js/pintar.js?v=56"></script>
+<script src="js/jardim.js?v=56"></script>
+<script src="js/rotina.js?v=56"></script>
+<script src="js/comida.js?v=56"></script>
+<script src="js/hora.js?v=56"></script>
+<script src="js/relogio.js?v=56"></script>
+<script src="js/calculadora.js?v=56"></script>
+<script src="js/musica.js?v=56"></script>
+<script src="js/ligar.js?v=56"></script>
+<script src="js/camera.js?v=56"></script>
+<script src="js/rotina-adultos.js?v=56"></script>
+<script src="js/liz.js?v=56"></script>
+<script src="js/adesivos.js?v=56"></script>
+<script src="js/ajustes.js?v=56"></script>
+<script src="casa/avatar.js?v=56"></script>
+<script src="casa/figuras.js?v=56"></script>
+<script src="casa/moveis.js?v=56"></script>
+<script src="casa/aberto-moveis.js?v=56"></script>
+<script src="casa/escola-moveis.js?v=56"></script>
+<script src="casa/mercado-moveis.js?v=56"></script>
+<script src="casa/parque-moveis.js?v=56"></script>
+<script src="casa/padaria-moveis.js?v=56"></script>
+<script src="casa/gente.js?v=56"></script>
+<script src="casa/dados.js?v=56"></script>
+<script src="casa/atividades.js?v=56"></script>
+<script src="casa/escola.js?v=56"></script>
+<script src="casa/mercado.js?v=56"></script>
+<script src="casa/parque.js?v=56"></script>
+<script src="casa/padaria.js?v=56"></script>
+<script src="casa/higiene.js?v=56"></script>
+<script src="casa/mordida.js?v=56"></script>
+<script src="casa/vida.js?v=56"></script>
+<script src="casa/mundo.js?v=56"></script>
+<script src="casa/casa.js?v=56"></script>
+<script src="cinema/comeco.js?v=56"></script>
+<script src="cinema/cinema.js?v=56"></script>
+<script src="js/vila.js?v=56"></script>
+<script src="cinema/adultos.js?v=56"></script>
+<script src="js/hoje.js?v=56"></script>
+<script src="js/celular.js?v=56"></script>
+<script src="js/tinybase-10.1.0.min.js?v=56"></script>
+<script src="js/nuvem.js?v=56"></script>
 </body>
 </html>
