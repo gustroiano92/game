@@ -20,7 +20,7 @@ const ESTAMPAS = {
 };
 const BAIXOS = { short: 'Short', calca: 'Calça', saia: 'Saia' };
 const PIJAMA = { roupa: 'lua', corR: '#8674cf', baixo: 'calca', corB: '#8674cf', corT: '#f7a8c8' };
-const GENTE_MAX = 10;
+const GENTE_MAX = 12;
 
 const pessoaNova = (t = 'crianca') => t === 'bicho' ? { id: 'g' + Date.now().toString(36), nome: '', t, bicho: 'gato' }
   : { id: 'g' + Date.now().toString(36), nome: '', t, pele: PELES[1], cabelo: t === 'adulto' ? 'shortFlat' : 'bob', corC: CORES_CABELO[1], boca: 'smile', oculos: '', barba: '', roupa: 'lisa', corR: '#58b880', baixo: 'calca', corB: '#3f6fd0', corT: '#e94b4b' };
@@ -102,5 +102,10 @@ function mexePessoa(eu, t, calmo) {
   eu.bracos[1].angle = feliz ? -150 - Math.sin(f * 12) * 14 : -13 + passo * a * .8;
   eu.tronco.y = eu.yT - pulo; eu.cabeca.y = eu.yC - pulo * 1.25; eu.bracos[0].y = eu.bracos[1].y = eu.yB - pulo;
   eu.cabeca.angle = eu.anda ? passo * 2 : 0;
-  const pisca = f % 4.300 < .14; if (pisca !== eu.piscou) { eu.piscou = pisca; eu.olhos(pisca); }
+  if (eu.gesto) {
+    const g = eu.gesto;
+    if (g.t === 'danca') { const s = Math.sin(t * 7); eu.c.angle = s * 5; eu.bracos[0].angle = 95 + s * 45; eu.bracos[1].angle = -95 + s * 45; if (eu.pose !== 'sentada') { eu.pernas[0].angle = s * 14; eu.pernas[1].angle = s * 14; } }
+    else { eu.bracos[0].angle = g.lado > 0 ? -62 : 78; eu.bracos[1].angle = g.lado > 0 ? -78 : 62; eu.cabeca.angle = g.lado * 6; }
+  }
+  const pisca = !!eu.cochila || f % 4.300 < .14; if (pisca !== eu.piscou) { eu.piscou = pisca; eu.olhos(pisca); }
 }

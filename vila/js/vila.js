@@ -45,9 +45,9 @@ function vaiPara(id) {
 }
 
 // ---------- palco: toda atividade e todo app têm o mesmo botão de voltar ----------
-let limpa = null, origem = 'vila', voltaDentro = null;
+let limpa = null, origem = 'vila', voltaDentro = null, regresso = null; // regresso: reabre o lugar de onde o jogo saiu
 function abreNoPalco(a, de) {
-  if (limpa) limpa(); limpa = voltaDentro = null;
+  if (limpa) limpa(); limpa = voltaDentro = regresso = null;
   origem = de;
   const area = $('area');
   area.innerHTML = ''; area.onclick = null; area.className = 'a-' + a.id;
@@ -69,19 +69,24 @@ function abreNoPalco(a, de) {
   }) || null;
 }
 const abreLugar = l => abreNoPalco(l, 'vila');
+// um jogo aberto por um objeto da casa ou da escola: ao sair dele, ela volta para o mesmo lugar
+function abreDoMundo(id, volta) {
+  const a = doMundo(id);
+  abreNoPalco(a, 'vila'); regresso = volta; $('voltar').setAttribute('aria-label', volta.nome);
+}
 function parabens(l) {
   if (limpa) limpa(); limpa = null;
   const g = Vila.concluiu(l.id), noite = dormindo();
   $('passos').innerHTML = '';
   $('area').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.a === 'denovo' && !dormindo()) abreLugar(l); else fechaPalco();
+    if (b.dataset.a === 'denovo' && !dormindo()) { const r = regresso; abreLugar(l); regresso = r; } else fechaPalco();
   };
   $('area').className = 'a-fim';
   $('area').innerHTML = `<div class="fim"><h2>Muito bem!</h2><img src="menina.svg" alt="">
     <div class="ganhou">${Array.from({ length: Vila.ESTRELAS }, (_, i) => estrela(i < g.estrelas)).join('')}</div>
     <p class="mais">${MOEDA}<b>+${g.moedas}</b></p>${g.presente ? `<p class="presente">Presente do dia: ${MOEDA}<b>+${g.presente}</b></p>` : ''}
-    <button type="button" class="botao" data-a="vila">Voltar para a vila</button>${noite ? '' : '<button type="button" class="botao claro" data-a="denovo">De novo</button>'}</div>`;
+    <button type="button" class="botao" data-a="vila">${regresso ? regresso.nome : 'Voltar para a vila'}</button>${noite ? '' : '<button type="button" class="botao claro" data-a="denovo">De novo</button>'}</div>`;
   g.presente ? SOM.festa() : SOM.pronto();
   fala(g.presente ? 'presente' : 'muitobem');
   $('area').querySelector('.botao').focus({ preventScroll: true });
@@ -89,7 +94,8 @@ function parabens(l) {
 function fechaPalco() {
   if (limpa) limpa(); limpa = voltaDentro = null;
   $('area').onclick = null; $('area').innerHTML = '';
-  calaVoz(); mostra(origem);
+  calaVoz(); const r = regresso; regresso = null;
+  if (r && !dormindo()) r.abre(); else mostra(origem);
 }
 const TELAS = ['bloqueio', 'inicio', 'vila', 'palco', 'loja', 'adultos'];
 function mostra(tela) {

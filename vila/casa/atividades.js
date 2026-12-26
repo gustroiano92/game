@@ -23,18 +23,19 @@ function kit(j, total) {
   const placa = cena.add.graphics().setDepth(79), ordem = j.escreve('', 0, 0, 25).setDepth(80), dica = { t: null, i: null, tempo: null };
   let u = 1;
   function escrita() {
-    ordem.setScale(Math.min(1, (j.l - 44) / Math.max(1, ordem.width))).setPosition(j.l / 2, 30); placa.clear();
-    const l = ordem.displayWidth + 32; if (ordem.text) placa.fillStyle(0xfffaf0, 1).fillRoundedRect(j.l / 2 - l / 2, 8, l, 44, 22);
+    const f = Math.min(1, u * 1.200); // com o aparelho deitado, a faixa também diminui
+    ordem.setScale(Math.min(f, (j.l - 44) / Math.max(1, ordem.width))).setPosition(j.l / 2, 4 + 26 * f); placa.clear();
+    const l = ordem.displayWidth + 32; if (ordem.text) placa.fillStyle(0xfffaf0, 1).fillRoundedRect(j.l / 2 - l / 2, 4 + 4 * f, l, 44 * f, 22 * f);
   }
-  // tudo é colocado por fração da tela, para caber de pé, deitado e no iPad
-  const arruma = p => p.o.setPosition(p.x * j.l, p.y * j.a).setScale(p.e * u * p.z);
+  // tudo é colocado por fração da tela, para caber de pé, deitado e no iPad; x: [fração, distância] mantém peças juntas
+  const arruma = p => p.o.setPosition(Array.isArray(p.x) ? p.x[0] * j.l + p.x[1] * u : p.x * j.l, p.y * j.a).setScale(p.e * u * p.z);
   j.arruma(() => {
     u = Math.min(j.l / 375, j.a / 560); escrita();
     postos.forEach(arruma);
   });
   const k = {
     get u() { return u; },
-    diz(t, id) { ordem.setText(t); escrita(); if (id) fala('casa/' + id); },
+    diz(t, id) { ordem.setText(t); escrita(); if (id) fala(lugar.id + '/' + id); },
     // `z` é a escala natural da imagem: 1/nitidez para desenho, metade disso para móvel
     lugar(o, x, y, e = 1, zz = z) { let p = postos.find(p => p.o === o); if (!p) postos.push(p = { o }); Object.assign(p, { x, y, e, z: p.z || zz }); arruma(p); return o; },
     posto: o => postos.find(p => p.o === o),
